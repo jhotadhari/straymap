@@ -56,10 +56,13 @@ feature queries geometry) and probes with a cheap
 `length(geometry) > threshold` scan (raw SQL — no spatial functions,
 which crash on these blobs). Oversized blobs are decoded in JS
 (`parseSpatiaLiteBlob` — 47-byte header + little-endian LINESTRINGZ
-points, verified against production data) and split into parts: part 1
-is updated in place (keeps id/created_at), further parts are inserted
-with titles like `name (2/3)`, tags copied, `line_points` slices
-redistributed. Idempotent — after the first run the probe finds
+points, verified against production data) and split into parts titled
+like `name (2/3)`. The last part keeps the original row (id, route and
+track references, so "continue last recording" goes on at the real end);
+the parts before it are inserted as new rows with the same tags and, for
+recordings, their own `tracks` row. `line_points` and `track_points` move
+to their part and are re-indexed. Each line is one transaction: on an
+error it stays as it was. Idempotent — after the first run the probe finds
 nothing and startup only pays for the cheap scan.
 
 ## Startup prompt: large restored selection

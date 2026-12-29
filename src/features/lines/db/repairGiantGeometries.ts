@@ -1,14 +1,15 @@
 /**
  * External dependencies
  */
-import { and, eq, gte } from 'drizzle-orm';
+import { and, eq, gte, lt, sql } from 'drizzle-orm';
 import { LineString } from 'geojson';
 
 /**
  * Internal dependencies
  */
 import { dbConnection } from '../../dbLoader/DBConnection';
-import { withDbTransaction } from '../../dbLoader/utils';
+import { parseReturningIds, withDbTransaction } from '../../dbLoader/utils';
+import { trackPointsTable, tracksTable } from '../../trackRecording/db/schema/schema';
 import { linesTable, tagsToLinesTable, linePointsTable } from './schema/schema';
 import { logError } from '../../../lib/utils';
 
@@ -132,6 +133,12 @@ export const partSizes = (count: number): number[] => {
  * One-time repair: split stored LineStrings that exceed LINE_MAX_POINTS
  * into multiple line rows (same source, parts titled "name (k/n)").
  *
+ * The last part keeps the original row: what points at the line (route,
+ * track, "continue last recording") goes on from its real end.  The other
+ * parts are new rows with the same tags.  Per-point metadata moves along,
+ * re-indexed to its part.  All of a line's changes are one transaction:
+ * if anything fails, the line stays as it was.
+ *
  * Reads geometry via plain SQL (hex(geometry), length(geometry)) — no
  * SpatiaLite functions, which crash on these blobs.  Writes go through
  * the regular drizzle lineString column type (GeomFromGeoJSON), which
@@ -171,123 +178,143 @@ export const repairGiantGeometries = async (): Promise<number> => {
 
 			// Row metadata (raw reads — no geometry involved).
 			const metaRows = await dbConnection.op.execute(
-				'SELECT title, custom_date, data FROM lines WHERE id = ?',
+				'SELECT title, created_at, custom_date, data FROM lines WHERE id = ?',
 				[lineId]
 			);
-			const meta = metaRows?.rows?.[0] as
-				{ title?: string | null; custom_date?: string | null; data?: any } | undefined;
-			const title = typeof meta?.title === 'string' ? meta.title : '';
+			const meta = metaRows.rows[0] as {
+				title: string | null;
+				created_at: string;
+				custom_date: string | null;
+				data: string | null;
+			};
 			const tagRows = await dbConnection.op.execute(
 				'SELECT tag_id FROM tags_to_lines WHERE line_id = ?',
 				[lineId]
 			);
-			const tagIds = (tagRows?.rows ?? []).map((r) => r.tag_id as number);
-			const pointRows = await dbConnection.op.execute(
-				'SELECT point_index, timestamp, speed, data FROM line_points WHERE line_id = ? ORDER BY point_index',
+			const tagIds = tagRows.rows.map((r) => r.tag_id as number);
+			const trackRows = await dbConnection.op.execute(
+				'SELECT title, settings FROM tracks WHERE line_id = ? ORDER BY id DESC LIMIT 1',
 				[lineId]
 			);
-			const points = pointRows?.rows ?? [];
+			const track = trackRows.rows[0] as
+				{ title: string | null; settings: string | null } | undefined;
+
+			const getPart = (index: number, offset: number) => ({
+				title: meta.title ? `${meta.title} (${index + 1}/${sizes.length})` : meta.title,
+				geometry: {
+					type: 'LineString',
+					coordinates: coordinates.slice(offset, offset + sizes[index]),
+				} as LineString,
+			});
 
 			await withDbTransaction(async (exec) => {
+				const drizzle = dbConnection.drizzle!;
+				const lastIndex = sizes.length - 1;
 				let offset = 0;
-				let createdParts: { id: number }[] = [];
-				for (let p = 0; p < sizes.length; p++) {
-					const size = sizes[p];
-					const partCoords = coordinates.slice(offset, offset + size);
-					const partGeometry: LineString = {
-						type: 'LineString',
-						coordinates: partCoords,
-					};
-					const partTitle =
-						sizes.length > 1 && title ? `${title} (${p + 1}/${sizes.length})` : title;
 
-					if (p === 0) {
-						// Part 1 keeps the original id/created_at — update
-						// in place.  The R*Tree triggers rebuild the index.
+				for (let p = 0; p < lastIndex; p++) {
+					const [part] = parseReturningIds(
 						await exec(
-							dbConnection
-								.drizzle!.update(linesTable)
-								.set({
-									geometry: partGeometry,
-									...(partTitle !== title && { title: partTitle }),
+							drizzle
+								.insert(linesTable)
+								.values({
+									...getPart(p, offset),
+									created_at: meta.created_at,
+									custom_date: meta.custom_date,
+									data: meta.data ? JSON.parse(meta.data) : null,
 								})
-								.where(eq(linesTable.id, lineId))
-						);
-						createdParts.push({ id: lineId });
-					} else {
-						const inserted = await exec(
-							dbConnection.drizzle!.insert(linesTable).values({
-								title: partTitle || null,
-								data:
-									typeof meta?.data === 'string'
-										? JSON.parse(meta.data)
-										: (meta?.data ?? null),
-								geometry: partGeometry,
-								custom_date:
-									typeof meta?.custom_date === 'string'
-										? meta.custom_date
-										: undefined,
-							})
-						);
-						const rawIds = (inserted?.rows ?? []).map((r) => r.id as number);
-						createdParts.push(...rawIds.map((id) => ({ id })));
+								.returning({ id: linesTable.id })
+						)
+					);
+					if (!part) {
+						throw new Error(`No id returned for part ${p + 1} of line ${lineId}`);
 					}
 
-					// Copy tags + line_points slices to the new part.
-					const partId = createdParts[p]?.id;
-					if (partId != null && partId !== lineId) {
-						if (tagIds.length > 0) {
-							await exec(
-								dbConnection
-									.drizzle!.insert(tagsToLinesTable)
-									.values(
-										tagIds.map((tagId) => ({ tag_id: tagId, line_id: partId }))
-									)
-							);
-						}
-						if (points.length > 0) {
-							const partPoints = points.filter(
-								(pt) =>
-									(pt.point_index as number) >= offset &&
-									(pt.point_index as number) < offset + size
-							);
-							if (partPoints.length > 0) {
-								await exec(
-									dbConnection.drizzle!.insert(linePointsTable).values(
-										partPoints.map((pt) => ({
-											line_id: partId,
-											point_index: (pt.point_index as number) - offset,
-											timestamp: pt.timestamp as number,
-											speed: (pt.speed as number | null) ?? undefined,
-											data:
-												typeof pt.data === 'string'
-													? JSON.parse(pt.data)
-													: ((pt.data as any) ?? null),
-										}))
-									)
-								);
-							}
-						}
+					if (tagIds.length > 0) {
+						await exec(
+							drizzle
+								.insert(tagsToLinesTable)
+								.values(tagIds.map((tag_id) => ({ tag_id, line_id: part.id })))
+						);
 					}
-					offset += size;
-				}
 
-				// Points beyond part 1's range were moved onto the new
-				// parts — drop the originals so they don't stay attached
-				// to part 1's line_id.  (When the line had no points this
-				// is a no-op.)
-				if (sizes.length > 1 && points.length > 0) {
 					await exec(
-						dbConnection
-							.drizzle!.delete(linePointsTable)
+						drizzle
+							.update(linePointsTable)
+							.set({
+								line_id: part.id,
+								point_index: sql`${linePointsTable.point_index} - ${offset}`,
+							})
 							.where(
 								and(
 									eq(linePointsTable.line_id, lineId),
-									gte(linePointsTable.point_index, sizes[0])
+									gte(linePointsTable.point_index, offset),
+									lt(linePointsTable.point_index, offset + sizes[p])
 								)
 							)
 					);
+
+					if (track) {
+						// The summary in `data` is a cache — it is
+						// recomputed for each part on the next read.
+						const [partTrack] = parseReturningIds(
+							await exec(
+								drizzle
+									.insert(tracksTable)
+									.values({
+										line_id: part.id,
+										title: track.title,
+										settings: track.settings ? JSON.parse(track.settings) : {},
+										data: {},
+									})
+									.returning({ id: tracksTable.id })
+							)
+						);
+						if (!partTrack) {
+							throw new Error(
+								`No track id returned for part ${p + 1} of line ${lineId}`
+							);
+						}
+						await exec(
+							drizzle
+								.update(trackPointsTable)
+								.set({
+									track_id: partTrack.id,
+									line_id: part.id,
+									point_index: sql`${trackPointsTable.point_index} - ${offset}`,
+								})
+								.where(
+									and(
+										eq(trackPointsTable.line_id, lineId),
+										gte(trackPointsTable.point_index, offset),
+										lt(trackPointsTable.point_index, offset + sizes[p])
+									)
+								)
+						);
+					}
+
+					offset += sizes[p];
 				}
+
+				// What is left on the original row belongs to the last part.
+				await exec(
+					drizzle
+						.update(linePointsTable)
+						.set({ point_index: sql`${linePointsTable.point_index} - ${offset}` })
+						.where(eq(linePointsTable.line_id, lineId))
+				);
+				await exec(
+					drizzle
+						.update(trackPointsTable)
+						.set({ point_index: sql`${trackPointsTable.point_index} - ${offset}` })
+						.where(eq(trackPointsTable.line_id, lineId))
+				);
+				await exec(
+					drizzle
+						.update(linesTable)
+						.set(getPart(lastIndex, offset))
+						.where(eq(linesTable.id, lineId))
+				);
 			});
 
 			repaired++;

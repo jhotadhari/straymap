@@ -287,4 +287,26 @@ describe('withDbTransaction exec query shapes', () => {
 			})
 		).rejects.toThrow('boom');
 	});
+
+	it('lets op-sqlite see the error, so that it rolls back', async () => {
+		let seenByOpSqlite: unknown = null;
+		fakeOp.transaction.mockImplementationOnce(async (cb) => {
+			try {
+				return await cb(fakeTx);
+			} catch (err) {
+				seenByOpSqlite = err;
+				throw err;
+			}
+		});
+		await expect(
+			withDbTransaction(async () => {
+				throw new Error('boom');
+			})
+		).rejects.toThrow('boom');
+		expect(seenByOpSqlite).toEqual(new Error('boom'));
+	});
+
+	it('returns the result of the callback', async () => {
+		await expect(withDbTransaction(async () => 42)).resolves.toBe(42);
+	});
 });
