@@ -1,0 +1,6 @@
+# Files ignored by Git that a new worktree needs as a copy from the main checkout. Plain paths, no wildcards.
+# Local settings, build info and locally linked packages only, never secrets.
+.yalc/
+yalc.lock
+android/local.properties
+.debugInfo.json

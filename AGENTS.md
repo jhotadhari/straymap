@@ -206,6 +206,13 @@ See `scripts/AGENTS.md` for an overview. Key scripts:
 - `react-native.config.js` links custom font assets from `src/assets/fonts/`, `src/assets/icons/build/`, and the `font-gis` third-party font.
 - Prettier is configured with tabs (`tabWidth: 4`), single quotes, and SQL-aware plugins (`prettier-plugin-sql` targets `sqlite` dialect) — run `yarn format` rather than hand-formatting SQL/embedded query strings.
 
+### Git worktrees
+
+Worktrees go to `.claude/worktrees/<name>`, which Git, ESLint, TypeScript, Prettier, Jest and Metro ignore in the main
+checkout. The patterns in `jest.config.js` and `metro.config.js` are anchored to the root of the checkout, so tests and
+Metro still work inside a worktree. Before `yarn install` in a new one, copy the files listed in `.worktreeinclude` from
+the main checkout. Don't copy `node_modules/`, `build/`, `.gradle/` or `.cxx/`: they can hold absolute paths.
+
 ### Import feature
 
 `src/features/import/` imports GPX, KML, and GeoJSON files into the local
