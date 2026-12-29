@@ -28,6 +28,7 @@ build/
 !/src/assets/icons/build/
 .idea
 .gradle
+.kotlin/
 local.properties
 *.iml
 *.hprof
