@@ -55,6 +55,8 @@ const useInitialCenter = (currentMapEventRef: MutableRefObject<MapEventResponse 
 				newPosition = {
 					center: response.center,
 					zoomLevel: response.zoomLevel,
+					tilt: response.tilt,
+					bearing: response.bearing,
 				};
 			} else if (
 				currentMapEventRef?.current?.center &&
@@ -63,6 +65,8 @@ const useInitialCenter = (currentMapEventRef: MutableRefObject<MapEventResponse 
 				newPosition = {
 					center: currentMapEventRef.current.center,
 					zoomLevel: currentMapEventRef.current.zoomLevel,
+					tilt: currentMapEventRef.current.tilt,
+					bearing: currentMapEventRef.current.bearing,
 				};
 			} else if (
 				initialPositionRef?.current?.center &&
@@ -71,6 +75,8 @@ const useInitialCenter = (currentMapEventRef: MutableRefObject<MapEventResponse 
 				newPosition = {
 					center: initialPositionRef.current.center,
 					zoomLevel: initialPositionRef.current.zoomLevel,
+					tilt: initialPositionRef.current.tilt,
+					bearing: initialPositionRef.current.bearing,
 				};
 			}
 			return newPosition;

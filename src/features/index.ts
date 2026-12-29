@@ -22,6 +22,7 @@ import trackRecording from './trackRecording';
 import lineFollow from './lineFollow';
 import ui from './ui';
 import updater from './updater';
+import view3d from './view3d';
 import { featureRegistry } from './FeatureRegistry';
 
 const features = {
@@ -45,6 +46,7 @@ const features = {
 	gnss,
 	trackRecording,
 	lineFollow,
+	view3d,
 } as { [featureKey: string]: AppFeature };
 
 // Populate the registry so consumers can discover extension points.

@@ -31,6 +31,9 @@ export interface SliceSettingsBase {
 export type InitialPosition = {
 	center: Position;
 	zoomLevel: number;
+	/** Only used when the app starts in 3D mode. */
+	tilt?: number;
+	bearing?: number;
 };
 
 export type BottomBarHeight = { [value: string]: number };

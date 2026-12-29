@@ -1,0 +1,18 @@
+{
+	"title": "3D-Karte",
+	"enable": "3D-Modus (experimentell)",
+	"hintEnable": "Zeigt auf der Karte einen Knopf, der auf 3D umschaltet: Die Karte lässt sich mit zwei Fingern neigen und drehen und zeigt die Berge.\n\nBraucht Höhendaten für die Berge und mehr Speicher. Gebäude werden in 3D nicht angezeigt.",
+	"heightMultiplier": "Überhöhung",
+	"hintHeightMultiplier": "Zeichnet die Berge höher, als sie sind, von 1 (maßstabsgetreu) bis 3.\n\nDas ändert nur das Aussehen. Höhe, Anstieg und Steigung bleiben richtig.",
+	"globe": "Globus beim Herauszoomen",
+	"hintGlobe": "In 3D wird die Karte zum Globus, wenn man weit herauszoomt.\n\nBraucht eine Karte der ganzen Welt, zum Beispiel eine Online-Karte oder eine MBTiles-Datei für niedrige Zoomstufen.",
+	"restoreOnStart": "Wieder in 3D starten",
+	"hintRestoreOnStart": "Wurde die App in 3D beendet, startet sie in 3D. Schlägt das einmal fehl, startet sie in 2D.",
+	"northUpFromAbove": "Von oben gesehen immer eingenordet",
+	"hintNorthUpFromAbove": "An: Die Karte lässt sich nur in 3D drehen und dreht sich nach Norden zurück, sobald man sie wieder von oben sieht.\n\nAus: Die Karte lässt sich immer mit zwei Fingern drehen. Die Nadel führt zurück nach Norden.",
+	"switchOn": "Auf 3D umschalten",
+	"switchOff": "Auf 2D umschalten",
+	"northUp": "Karte einnorden",
+	"noDem": "Ohne Höhendaten ist der Boden flach. Auswählen in den Einstellungen: {{general}}, {{dem}}.",
+	"lowMemory": "Nicht genug Speicher für 3D, zurück zu 2D."
+}

@@ -1,0 +1,18 @@
+{
+	"title": "Mapa 3D",
+	"enable": "Modo 3D (experimental)",
+	"hintEnable": "Muestra en el mapa un botón que cambia a 3D: el mapa se puede inclinar y girar con dos dedos, y muestra las montañas.\n\nNecesita archivos de elevación para las montañas y más memoria. Los edificios no se muestran en 3D.",
+	"heightMultiplier": "Multiplicador de altura",
+	"hintHeightMultiplier": "Dibuja las montañas más altas de lo que son, de 1 (a escala real) a 3.\n\nSolo cambia el aspecto. La altitud, el ascenso y la pendiente siguen siendo reales.",
+	"globe": "Globo al alejar",
+	"hintGlobe": "En 3D el mapa se convierte en un globo al alejarlo mucho.\n\nNecesita un mapa de todo el mundo, por ejemplo un mapa en línea o un archivo MBTiles para niveles de zoom bajos.",
+	"restoreOnStart": "Volver a iniciar en 3D",
+	"hintRestoreOnStart": "Si la aplicación se cerró en 3D, se inicia en 3D. Si eso falla una vez, se inicia en 2D.",
+	"northUpFromAbove": "Norte siempre arriba en la vista desde arriba",
+	"hintNorthUpFromAbove": "Activado: el mapa solo se puede girar en 3D y vuelve al norte cuando se ve de nuevo desde arriba.\n\nDesactivado: el mapa siempre se puede girar con dos dedos. La aguja lleva de vuelta al norte.",
+	"switchOn": "Cambiar a 3D",
+	"switchOff": "Cambiar a 2D",
+	"northUp": "Girar el mapa hacia el norte",
+	"noDem": "Sin archivos de elevación el terreno es plano. Elígelos en los ajustes: {{general}}, {{dem}}.",
+	"lowMemory": "No hay suficiente memoria para 3D, se vuelve a 2D."
+}

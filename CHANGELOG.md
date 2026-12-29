@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- 3D mode (experimental, switched on in the settings under "3D map"): a
+  button on the map shows the terrain and lets the map be tilted and turned
+  with two fingers. Zoomed far out it becomes a globe. The heights can be
+  drawn up to three times as high.
+- The map can be turned in 2D too, when "North always up when seen from above"
+  is switched off. A needle leads back to north.
 - BaseMap: background map memory pruning — while the app is backgrounded
   the map's in-memory tile caches are pruned to a viewport-sized budget
   (immediately without a recording; after a configurable timeout while
