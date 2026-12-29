@@ -139,7 +139,26 @@ const sync = (): void => {
 	}
 };
 
-const handleGnssLive = (payload: GnssPosition): void => {
+/**
+ * When the native listener can't start (e.g. no location permission), it
+ * reports that through the position events: coordinates 0/0 plus an
+ * `errorMsg`.  That is not a position — it must reach neither the marker
+ * nor a recorded track.
+ */
+type GnssPayload = GnssPosition & { errorMsg?: string };
+
+const isErrorPayload = (payload: GnssPayload): boolean => {
+	if (typeof payload.errorMsg !== 'string') {
+		return false;
+	}
+	logError('gnss/gnssModuleController.listener', payload.errorMsg);
+	return true;
+};
+
+const handleGnssLive = (payload: GnssPayload): void => {
+	if (isErrorPayload(payload)) {
+		return;
+	}
 	// Live display always uses the raw GNSS altitude — the DEM toggle
 	// only affects what is stored, not what is shown.
 	store.dispatch(
@@ -155,7 +174,10 @@ const handleGnssLive = (payload: GnssPosition): void => {
 	);
 };
 
-const handleGnssPosition = (payload: GnssPosition): void => {
+const handleGnssPosition = (payload: GnssPayload): void => {
+	if (isErrorPayload(payload)) {
+		return;
+	}
 	// The recording write listener gates on isRecording/resumePending
 	// itself — this dispatch is the only path to it now.
 	store.dispatch(writeGnssPosition(payload));

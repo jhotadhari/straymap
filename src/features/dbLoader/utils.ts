@@ -75,25 +75,22 @@ type ExecFn = (query: DrizzleQuery) => Promise<QueryResult>;
  * async), replacing drizzle-orm's broken `transaction()` method (see
  * drizzle-orm#2275).  Pass drizzle query builders (anything with `.toSQL()`)
  * to the `exec` callback and they will run inside the same transaction.
+ *
+ * An error thrown by the callback must reach op-sqlite: it only rolls back
+ * when the callback rejects, and commits otherwise.
  */
 export const withDbTransaction = async <T>(callback: (exec: ExecFn) => Promise<T>): Promise<T> => {
-	return new Promise((resolve, reject) => {
-		if (!dbConnection?.op) {
-			reject(new Error('dbConnection.op is undefined'));
-			return;
-		}
-		dbConnection.op.transaction(async (tx) => {
-			try {
-				const result = await callback(async (query) => {
-					const { sql, params } = query.toSQL();
-					return tx.execute(sql, params as Scalar[]);
-				});
-				resolve(result);
-			} catch (error) {
-				reject(error);
-			}
+	if (!dbConnection?.op) {
+		throw new Error('dbConnection.op is undefined');
+	}
+	let result: T;
+	await dbConnection.op.transaction(async (tx) => {
+		result = await callback(async (query) => {
+			const { sql, params } = query.toSQL();
+			return tx.execute(sql, params as Scalar[]);
 		});
 	});
+	return result!;
 };
 
 /**

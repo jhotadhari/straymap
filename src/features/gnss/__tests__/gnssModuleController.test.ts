@@ -1,11 +1,23 @@
 /**
- * Tests for the GNSS module lifecycle controller's pure filter rule.
+ * Tests for the GNSS module lifecycle controller: the pure filter rule
+ * and what reaches the store from the native position events.
  */
+
+/**
+ * External dependencies
+ */
+import { DeviceEventEmitter } from 'react-native';
 
 /**
  * Internal dependencies
  */
-import { resolveGnssFilter, GnssControllerState } from '../gnssModuleController';
+import { store } from '../../../store/store';
+import { writeGnssPosition } from '../../trackRecording/slice';
+import {
+	initGnssModuleController,
+	resolveGnssFilter,
+	GnssControllerState,
+} from '../gnssModuleController';
 
 const base: GnssControllerState = {
 	gnssIsActive: false,
@@ -71,5 +83,57 @@ describe('resolveGnssFilter', () => {
 		expect(resolveGnssFilter({ ...base, gnssIsActive: true, isRecording: true })).toEqual(
 			expect.objectContaining({ minDistanceMeters: 5 })
 		);
+	});
+});
+
+describe('native position events', () => {
+	const fix = {
+		lng: 8.5,
+		lat: 50.25,
+		altitude: 120,
+		gnssAltitude: 120,
+		elevationSource: 'gnss',
+		bearing: 90,
+		accuracy: 4,
+		speed: 5,
+		timestamp: 1000,
+	};
+	// What the wrapper sends when the listener can't start.
+	const failure = {
+		...fix,
+		lng: 0,
+		lat: 0,
+		altitude: null,
+		gnssAltitude: null,
+		elevationSource: 'none',
+		errorMsg: 'gps provider requires ACCESS_FINE_LOCATION permission',
+	};
+	let dispatch: jest.SpyInstance;
+
+	const written = () =>
+		dispatch.mock.calls.map(([action]) => action).filter(writeGnssPosition.match);
+
+	beforeAll(() => initGnssModuleController());
+
+	beforeEach(() => {
+		jest.spyOn(console, 'error').mockImplementation(() => {});
+		dispatch = jest.spyOn(store, 'dispatch');
+	});
+
+	afterEach(() => jest.restoreAllMocks());
+
+	it('passes a fix on to the marker and the recording', () => {
+		DeviceEventEmitter.emit('onGnssLive', fix);
+		DeviceEventEmitter.emit('onGnssPosition', fix);
+
+		expect(store.getState().gnss.position).toEqual(expect.objectContaining({ lng: 8.5 }));
+		expect(written()).toHaveLength(1);
+	});
+
+	it('never takes a failed listener start for a position at 0/0', () => {
+		DeviceEventEmitter.emit('onGnssLive', failure);
+		DeviceEventEmitter.emit('onGnssPosition', failure);
+
+		expect(dispatch).not.toHaveBeenCalled();
 	});
 });

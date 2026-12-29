@@ -1,13 +1,13 @@
 /**
  * External dependencies
  */
-import { eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 
 /**
  * Internal dependencies
  */
 import { dbConnection } from '../../dbLoader/DBConnection';
-import { withDbErrorHandling } from '../../dbLoader/utils';
+import { dbOpExecute, withDbErrorHandling } from '../../dbLoader/utils';
 import { fetchLines } from '../../lines/db/fetch';
 import { computeTrackSummary } from '../utils';
 import { queryLastTrackPoint, queryLinePointCount, queryTrackPointsByLineId } from './queryFns';
@@ -40,11 +40,10 @@ export const createTrack = withDbErrorHandling(
 /**
  * Append a point to the recording line geometry using SpatiaLite's ST_AddPoint.
  *
- * Executed via drizzle's `run()` — the official raw-SQL path.  Raw
- * `sql`` ` templates must NOT go through `withDbTransaction` (since
- * drizzle 0.41 they expose `toQuery(config)`, not `toSQL()`, and the
- * transaction helper only accepts query builders).  A single UPDATE is
- * atomic on its own, so no transaction wrapper is needed.
+ * Goes through op-sqlite's transaction queue (`dbOpExecute`).  Run
+ * directly on the shared connection it could land inside a transaction
+ * that is open at that moment, e.g. of an import, and be rolled back with
+ * it — while the recording goes on counting the point.
  *
  * NOTE: Not wrapped with withDbErrorHandling because the GNSS filter hot-path
  * caller handles errors itself.  Callers that don't catch should wrap.
@@ -85,18 +84,13 @@ export const appendPointToLine = async (
 	// GeomFromGeoJSON takes a single argument in this SpatiaLite build —
 	// the SRID comes from the embedded `crs` member (EPSG:4326 above).
 	// The two-argument form throws "wrong number of arguments".
-	await dbConnection.drizzle.run(sql`
-		UPDATE lines
-		SET
-			geometry = ST_AddPoint (
-				geometry,
-				GeomFromGeoJSON (${geoJson}),
-				-1
-			),
+	await dbOpExecute(
+		`UPDATE lines
+		SET geometry = ST_AddPoint(geometry, GeomFromGeoJSON(?), -1),
 			modified_at = (current_timestamp)
-		WHERE
-			id = ${lineId}
-	`);
+		WHERE id = ?`,
+		[geoJson, lineId]
+	);
 };
 
 /**
