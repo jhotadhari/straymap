@@ -5,6 +5,9 @@
       "sed *": "allow"
     }
   },
+  "worktree": {
+    "directory": ".claude/worktrees"
+  },
   "formatter": {
     "prettier": {}
   }

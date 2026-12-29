@@ -28,6 +28,7 @@ build/
 !/src/assets/icons/build/
 .idea
 .gradle
+.kotlin/
 local.properties
 *.iml
 *.hprof
@@ -78,6 +79,9 @@ yarn-error.log
 
 .yalc
 yalc.lock
+
+# Git worktrees
+.claude/worktrees/
 
 # release-kit state file
 .release-kit-state.json
