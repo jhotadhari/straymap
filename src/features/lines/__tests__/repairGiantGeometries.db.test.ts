@@ -14,11 +14,8 @@ import { drizzle } from 'drizzle-orm/op-sqlite';
  * Internal dependencies
  */
 import { dbConnection } from '../../dbLoader/DBConnection';
-import {
-	LINE_MAX_POINTS,
-	parseSpatiaLiteBlob,
-	repairGiantGeometries,
-} from '../db/repairGiantGeometries';
+import { parseSpatiaLiteBlob, repairGiantGeometries } from '../db/repairGiantGeometries';
+import { LINE_MAX_POINTS } from '../utils/limitPoints';
 
 // Jest strips the `node:` prefix of core modules, and `sqlite` only exists
 // with it — so load it around Jest's module system.
@@ -124,6 +121,7 @@ describe('repairGiantGeometries on a database', () => {
 			CREATE TABLE track_points (id INTEGER PRIMARY KEY, track_id INTEGER NOT NULL, line_id INTEGER NOT NULL,
 				point_index INTEGER NOT NULL, timestamp INTEGER NOT NULL, speed REAL, accuracy REAL, bearing REAL,
 				gnss_altitude REAL, elevation_source TEXT NOT NULL, data TEXT);
+			CREATE TABLE routes (id INTEGER PRIMARY KEY, line_id INTEGER);
 			INSERT INTO tags_to_lines (tag_id, line_id) VALUES (2, 1), (5, 1);
 		`);
 		const op = {
@@ -235,6 +233,31 @@ describe('repairGiantGeometries on a database', () => {
 		expect(readParts()).toEqual([{ id: 1, title: 'Tour', first: 0, last: POINTS - 1 }]);
 		expect(all('SELECT * FROM tags_to_lines')).toHaveLength(2);
 		expect(all('SELECT * FROM line_points WHERE line_id = 1')).toHaveLength(10);
+	});
+
+	it('keeps the line of a planned route in one piece', async () => {
+		db.exec('INSERT INTO routes (id, line_id) VALUES (9, 1)');
+		addLine(1, POINTS);
+
+		expect(await repairGiantGeometries()).toBe(1);
+
+		expect(readParts()).toEqual([{ id: 1, title: 'Tour', first: 0, last: POINTS - 1 }]);
+		const { h } = all('SELECT hex(geometry) AS h FROM lines')[0];
+		expect(parseSpatiaLiteBlob(h)!.length).toBeLessThanOrEqual(LINE_MAX_POINTS);
+		expect(all('SELECT * FROM tags_to_lines')).toHaveLength(2);
+		// Nothing left to do at the next start.
+		expect(await repairGiantGeometries()).toBe(0);
+	});
+
+	it('splits the line of a route when it also carries recorded points', async () => {
+		db.exec('INSERT INTO routes (id, line_id) VALUES (9, 1)');
+		db.exec("INSERT INTO tracks (id, line_id, settings, data) VALUES (7, 1, '{}', '{}')");
+		addLine(1, POINTS);
+		addPoints('track_points', 10);
+
+		await repairGiantGeometries();
+
+		expect(readParts()).toHaveLength(3);
 	});
 
 	it('leaves lines within the limit alone', async () => {

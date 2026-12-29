@@ -61,7 +61,10 @@ like `name (2/3)`. The last part keeps the original row (id, route and
 track references, so "continue last recording" goes on at the real end);
 the parts before it are inserted as new rows with the same tags and, for
 recordings, their own `tracks` row. `line_points` and `track_points` move
-to their part and are re-indexed. Each line is one transaction: on an
+to their part and are re-indexed. The line of a planned route is not
+split but simplified in place (`limitPoints`), because the route refers
+to exactly one line; routing uses the same function when it saves. Each
+line is one transaction: on an
 error it stays as it was. Idempotent — after the first run the probe finds
 nothing and startup only pays for the cheap scan.
 

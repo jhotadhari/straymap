@@ -12,20 +12,7 @@ import { parseReturningIds, withDbTransaction } from '../../dbLoader/utils';
 import { trackPointsTable, tracksTable } from '../../trackRecording/db/schema/schema';
 import { linesTable, tagsToLinesTable, linePointsTable } from './schema/schema';
 import { logError } from '../../../lib/utils';
-
-/**
- * Upper bound for the number of points stored in a single LineString.
- *
- * libspatialite (a prebuilt .so — see android/app/src/main/jniLibs) and
- * Hermes both break on very large single geometries: SpatiaLite crashes
- * with a SIGSEGV when reading multi-hundred-thousand-point blobs
- * (gaiaFromSpatiaLiteBlobWkbEx), and Hermes throws "Maximum call stack
- * size exceeded (native stack depth)" when JSON-round-tripping huge
- * coordinate arrays.  Known-good in production: ~35k points.  Known
- * crashing: 61k+.  Cap at 30k to stay clear of both cliffs; the import
- * feature enforces the same cap for new data.
- */
-export const LINE_MAX_POINTS = 30000;
+import { LINE_MAX_POINTS, limitPoints } from '../utils/limitPoints';
 
 /** Bytes per XYZ point inside the SpatiaLite internal blob. */
 const POINT_BYTES = 24;
@@ -133,6 +120,11 @@ export const partSizes = (count: number): number[] => {
  * One-time repair: split stored LineStrings that exceed LINE_MAX_POINTS
  * into multiple line rows (same source, parts titled "name (k/n)").
  *
+ * Exception: the line of a planned route.  It must stay one line, because
+ * the route refers to it and writes it as a whole, and it can be computed
+ * again from the waypoints.  So it is simplified in place — unless it
+ * carries per-point metadata, which would no longer match.
+ *
  * The last part keeps the original row: what points at the line (route,
  * track, "continue last recording") goes on from its real end.  The other
  * parts are new rows with the same tags.  Per-point metadata moves along,
@@ -173,8 +165,29 @@ export const repairGiantGeometries = async (): Promise<number> => {
 			if (!coordinates || coordinates.length <= LINE_MAX_POINTS) {
 				continue;
 			}
-			const count = coordinates.length;
-			const sizes = partSizes(count);
+
+			const plannedRows = await dbConnection.op.execute(
+				`SELECT 1 FROM routes WHERE line_id = ?1
+					AND NOT EXISTS (SELECT 1 FROM line_points WHERE line_id = ?1)
+					AND NOT EXISTS (SELECT 1 FROM track_points WHERE line_id = ?1)
+				LIMIT 1`,
+				[lineId]
+			);
+			if (plannedRows.rows.length > 0) {
+				const [simplified] = limitPoints([coordinates]);
+				await withDbTransaction((exec) =>
+					exec(
+						dbConnection
+							.drizzle!.update(linesTable)
+							.set({ geometry: { type: 'LineString', coordinates: simplified } })
+							.where(eq(linesTable.id, lineId))
+					)
+				);
+				repaired++;
+				continue;
+			}
+
+			const sizes = partSizes(coordinates.length);
 
 			// Row metadata (raw reads — no geometry involved).
 			const metaRows = await dbConnection.op.execute(

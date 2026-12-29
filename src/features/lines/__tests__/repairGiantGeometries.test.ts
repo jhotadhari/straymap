@@ -1,4 +1,5 @@
-import { LINE_MAX_POINTS, parseSpatiaLiteBlob, partSizes } from '../db/repairGiantGeometries';
+import { parseSpatiaLiteBlob, partSizes } from '../db/repairGiantGeometries';
+import { LINE_MAX_POINTS } from '../utils/limitPoints';
 
 /** Build a synthetic SpatiaLite internal blob (little-endian LINESTRINGZ). */
 const buildBlob = (

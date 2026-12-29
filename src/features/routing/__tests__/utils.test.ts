@@ -124,6 +124,28 @@ describe('aggregateSegmentsToCoords', () => {
 		expect(result).toEqual([[1, 1]]);
 	});
 
+	it('keeps a very long route within the size limit of a line', () => {
+		const segments: RoutingSegment[] = [0, 1].map((s) => ({
+			fromId: s,
+			toId: s + 1,
+			positions: Array.from({ length: 20000 }, (_, i) => [
+				(s * 20000 + i) / 10000,
+				Math.sin(i / 7) / 1000,
+				0,
+			]) as [
+				number,
+				number,
+				number,
+			][],
+		}));
+		const result = aggregateSegmentsToCoords(segments);
+		expect(result.length).toBeLessThanOrEqual(30000);
+		// Where the two segments meet, both ends are still there.
+		const end = result.indexOf(segments[0].positions![19999]);
+		expect(end).toBeGreaterThan(0);
+		expect(result[end + 1]).toBe(segments[1].positions![0]);
+	});
+
 	it('handles 3D coordinates', () => {
 		const segments: RoutingSegment[] = [
 			{
