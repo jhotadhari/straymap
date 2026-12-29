@@ -22,6 +22,7 @@ import {
 } from './types';
 import { altitudeService } from '../../lib/AltitudeService';
 import { haversineDistance } from '../../lib/formatting';
+import { limitPoints } from '../lines/utils/limitPoints';
 import { logError } from '../../lib/utils';
 import { DEFAULT_INHERIT_MODE, ROUTING_GESTURE_THRESHOLD_DP } from './constants';
 import { isEqual } from 'lodash-es';
@@ -64,13 +65,12 @@ export const getAdjacentSegmentRecordIds = (points: RoutingPoint[], pointId: num
 	return ids;
 };
 
-export const aggregateSegmentsToCoords = (segments: RoutingSegment[]) =>
-	segments.reduce((acc, seg) => {
-		if (seg?.positions) {
-			acc.push(...seg.positions);
-		}
-		return acc;
-	}, [] as number[][]);
+/**
+ * All segments as one coordinate list, as it is stored in the route's line.
+ * Kept within the size limit of a line; each segment keeps its two ends.
+ */
+export const aggregateSegmentsToCoords = (segments: RoutingSegment[]): number[][] =>
+	limitPoints(segments.map((seg) => (seg?.positions ?? []) as number[][])).flat();
 
 /**
  * Simplify one segment's positions with turf, mirroring exactly what
@@ -450,7 +450,10 @@ const getBrouterCoords = async (
 		// not hard-fail — coordinates keep z = 0.
 		const handle = altitudeService.getHandle();
 		if (handle) {
-			await enrichCoordinatesWithElevation(coords, handle);
+			await enrichCoordinatesWithElevation(coords, handle, {
+				interpolateMissing: true,
+				interpolateMaxGapMeters: 1000,
+			});
 		}
 
 		return coords;
@@ -525,7 +528,10 @@ const getStraightLineCoords = async (
 	try {
 		const handle = altitudeService.getHandle();
 		if (handle) {
-			await enrichCoordinatesWithElevation(coords, handle);
+			await enrichCoordinatesWithElevation(coords, handle, {
+				interpolateMissing: true,
+				interpolateMaxGapMeters: 2000,
+			});
 		}
 	} catch (err) {
 		logError('routing/getStraightLineCoords', err);

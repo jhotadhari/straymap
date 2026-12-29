@@ -5,7 +5,14 @@ import { useQuery } from '@tanstack/react-query';
 import { FlashList } from '@shopify/flash-list';
 import type { ListRenderItem } from '@shopify/flash-list';
 import { FC, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import {
+	BackHandler,
+	LayoutChangeEvent,
+	StyleProp,
+	StyleSheet,
+	View,
+	ViewStyle,
+} from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { uniq, without } from 'lodash-es';
 import { BlurView } from '@react-native-community/blur';
@@ -32,6 +39,7 @@ import Footer from './Footer';
 import { queryLinesWithoutGeom } from '../../db/queryFns';
 import { setLineSelected, setLinesSelected } from '../../slice';
 import { setUiItemKeys } from '../../../ui/slice';
+import { selectActiveLineId } from '../../../trackRecording/selectors';
 import useRoute from '../../../routing/hooks/useRoute';
 import useActivateDrawerItem from '../../../drawers/hooks/useActivateDrawerItem';
 import { FooterContext, HeaderContext, ColumnHeaderMenuContext } from './Context';
@@ -59,6 +67,7 @@ const TableRowMemo = memo(
 			prevProps.isOnMap === nextProps.isOnMap &&
 			prevProps.isChecked === nextProps.isChecked &&
 			prevProps.isRoutingLine === nextProps.isRoutingLine &&
+			prevProps.isRecordingLine === nextProps.isRecordingLine &&
 			prevProps.idx === nextProps.idx &&
 			prevProps.stats === nextProps.stats &&
 			prevProps.line?.title === nextProps.line?.title &&
@@ -77,6 +86,8 @@ const LinesTable: FC = () => {
 	const { flyToBounds } = useMap(mapViewNativeNodeHandle);
 
 	const onMapIds = useAppSelector(selectSelected);
+
+	const activeLineId = useAppSelector(selectActiveLineId);
 
 	const [onMapIdsTemp, setOnMapIdsTemp] = useState(onMapIds);
 	const toggleOnMapId = useCallback(
@@ -158,13 +169,21 @@ const LinesTable: FC = () => {
 		return actionCol + cols;
 	}, [tableColumns]);
 
+	const [listHeight, setListHeight] = useState<number | undefined>(undefined);
+
 	const flashListStyle: ViewStyle = useMemo(
 		() => ({
 			alignSelf: 'flex-start',
 			minWidth: contentMinWidth,
+			height: listHeight ?? '100%',
 		}),
-		[contentMinWidth]
+		[contentMinWidth, listHeight]
 	);
+
+	const handleHostLayout = useCallback((e: LayoutChangeEvent) => {
+		const { height } = e.nativeEvent.layout;
+		setListHeight((prev) => (prev === height ? prev : height));
+	}, []);
 
 	const [checkedIds, setCheckedIds] = useState<number[]>([]);
 
@@ -278,6 +297,7 @@ const LinesTable: FC = () => {
 					toggleOnMapId={toggleOnMapId}
 					isChecked={checkedIds.includes(line.id)}
 					isRoutingLine={line.id === routingLineId}
+					isRecordingLine={line.id === activeLineId}
 					stats={
 						line.id !== routingLineId
 							? undefined
@@ -292,6 +312,7 @@ const LinesTable: FC = () => {
 			onMapIdsTemp,
 			checkedIds,
 			routingLineId,
+			activeLineId,
 			routingStats,
 			styleCell,
 			toggleOnMapId,
@@ -346,7 +367,10 @@ const LinesTable: FC = () => {
 						</BlurView>
 					)}
 					<ErrorBoundary fallback={(reset) => <TableErrorFallback onRetry={reset} />}>
-						<BidirectionalScrollHost style={styles.flexOne}>
+						<BidirectionalScrollHost
+							style={styles.flexOne}
+							onLayout={handleHostLayout}
+						>
 							<FlashList
 								stickyHeaderIndices={STICKY_HEADER_INDICES}
 								scrollEnabled={false}

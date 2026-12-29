@@ -208,7 +208,13 @@ export const formatCoords = (
 		decimalPlaces: Math.min(unitPref.round ?? 4, 99),
 	});
 
-	const coordsStrParts = coordsStr.split(/([NSEW])/).map((str) => str.trim());
+	const coordsStrParts = coordsStr
+		.split(/([NSEW])/)
+		.map((str) => str.trim())
+		// The capture group in the split regex always produces a trailing
+		// empty string ("52.5N 13.4E" → [..., "E", ""]) — drop it so the
+		// default join doesn't append a trailing space.
+		.filter((str) => '' !== str);
 
 	if (coordsForceNE) {
 		if ('S' === coordsStrParts[1]) {
@@ -291,6 +297,52 @@ export const haversineLineLength = (coords: number[][]): number => {
 		);
 	}
 	return total;
+};
+
+/**
+ * Segment speed (m/s) between two consecutive points, derived from their
+ * timestamps — reliable for pedestrians and for sources that move
+ * positions without reporting a speed (GPS spoofers), unlike the raw
+ * fix-reported speed.  Returns null when the timestamps don't form a
+ * usable interval (equal/backwards clocks, first point of a session).
+ */
+export const deriveSpeedMps = (
+	prev: { lng: number; lat: number; timestamp: number },
+	curr: { lng: number; lat: number; timestamp: number }
+): number | null => {
+	const dtSec = (curr.timestamp - prev.timestamp) / 1000;
+	if (!(dtSec > 0)) {
+		return null;
+	}
+	return haversineDistance([prev.lng, prev.lat], [curr.lng, curr.lat]) / dtSec;
+};
+
+/**
+ * Great-circle initial bearing from point a to point b, degrees 0-360
+ * (0 = north, 90 = east). Accepts [lng, lat] or { lng, lat } inputs.
+ */
+export const bearingBetween = (
+	a: [number, number] | { lng: number; lat: number },
+	b: [number, number] | { lng: number; lat: number }
+): number => {
+	const [aLng, aLat] = Array.isArray(a) ? a : [a.lng, a.lat];
+	const [bLng, bLat] = Array.isArray(b) ? b : [b.lng, b.lat];
+	const toRad = (deg: number) => (deg * Math.PI) / 180;
+	const toDeg = (rad: number) => (rad * 180) / Math.PI;
+	const dLng = toRad(bLng - aLng);
+	const y = Math.sin(dLng) * Math.cos(toRad(bLat));
+	const x =
+		Math.cos(toRad(aLat)) * Math.sin(toRad(bLat)) -
+		Math.sin(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.cos(dLng);
+	return (toDeg(Math.atan2(y, x)) + 360) % 360;
+};
+
+/**
+ * Format a bearing in degrees, rounded, with the degree sign:
+ * formatBearing(89.6) → "90°".
+ */
+export const formatBearing = (bearingDeg: number, round = 0): string => {
+	return `${bearingDeg.toFixed(round)}°`;
 };
 
 // ── Inverse converters: display unit → metric ─────────────────────────

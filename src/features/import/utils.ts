@@ -1,11 +1,15 @@
 /**
  * External dependencies
  */
+import { Feature, GeoJsonProperties, LineString, Position } from 'geojson';
 import dayjs from '../../lib/dayjs';
 
 /**
  * Internal dependencies
  */
+import { haversineDistance } from '../../lib/formatting';
+import { LinePointInput } from '../lines/db/actionsLinePoints';
+import { partSizes } from '../lines/db/repairGiantGeometries';
 import { DatePattern } from './types';
 
 const MONTH_NAME_MAP: Record<string, string> = {
@@ -90,3 +94,103 @@ export const extractDateWithPattern = (
 	}
 	return { date: null, patternName: null };
 };
+
+/**
+ * Build line_points rows for one imported line from its coordinates and
+ * aligned per-point timestamps.  Segment speed (m/s) is derived from
+ * the haversine distance between consecutive points — same model as
+ * trackRecording's derived speed.  Returns [] when the times are
+ * missing or misaligned (no usable time metadata).
+ */
+export const buildLinePoints = (
+	lineId: number,
+	coordinates: Position[],
+	times: number[] | null
+): LinePointInput[] => {
+	if (!times || times.length !== coordinates.length || times.length < 2) {
+		return [];
+	}
+	const rows: LinePointInput[] = [];
+	for (let i = 0; i < coordinates.length; i++) {
+		let speed: number | null = null;
+		if (i > 0) {
+			const dtMs = times[i] - times[i - 1];
+			if (dtMs > 0) {
+				const distM = haversineDistance(
+					[coordinates[i - 1][0], coordinates[i - 1][1]],
+					[coordinates[i][0], coordinates[i][1]]
+				);
+				speed = distM / (dtMs / 1000);
+			}
+		}
+		rows.push({
+			line_id: lineId,
+			point_index: i,
+			timestamp: times[i],
+			speed,
+		});
+	}
+	return rows;
+};
+
+/**
+ * ISO string of the first timestamp, or null.  Used as the fallback
+ * custom_date for imported lines when no date is extracted from the
+ * filename — the track's start time beats the SQL current_timestamp
+ * default.
+ */
+export const firstTimeIso = (times: number[] | null): string | null => {
+	if (!times || !times.length) return null;
+	return new Date(times[0]).toISOString();
+};
+
+/**
+ * A single unit the import writes to the DB.  Features larger than
+ * LINE_MAX_POINTS are split into consecutive parts (shared properties,
+ * same trackIndexInFile, sliced per-point times) so no stored LineString
+ * ever exceeds the size libspatialite/Hermes can handle.
+ */
+export type ImportWriteItem = {
+	feature: Feature<LineString, GeoJsonProperties>;
+	times: number[] | null;
+	/** Index of the original feature within the file. */
+	trackIndex: number;
+	/** 1-based part index within the original feature. */
+	part: number;
+	partCount: number;
+};
+
+export const expandToWriteItems = (
+	features: Feature<LineString, GeoJsonProperties>[],
+	times: (number[] | null)[]
+): ImportWriteItem[] => {
+	const items: ImportWriteItem[] = [];
+	features.forEach((feature, idx) => {
+		const coords = feature.geometry.coordinates;
+		const featureTimes = times[idx];
+		const sizes = partSizes(coords.length);
+		let offset = 0;
+		sizes.forEach((size, p) => {
+			items.push({
+				feature: {
+					type: 'Feature',
+					properties: feature.properties,
+					geometry: {
+						type: 'LineString',
+						coordinates: coords.slice(offset, offset + size),
+					},
+				},
+				times: featureTimes ? featureTimes.slice(offset, offset + size) : null,
+				trackIndex: idx,
+				part: p + 1,
+				partCount: sizes.length,
+			});
+			offset += size;
+		});
+	});
+	return items;
+};
+
+/** Append "(k/n)" to a title when a feature was split into parts. */
+export const partTitleSuffix = (base: string, part: number, partCount: number): string =>
+	partCount <= 1 || !base ? base : `${base} (${part}/${partCount})`;

@@ -69,7 +69,13 @@ import { isMapPressOverDrawerUi } from './mapPressExclusions';
 import LayerDebugDumpButton from './LayerDebugDumpButton';
 import SceneBusyBridge from './SceneBusyBridge';
 import MapCornerComponents from './MapCornerComponents';
-import { useGnssSetup } from '../features/trackRecording/hooks/useGnssSetup';
+import { initGnssModuleController, setSurfacePresent } from '../features/gnss/gnssModuleController';
+import { selectIsRecording, selectUseDemAltitude } from '../features/trackRecording/selectors';
+import {
+	selectIsActive as selectGnssIsActive,
+	selectMarkerDirection,
+} from '../features/gnss/selectors';
+import { getDeviceAzimuth, setDeviceAzimuth } from '../features/gnss/deviceAzimuthStore';
 import { altitudeService } from '../lib/AltitudeService';
 import { addBusyKey, removeBusyKey } from '../features/ui/slice';
 
@@ -93,14 +99,32 @@ const AppView = ({
 	const showSplash = useShowInitialSplash();
 
 	const dispatch = useAppDispatch();
-	const { gnssFilter, handleGnssPosition } = useGnssSetup();
 
 	const hardwareKeys = useAppSelector(selectHardwareKeys);
 
 	const dashboardItems = useAppSelector((state) => selectItems(state, { position: 'bottom' }));
+	const dashboardItemsTop = useAppSelector((state) => selectItems(state, { position: 'top' }));
 	const hgtDirPathStore = useAppSelector(selectHgtDirPath);
 	const dashboardWidgets = useAppSelector(selectElementsSettings);
+	const isRecording = useAppSelector(selectIsRecording);
+	const useDemAltitude = useAppSelector(selectUseDemAltitude);
 	const isRouting = useAppSelector(selectIsRouting);
+
+	const gnssIsActive = useAppSelector(selectGnssIsActive);
+	const markerDirection = useAppSelector(selectMarkerDirection);
+
+	// The device compass feeds the marker while GNSS is active and the
+	// marker direction is 'compass' (device compass bearing). The compass
+	// dashboard widget additionally needs the sensor whenever it is on the
+	// dashboard, independent of the GNSS state.
+	const compassWidgetActive = useMemo(
+		() =>
+			[...dashboardItems, ...dashboardItemsTop].some(
+				(item) => item.elementType === 'gnssCompass'
+			),
+		[dashboardItems, dashboardItemsTop]
+	);
+	const compassEnabled = (gnssIsActive && markerDirection === 'compass') || compassWidgetActive;
 
 	const leftItemKeys = useAppSelector((state) => selectItemKeys(state, { side: 'left' }));
 	const rightItemKeys = useAppSelector((state) => selectItemKeys(state, { side: 'right' }));
@@ -130,36 +154,58 @@ const AppView = ({
 		};
 	}, [mapViewNativeNodeHandle]);
 
-	const { currentMapEventRef, centerPositionSvRef } = useContext(MapContext);
+	// GNSS is application-scoped (GnssModule) — the surface only flips
+	// the controller's presence flag. A recording keeps GNSS alive
+	// while the surface is gone (accidental swipe / background
+	// recording); plain GNSS-on stops with the surface (battery).
+	// Runs once per surface mount.
+	useEffect(() => {
+		initGnssModuleController();
+		setSurfacePresent(true);
+		return () => {
+			setSurfacePresent(false);
+		};
+	}, []);
+
+	const { currentMapEventRef, centerPositionSvRef, mapPositionSvRef } = useContext(MapContext);
 
 	const { flyTo } = useMap(mapViewNativeNodeHandle);
 
-	const { centerSv, handleMapUpdate } = useMapPosition();
-	// Expose the shared value through context so dashboard elements
-	// can read the map center without bridge crossings.
+	const mapPosition = useMapPosition();
+	const { centerSv, handleMapUpdate } = mapPosition;
+	// Expose the shared values through context so overlays can project
+	// geo coordinates to screen positions without bridge crossings.
 	centerPositionSvRef.current = centerSv;
+	mapPositionSvRef.current = mapPosition;
 
-	const hgtDirPath = useMemo(
-		() =>
-			hgtDirPathStore &&
-			(dashboardItems.reduce((acc: boolean, ele: DashboardItem) => {
-				return acc || !ele.elementType
-					? acc
-					: get(dashboardWidgets, [ele.elementType, 'shouldSetHgtDirPath'], false);
-			}, false) as boolean ||
+	const hgtDirPath = useMemo(() => {
+		const widgetWantsDem = dashboardItems.reduce((acc: boolean, ele: DashboardItem) => {
+			return acc || !ele.elementType
+				? acc
+				: get(dashboardWidgets, [ele.elementType, 'shouldSetHgtDirPath'], false);
+		}, false) as boolean;
+		// Also expose DEM altitude data while track recording is
+		// active with the DEM-elevation toggle on — otherwise
+		// recording silently falls back to GNSS altitude whenever
+		// the centerAltitude widget is not on the dashboard.
+		const recordingWantsDem = isRecording && useDemAltitude;
+		return hgtDirPathStore &&
+			(widgetWantsDem ||
+				recordingWantsDem ||
 				// Routing segment enrichment needs DEM altitude —
 				// expose the DEM dir whenever routing is active,
 				// independent of the dashboard widgets.
 				isRouting)
-				? hgtDirPathStore
-				: undefined,
-		[
-			hgtDirPathStore,
-			dashboardItems,
-			dashboardWidgets,
-			isRouting,
-		]
-	);
+			? hgtDirPathStore
+			: undefined;
+	}, [
+		hgtDirPathStore,
+		dashboardItems,
+		dashboardWidgets,
+		isRecording,
+		useDemAltitude,
+		isRouting,
+	]);
 
 	// Observe hardware keys that have a non-'none' action assigned.
 	// Only the key-code strings themselves are passed to the native layer;
@@ -269,6 +315,27 @@ const AppView = ({
 		[showError, t]
 	);
 
+	// onDeviceAzimuth delivers the native compass bearing (whole degrees,
+	// 0-360 clockwise, magnetic-north-referenced) while the compass is
+	// enabled. Written to the device-azimuth store imperatively — no
+	// dispatch, so AppView never re-renders on azimuth events; only the
+	// marker component subscribes.
+	const handleDeviceAzimuth = useCallback((event: NativeSyntheticEvent<{ azimuth: number }>) => {
+		if (typeof event?.nativeEvent?.azimuth === 'number') {
+			setDeviceAzimuth(event.nativeEvent.azimuth);
+		}
+	}, []);
+
+	// Drop the stale azimuth when the compass is disabled (GNSS off or the
+	// marker direction switched back to moving direction) so the marker
+	// doesn't keep an old compass heading. Reads the store imperatively —
+	// no subscription, so azimuth changes never re-render AppView.
+	useEffect(() => {
+		if (!compassEnabled && getDeviceAzimuth() !== null) {
+			setDeviceAzimuth(null);
+		}
+	}, [compassEnabled]);
+
 	const handleMapResume = useCallback(
 		(event: NativeSyntheticEvent<MapEventResponse>) =>
 			console.log('lifecycle event onResume', event.nativeEvent),
@@ -287,8 +354,10 @@ const AppView = ({
 				firstMapUpdateRef.current = true;
 				dispatch(removeBusyKey('map:init'));
 			}
-			// Track recording positions now flow through the native gnssFilter
-			// on MapContainer — onGnssPosition dispatches writeGnssPosition.
+			// Track recording positions flow through the application-scoped
+			// GnssModule's device events — the controller dispatches
+			// writeGnssPosition (the live stream only feeds the gnss
+			// slice's position). See gnss/gnssModuleController.ts.
 		},
 		[
 			currentMapEventRef,
@@ -469,8 +538,8 @@ const AppView = ({
 							onMapUpdate={handleMapEvent}
 							onTap={handleMapTap}
 							onLongPress={handleMapLongPress}
-							gnssFilter={gnssFilter}
-							onGnssPosition={handleGnssPosition}
+							compassEnabled={compassEnabled}
+							onDeviceAzimuth={handleDeviceAzimuth}
 						>
 							{insideMapComponents.map(({ key, Component, props }) => (
 								<Component

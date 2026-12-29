@@ -19,8 +19,10 @@ import IconButtonHighlight from '../../../components/generic/primitives/IconButt
 import IconCustom from '../../../components/generic/primitives/IconCustom';
 import { DRAWER_ICON_SIZE, MAP_ANIMATION_PADDING_PX } from '../../../constants';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { selectPathCoords } from '../../routing/selectors';
+import { selectPathCoords, selectRoutingLineId } from '../../routing/selectors';
 import { selectMapUpdateInterval, selectUnitPrefs } from '../../general/selectors';
+import { selectGnssPosition } from '../../gnss/selectors';
+import { selectFollowingLineId } from '../../lineFollow/selectors';
 import { queryLinePathCoords, queryLinesWithoutGeom } from '../../lines/db/queryFns';
 import { haversineDistance } from '../../../lib/formatting';
 import LineStats from '../../lines/components/Stats/LineStats';
@@ -90,6 +92,37 @@ export interface ChartContentProps {
 	variant?: ChartContentVariant;
 }
 
+/**
+ * Creates a windowed nearest-along-route distance lookup with its own
+ * per-route search state (last-best index, last target): O(1) typical
+ * while the target moves continuously, with a covering full scan on
+ * first lookup or when the target jumps far (>1000 m). Each target
+ * stream (map center/waypoints vs. the live GNSS fix) gets its own
+ * instance so interleaved targets don't reset each other's window.
+ */
+const createNearestSearch = () => {
+	const search: { coords?: number[][]; idx: number; lastTarget?: [number, number] } = {
+		idx: 0,
+	};
+	return (coordinates: number[][], distances: number[], target: [number, number]): number => {
+		if (search.coords !== coordinates) {
+			search.coords = coordinates;
+			search.idx = 0;
+			search.lastTarget = undefined;
+		}
+		const jumped =
+			search.lastTarget !== undefined &&
+			haversineDistance(search.lastTarget, target) > 1000;
+		if (jumped) {
+			search.idx = 0;
+		}
+		const initialWindow = search.lastTarget === undefined || jumped ? coordinates.length : 64;
+		search.lastTarget = target;
+		search.idx = windowedNearestIdx(coordinates, search.idx, target, initialWindow);
+		return distances[search.idx];
+	};
+};
+
 const ChartContent: FC<ChartContentProps> = ({
 	chartKey,
 	settingsModalVisible,
@@ -106,12 +139,23 @@ const ChartContent: FC<ChartContentProps> = ({
 	const source = useMemo(() => getChartSourceFromKey(chartKey), [chartKey]);
 	const chartLabels = useChartItemLabels();
 
+	const routingLineId = useAppSelector(selectRoutingLineId);
 	const routingCoords = useAppSelector(selectPathCoords);
-	const lineId = source?.type === 'line' ? source.lineId : undefined;
+	const gnss = useAppSelector(selectGnssPosition);
+	const followingLineId = useAppSelector(selectFollowingLineId);
+	const lineId = source?.lineId;
+	const isRoutingLine = lineId != null && lineId === routingLineId;
+	// The GNSS indicator only renders on charts of the followed line.
+	const isFollowedLine = lineId != null && followingLineId === lineId;
+
+	// The routing line's chart reads the synchronous Redux pathCoords (the
+	// same simplified geometry RoutingMapView renders) so it updates and
+	// re-fits immediately when the route reprocesses. Other lines read the
+	// DB-simplified `linePathCoords` query.
 	const { data: lineCoords } = useQuery({
 		queryKey: ['linePathCoords', lineId],
 		queryFn: queryLinePathCoords,
-		enabled: lineId !== undefined,
+		enabled: lineId !== undefined && !isRoutingLine,
 	});
 
 	// DB (SpatiaLite) stats for the line — the same values every other
@@ -123,8 +167,9 @@ const ChartContent: FC<ChartContentProps> = ({
 		select: (lines: LinePartial[]) => (lines.length ? lines[0] : null),
 	});
 
-	const coordinates: number[][] | undefined =
-		source?.type === 'routing' ? routingCoords : (lineCoords ?? undefined);
+	const coordinates: number[][] | undefined = isRoutingLine
+		? routingCoords
+		: (lineCoords ?? undefined);
 
 	const unitPrefs = useAppSelector(selectUnitPrefs);
 	const mapUpdateInterval = useAppSelector(selectMapUpdateInterval);
@@ -161,40 +206,12 @@ const ChartContent: FC<ChartContentProps> = ({
 		[coordinates]
 	);
 
-	// Nearest along-route distance lookup: windowed incremental search
-	// with a per-route last-best index (resets when the coordinates
-	// array changes) — O(1) typical instead of a full scan per map event.
-	const nearestSearchRef = useRef<{
-		coords?: number[][];
-		idx: number;
-		lastTarget?: [number, number];
-	}>({ idx: 0 });
-	const nearestDistance = useCallback(
-		(coordinates: number[][], distances: number[], target: [number, number]): number => {
-			const search = nearestSearchRef.current;
-			if (search.coords !== coordinates) {
-				search.coords = coordinates;
-				search.idx = 0;
-				search.lastTarget = undefined;
-			}
-			// First lookup for these coordinates, or a target that jumped
-			// far from the last one (e.g. the map was panned away, or a
-			// different waypoint) — use a covering window so the result
-			// is exact instead of a local minimum.
-			const jumped =
-				search.lastTarget !== undefined &&
-				haversineDistance(search.lastTarget, target) > 1000;
-			if (jumped) {
-				search.idx = 0;
-			}
-			const initialWindow =
-				search.lastTarget === undefined || jumped ? coordinates.length : 64;
-			search.lastTarget = target;
-			search.idx = windowedNearestIdx(coordinates, search.idx, target, initialWindow);
-			return distances[search.idx];
-		},
-		[]
-	);
+	// Nearest along-route distance lookups: one search instance for the
+	// map-center/waypoint targets, a separate one for the live GNSS fix —
+	// the two streams interleave (map events at ~25 Hz, GNSS at ~1 Hz)
+	// and must not reset each other's incremental window.
+	const nearestDistance = useMemo(createNearestSearch, []);
+	const nearestGnssDistance = useMemo(createNearestSearch, []);
 
 	const label = useMemo(() => {
 		if (variant === 'fullscreen') {
@@ -208,12 +225,12 @@ const ChartContent: FC<ChartContentProps> = ({
 		chartLabels,
 	]);
 
-	// Routing waypoints and stats (routing source only). route.stats is
-	// computed from the routed line's geometry with the same SpatiaLite
-	// functions as the lines table.
-	const { points, stats: routeStats } = useRoute(['points', 'stats']) || {};
+	// Routing waypoints (only when this chart's line is the active routing
+	// line). The routing line's stats come from the line itself (SpatiaLite),
+	// like every other line.
+	const { points } = useRoute(['points']) || {};
 	const waypointDistances = useMemo(() => {
-		if (!coordinates || !series || source?.type !== 'routing' || !points?.length) {
+		if (!coordinates || !series || !isRoutingLine || !points?.length) {
 			return undefined;
 		}
 		return points.map((p) =>
@@ -225,20 +242,15 @@ const ChartContent: FC<ChartContentProps> = ({
 	}, [
 		coordinates,
 		series,
-		source,
+		isRoutingLine,
 		points,
 		nearestDistance,
 	]);
 
 	const stats = useMemo(() => {
-		const rawStats = source?.type === 'line' ? line?.stats : routeStats;
-		const { length, ...rest } = rawStats ?? {};
+		const { length, ...rest } = line?.stats ?? {};
 		return { length, rest };
-	}, [
-		source?.type,
-		line?.stats,
-		routeStats,
-	]);
+	}, [line?.stats]);
 
 	const hasStats = stats.length != null || Object.keys(stats.rest).length > 0;
 
@@ -267,20 +279,16 @@ const ChartContent: FC<ChartContentProps> = ({
 		setResetSignal((t) => t + 1);
 	}, [chartKey]);
 
-	// Routing re-fit: while the routing chart sits at the natural fit
-	// (no stored ratio) and doesn't follow the map, route changes
+	// Routing re-fit: while the routing line's chart sits at the natural
+	// fit (no stored ratio) and doesn't follow the map, route changes
 	// (waypoint edits) re-fit the viewport to the new data.
 	useEffect(() => {
-		if (
-			source?.type === 'routing' &&
-			settings.ratioValue == null &&
-			settings.followMode === 'none'
-		) {
+		if (isRoutingLine && settings.ratioValue == null && settings.followMode === 'none') {
 			setResetSignal((t) => t + 1);
 		}
 	}, [
 		series,
-		source?.type,
+		isRoutingLine,
 		settings.ratioValue,
 		settings.followMode,
 	]);
@@ -305,14 +313,11 @@ const ChartContent: FC<ChartContentProps> = ({
 		if (!mapViewNativeNodeHandle) {
 			return;
 		}
-		const bbox =
-			source?.type === 'line'
-				? line?.envelope
-					? turfBbox(line.envelope)
-					: undefined
-				: coordinates && coordinates.length
-					? turfBbox({ type: 'LineString', coordinates })
-					: undefined;
+		const bbox = line?.envelope
+			? turfBbox(line.envelope)
+			: coordinates && coordinates.length
+				? turfBbox({ type: 'LineString', coordinates })
+				: undefined;
 		if (bbox) {
 			if (variant === 'fullscreen') {
 				// Close only the fullscreen chart UiItem — any UiItem
@@ -326,7 +331,6 @@ const ChartContent: FC<ChartContentProps> = ({
 		variant,
 		mapViewNativeNodeHandle,
 		flyToBounds,
-		source?.type,
 		line?.envelope,
 		coordinates,
 	]);
@@ -452,6 +456,23 @@ const ChartContent: FC<ChartContentProps> = ({
 			center,
 			centerInLineBbox,
 			nearestDistance,
+		]
+	);
+
+	// GNSS indicator (line-follow mode): the live GNSS fix projected onto
+	// the route, only while this chart's line is the followed line. GNSS
+	// fixes arrive ~1 Hz (Redux) — no polling needed.
+	const gnssDistance = useMemo(
+		() =>
+			isFollowedLine && gnss && coordinates && series
+				? nearestGnssDistance(coordinates, series.distances, [gnss.lng, gnss.lat])
+				: undefined,
+		[
+			isFollowedLine,
+			gnss,
+			coordinates,
+			series,
+			nearestGnssDistance,
 		]
 	);
 
@@ -627,6 +648,7 @@ const ChartContent: FC<ChartContentProps> = ({
 						unitPrefs={unitPrefs}
 						waypointDistances={waypointDistances}
 						centerDistance={centerDistance}
+						gnssDistance={gnssDistance}
 						onRatioChange={handleRatioChange}
 						onRatioUpdate={handleRatioUpdate}
 						resetSignal={resetSignal}

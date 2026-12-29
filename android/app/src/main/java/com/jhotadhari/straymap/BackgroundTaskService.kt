@@ -5,9 +5,13 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -30,19 +34,55 @@ class BackgroundTaskService : Service() {
         val label: String,
         val maxProgress: Int,
         var progress: Int,
-        var detail: String
+        var detail: String,
+        val needsLocation: Boolean
     )
+
+    /**
+     * Partial wake lock held while tasks are registered.  Without it the
+     * CPU sleeps once the display turns off (Doze) and the JS import
+     * loop stalls — a foreground service alone only keeps the PROCESS
+     * alive, it does not keep the CPU awake.
+     */
+    private var wakeLock: PowerManager.WakeLock? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
+        acquireWakeLock()
     }
 
     override fun onDestroy() {
         tasks.clear()
+        releaseWakeLock()
+        // Explicitly remove the notification — stopService() from
+        // unregisterTask does not always drop it on every OEM skin.
+        stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
+    }
+
+    private fun acquireWakeLock() {
+        if (wakeLock == null) {
+            val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+            wakeLock = powerManager.newWakeLock(
+                PowerManager.PARTIAL_WAKE_LOCK,
+                "straymap:backgroundTask"
+            ).apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+        }
+    }
+
+    private fun releaseWakeLock() {
+        wakeLock?.let {
+            if (it.isHeld) {
+                it.release()
+            }
+            wakeLock = null
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -94,28 +134,39 @@ class BackgroundTaskService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // android.R.drawable.ic_menu_upload is a system drawable — not part
-        // of the stable public API. It may differ or be missing across OEM
-        // skins (Samsung, Xiaomi, etc.). Replace with an app-bundled resource
-        // if crash reports surface on specific devices.
+        // The app's cat-on-bike logo — same artwork as the launcher icon
+        // (res/drawable/cat_cycle.xml). Rendered as a flat alpha
+        // silhouette by the system.
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Straymap")
             .setContentText(lines)
-            .setSmallIcon(android.R.drawable.ic_menu_upload)
+            .setSmallIcon(R.drawable.cat_cycle)
             .setOngoing(true)
             .setContentIntent(pendingIntent)
             .setSubText(detail)
 
-        // The notification progress bar only reflects the first task with
-        // maxProgress > 0. Multiple simultaneous progress-tracked tasks are
-        // not supported — callers should serialise imports.
+        // Progress bar only for tasks that report progress (imports).
+        // Track recording reports no progress — showing an indeterminate
+        // spinner for it just adds visual noise. Only the first
+        // progress-tracked task is reflected; callers should serialise
+        // imports.
         val progressTask = tasks.values.find { it.maxProgress > 0 }
         if (progressTask != null) {
             builder.setProgress(progressTask.maxProgress, progressTask.progress, false)
-        } else {
-            builder.setProgress(0, 0, true)
         }
 
-        startForeground(NOTIFICATION_ID, builder.build())
+        // Foreground service type follows the task registry: a location
+        // task (track recording) keeps receiving GNSS fixes while the app
+        // is backgrounded — on Android 14+ a location FGS type is the only
+        // way to get location updates without ACCESS_BACKGROUND_LOCATION.
+        // Re-calling startForeground with the updated type upgrades/
+        // downgrades the running service when the flag flips.
+        val fgsType = if (tasks.values.any { it.needsLocation }) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE or
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+        } else {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        }
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, builder.build(), fgsType)
     }
 }

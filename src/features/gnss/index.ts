@@ -1,4 +1,9 @@
 /**
+ * External dependencies
+ */
+import { createElement } from 'react';
+
+/**
  * Internal dependencies
  */
 import { initializeFromStorage } from './connectStorage';
@@ -11,7 +16,13 @@ import gnssCoordinates from './dashboardWidgets/gnssCoordinates';
 import gnssAccuracy from './dashboardWidgets/gnssAccuracy';
 import gnssAltitude from './dashboardWidgets/gnssAltitude';
 import gnssSpeed from './dashboardWidgets/gnssSpeed';
+import gnssCourse from './dashboardWidgets/gnssCourse';
+import gnssCompass from './dashboardWidgets/gnssCompass';
 import SettingsLocation from './uiItems/SettingsLocation';
+import GnssStatusIcon from './components/GnssStatusIcon';
+import GnssCenterConnection from './mapComponents/GnssCenterConnection';
+import GnssCenterMarker from './mapComponents/GnssCenterMarker';
+import GnssLabelShortSource from './mapContextMenuSources/GnssLabelShortSource';
 
 export default {
 	selectInitialized,
@@ -28,7 +39,8 @@ export default {
 		{
 			key: 'location',
 			label: 'ui.items.location',
-			icon: 'crosshairs-gps',
+			icon: (props: { color: string; style?: any; size?: number }) =>
+				createElement(GnssStatusIcon, props),
 			Component: SettingsLocation,
 		},
 	],
@@ -37,11 +49,34 @@ export default {
 		gnssAccuracy,
 		gnssAltitude,
 		gnssSpeed,
+		gnssCourse,
+		gnssCompass,
+	],
+	mapComponents: [
+		{
+			key: 'gnssCenterConnection',
+			Component: GnssCenterConnection,
+			priority: 250,
+		},
+		{
+			key: 'gnssCenterMarker',
+			Component: GnssCenterMarker,
+			priority: 250,
+		},
+	],
+	mapContextMenuSources: [
+		{
+			key: 'gnssLabelShort',
+			press: 'short',
+			priority: 310,
+			SourceComponent: GnssLabelShortSource,
+		},
 	],
 	settingsPages: [
 		{
 			key: 'location',
 			uiItemKey: 'location',
+			priority: 2200,
 		},
 	],
 };

@@ -30,17 +30,22 @@ import { selectLineColor } from '../../selectors';
 import { SLOPE_COLOR_RAMP } from '../../../routing/constants';
 import TagBadge from '../TagBadge';
 import IconRouting from '../../../routing/drawerPanels/routing/IconComponent';
+import { selectIsRecording } from '../../../trackRecording/selectors';
+import { selectFollowingLineId } from '../../../lineFollow/selectors';
 import useActivateDrawerItem from '../../../drawers/hooks/useActivateDrawerItem';
 import { DRAWER_ICON_SIZE, MAP_ANIMATION_PADDING_PX, PALETTE_COLORS } from '../../../../constants';
 import { sharedStyles } from './sharedDeps';
 import ColorRampColumn from './ColorRampColumn';
 import ColorRampGradient from '../ColorRampGradient';
 import LineStatsCompactRows from '../Stats/LineStatsCompactRows';
+import FollowDistanceBadge from './FollowDistanceBadge';
+import RecordingDistanceBadge from './RecordingDistanceBadge';
 import { bbox as turfBbox } from '@turf/turf';
 import { AppContext } from '../../../../Context';
 import { useButtonProps } from '../../../../compose/useButtonProps';
 import { selectDateTimeFormat } from '../../../general/selectors';
 import IconCustom from '../../../../components/generic/primitives/IconCustom';
+import RecordingCenterButton from '../LinesTable/RecordingCenterButton';
 
 export interface ListRowProps {
 	line: Omit<Line, 'geometry'>;
@@ -59,12 +64,15 @@ const ListRow: FC<ListRowProps> = ({ line, idx, systemFeatureKey, isUnderCenter 
 
 	const { t } = useTranslation();
 
+	const isRecording = useAppSelector(selectIsRecording);
+	const followingLineId = useAppSelector(selectFollowingLineId);
+	const isFollowed = followingLineId === line.id;
+
 	const { mapViewNativeNodeHandle } = useContext(AppContext);
 
 	const { flyToBounds } = useMap(mapViewNativeNodeHandle);
 
 	const activateRoutingDrawerItem = useActivateDrawerItem('routing');
-	const activateTrackingDrawerItem = useActivateDrawerItem('tracking');
 
 	const { side } = useContext(DrawerContext);
 
@@ -87,6 +95,7 @@ const ListRow: FC<ListRowProps> = ({ line, idx, systemFeatureKey, isUnderCenter 
 	const lineColorRamps = useLineColorRamps();
 	const colorRamp = lineColorRamps[line.id];
 	const isSystemLine = systemFeatureKey !== null;
+	const isRecordingLine = systemFeatureKey === 'trackRecording';
 
 	// The slope ramp requires elevation data — lines without Z would
 	// render flat green, so the toggle is hidden unless already active.
@@ -172,13 +181,16 @@ const ListRow: FC<ListRowProps> = ({ line, idx, systemFeatureKey, isUnderCenter 
 			colorRamp
 				? undefined
 				: {
-						backgroundColor: (lineColor ?? fallbackColor) as `#${string}`,
+						backgroundColor: (isRecordingLine
+							? PALETTE_COLORS[0].bg
+							: (lineColor ?? fallbackColor)) as `#${string}`,
 					},
 		],
 		[
 			lineColor,
 			fallbackColor,
 			colorRamp,
+			isRecordingLine,
 		]
 	);
 
@@ -190,7 +202,7 @@ const ListRow: FC<ListRowProps> = ({ line, idx, systemFeatureKey, isUnderCenter 
 	const colorColumnAnimatedStyle = useAnimatedStyle(() => ({
 		transform: [
 			{
-				scaleX: withTiming(isUnderCenter ? 2 : 1, { duration: 150 }),
+				scaleX: withTiming(isUnderCenter ? 3 : 1, { duration: 150 }),
 			},
 		],
 		transformOrigin: 'left',
@@ -214,14 +226,6 @@ const ListRow: FC<ListRowProps> = ({ line, idx, systemFeatureKey, isUnderCenter 
 		handleActivate();
 	}, [
 		activateRoutingDrawerItem,
-		handleActivate,
-	]);
-
-	const handleActivateTracking = useCallback(() => {
-		activateTrackingDrawerItem();
-		handleActivate();
-	}, [
-		activateTrackingDrawerItem,
 		handleActivate,
 	]);
 
@@ -331,6 +335,19 @@ const ListRow: FC<ListRowProps> = ({ line, idx, systemFeatureKey, isUnderCenter 
 				<LineStatsCompactRows
 					stats={stats}
 					reverse={'left' === side}
+					firstRowExtra={
+						isFollowed || isRecordingLine ? (
+							<>
+								{isFollowed && <FollowDistanceBadge lineId={line.id} />}
+								{isRecordingLine && (
+									<RecordingDistanceBadge
+										lineId={line.id}
+										isPaused={!isRecording}
+									/>
+								)}
+							</>
+						) : undefined
+					}
 				/>
 
 				{line?.tags && line?.tags.length > 0 && (
@@ -372,6 +389,23 @@ const ListRow: FC<ListRowProps> = ({ line, idx, systemFeatureKey, isUnderCenter 
 					</ButtonHighlight>
 				)}
 
+				{systemFeatureKey === 'trackRecording' && !isRecording && (
+					// Paused recording: removing it from the map releases
+					// the paused recording mode — re-adding renders it as
+					// a normal line.
+					<ButtonHighlight
+						{...buttonPropsAny}
+						compact={true}
+						onPress={toggleSelected}
+					>
+						<Icon
+							source={'map-minus'}
+							size={DRAWER_ICON_SIZE}
+							color={nestedIconColor}
+						/>
+					</ButtonHighlight>
+				)}
+
 				{systemFeatureKey === 'routing' && (
 					<ButtonHighlight
 						{...buttonPropsAny}
@@ -384,18 +418,12 @@ const ListRow: FC<ListRowProps> = ({ line, idx, systemFeatureKey, isUnderCenter 
 					</ButtonHighlight>
 				)}
 
-				{systemFeatureKey !== null && systemFeatureKey !== 'routing' && (
-					<ButtonHighlight
-						{...buttonPropsAny}
-						compact={true}
-						onPress={handleActivateTracking}
-					>
-						<Icon
-							source={'record-rec'} // same src/features/trackRecording/drawerPanels/trackRecordingDrawerItem.tsx
-							size={DRAWER_ICON_SIZE}
-							color={theme.colors.primary} // system lines primary.
-						/>
-					</ButtonHighlight>
+				{systemFeatureKey !== null && systemFeatureKey !== 'routing' && isRecording && (
+					// Recording indicator for the active track-recording line.
+					// Centers the map on the last GNSS position and opens the
+					// tracking drawer panel. Same button shell as the other
+					// row icons so the dot stays centered under them.
+					<RecordingCenterButton />
 				)}
 			</View>
 		</View>

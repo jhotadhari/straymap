@@ -18,6 +18,7 @@ import {
 	LinePartial,
 	TableColumn,
 	SortState,
+	DrawerSortSettings,
 	ColumnFilter,
 	NumericColumnFilter,
 	DateColumnFilter,
@@ -63,12 +64,25 @@ export interface LinesSettings {
 	 * bottom drawer menu entries.
 	 */
 	chartLines: number[];
+	/**
+	 * Sort order for the selected-lines drawer list. Persisted.
+	 * `columnKey`/`direction` order every priority section;
+	 * `prioritizeSystem` lists system routes before ordinary ones and
+	 * `prioritizeFollowed` lists the followed route first of all.
+	 */
+	drawerSort: DrawerSortSettings;
 }
 
 export interface LinesState extends SliceSettingsBase, LinesSettings {
 	lineTemp?: LinePartial;
 	tagTemp?: { id: number; label?: string | null; notes?: string | null; data?: any } | null;
 	lineColors: Record<number, string>;
+	/**
+	 * Startup prompt: a large restored selection ("N routes on map")
+	 * asks the user to keep or clear it.  Runtime-only — set during
+	 * initializeFromStorage, cleared once the user answers.
+	 */
+	selectedCountPromptPending: boolean;
 }
 
 /** Kinds of user-assignable colour ramps for lines. */
@@ -94,6 +108,12 @@ export const initialSettings: LinesSettings = {
 	lineRamps: {},
 	lineWidth: DEFAULT_LINE_WIDTH,
 	chartLines: [],
+	drawerSort: {
+		columnKey: 'created_at',
+		direction: 'desc',
+		prioritizeSystem: true,
+		prioritizeFollowed: true,
+	},
 };
 
 const initialState: LinesState = {
@@ -101,6 +121,7 @@ const initialState: LinesState = {
 	...initialSettings,
 	lineColors: {},
 	lineRamps: {},
+	selectedCountPromptPending: false,
 };
 
 // Slices contain Redux reducer logic for updating state, and
@@ -148,6 +169,9 @@ export const linesSlice = createSlice({
 			// A drawer chart requires its line to be on the map: removing
 			// a line from the map removes its chart permanently.
 			state.chartLines = intersection(state.chartLines, state.selected);
+		},
+		setSelectedCountPromptPending: (state, action: PayloadAction<boolean>) => {
+			state.selectedCountPromptPending = action.payload;
 		},
 		setLinesSort: (state, action: PayloadAction<LinesState['linesTable']['sort']>) => {
 			state.linesTable.sort = action.payload;
@@ -359,6 +383,9 @@ export const linesSlice = createSlice({
 		removeChartLines: (state, action: PayloadAction<number[]>) => {
 			state.chartLines = without(state.chartLines, ...action.payload);
 		},
+		setDrawerSort: (state, action: PayloadAction<Partial<LinesSettings['drawerSort']>>) => {
+			state.drawerSort = { ...state.drawerSort, ...action.payload };
+		},
 	},
 });
 
@@ -369,6 +396,7 @@ export const {
 	setUseSimplification,
 	setLinesTableColumns,
 	setSelected,
+	setSelectedCountPromptPending,
 	setLineTemp,
 	setTagTemp,
 	setLinesSort,
@@ -394,6 +422,7 @@ export const {
 	setChartLines,
 	toggleChartLine,
 	removeChartLines,
+	setDrawerSort,
 } = linesSlice.actions;
 
 // Export the slice reducer for use in the store configuration
@@ -490,5 +519,9 @@ export const setLinesWidth = (width: number): AppThunk => {
 export const onSetDbPath = (): AppThunk => {
 	return (dispatch) => {
 		dispatch(linesSlice.actions.setSelected([]));
+		// Id-keyed maps also reference rows of the OLD database —
+		// clear them so stale entries don't survive the swap.
+		dispatch(linesSlice.actions.setLineColors({}));
+		dispatch(linesSlice.actions.setLineRamps({}));
 	};
 };

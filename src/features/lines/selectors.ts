@@ -18,6 +18,9 @@ export const selectTagTemp = (state: RootState) => state.lines.tagTemp;
 
 export const selectSelected = (state: RootState) => state.lines.selected;
 
+export const selectSelectedCountPromptPending = (state: RootState) =>
+	state.lines.selectedCountPromptPending;
+
 const allLinesColumnKeys = [
 	...Object.keys(lineCells),
 	...Object.keys(statsCells),
@@ -50,6 +53,8 @@ export const selectLinesTableColumns = createAppSelector(
 // ── Sort / Filter ───────────────────────────────────────────────────
 
 export const selectLinesSort = (state: RootState) => state.lines.linesTable.sort;
+
+export const selectDrawerSort = (state: RootState) => state.lines.drawerSort;
 
 export const selectLinesFilters = (state: RootState) => state.lines.linesTable.filters;
 

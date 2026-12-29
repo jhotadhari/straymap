@@ -20,25 +20,28 @@ and statistics always come from SpatiaLite (never recomputed in the chart).
 ```ts
 CHART_KEY_PREFIX = 'chart:'
 
-getChartSourceKey.routing()          → 'chart:routing'
 getChartSourceKey.line(lineId)       → 'chart:line:<id>'
 getChartSourceKey.fullscreen(lineId) → 'chart:fullscreen:<id>'
 ```
 
 `getChartSourceFromKey` parses a key back into a `ChartSource`
-(`{ type: 'routing' }` or `{ type: 'line', lineId }` — the fullscreen key
-also resolves to `type: 'line'`).
+(`{ type: 'line', lineId }` — the fullscreen key also resolves to
+`type: 'line'`). There is no routing-specific key anymore: the routing
+chart is the routing _line_'s chart (`chart:line:<routingLineId>`).
 
 ## Bottom drawer integration
 
 ### Derived item keys (not persisted)
 
 `bottomDrawer/selectors.ts` (`selectItemKeys`) derives the chart keys from
-the owning features' state:
+the owning features' state (deduped so a line contributes one chart at
+most):
 
-- `chart:routing` — while routing is active.
-- `chart:line:<id>` — for each line in `lines.chartLines` that is also in
-  `lines.selected` and isn't the routing line.
+- `chart:line:<routingLineId>` — while routing is active and the line exists.
+- `chart:line:<activeLineId>` — while recording and the line exists.
+- `chart:line:<followingLineId>` — while a line is followed.
+- `chart:line:<id>` — for each line in `lines.chartLines` that is also on
+  the map and not already covered by one of the feature lines above.
 
 All keys (static + derived) are filtered against the registered item
 resolvers, so stale persisted keys never produce broken drawer entries.
@@ -55,17 +58,23 @@ first render). Every key starting with `chart:` resolves to
 
 ### Labels
 
-`useChartItemLabels` provides the drawer menu labels: the i18n key
-`chart.routingTitle` for the routing source, and the real line titles
+`useChartItemLabels` provides the drawer menu labels: the real line titles
 (`line.title` falling back to `custom_date`/`created_at` formatted with
-the user's date-time format) from a batched `['lines', chartLines]` query.
+the user's date-time format) from a batched `['lines', lineIds]` query,
+with an aggregated suffix for any modes the line carries
+(`chart.modeRouting` / `chart.modeFollowing` / `chart.modeRecording`).
 
-### Auto-activation on routing
+### Auto-activation
 
-`routing/connectStorage.ts` listens for `setIsRoutingAction` and, when
-routing becomes active, dispatches `setActiveKey('chart:routing')` — the
-routing chart becomes the drawer's active content (the drawer itself
-stays closed).
+- Routing: `routing/connectStorage.ts` listens for `setRoutingLineId` and,
+  when a routing line comes into existence, dispatches
+  `setActiveKey('chart:line:<id>')` — gated on no line being followed.
+- Recording: `trackRecording/connectStorage.ts` listens for `setActiveLineId`
+  and selects the tracking line's chart — gated on no line being followed.
+- Following: `lineFollow/connectStorage.ts` listens for `setFollowingLineId`
+  and **always** selects the followed line's chart (following has priority).
+
+In all cases the drawer itself stays closed; only the active content is set.
 
 ## Fullscreen UiItem
 
@@ -148,7 +157,7 @@ Every other key participates in the Default/Custom mode (general vs own).
 | `selectChartSettings(state, key)`       | Effective settings: `DEFAULT_CHART_SETTINGS` ← `general` (minus per-chart keys) ← own (minus general-only keys) |
 | `selectGeneralSettings`                 | `DEFAULT_CHART_SETTINGS` merged with `general`                                                                  |
 | `selectHasOwnChartSettings(state, key)` | `true` when the own entry has keys outside the two exclusion sets → drives Default/Custom mode                  |
-| `selectOwnPerChartSettings(state, key)` | `pick` of `ratioValue`/`followMode`/`animateFollow` from the own entry                                              |
+| `selectOwnPerChartSettings(state, key)` | `pick` of `ratioValue`/`followMode`/`animateFollow` from the own entry                                          |
 | `selectFullscreenLineId`                | The fullscreen chart's dedicated line                                                                           |
 | `selectInitialized`                     | Storage-restore completion flag                                                                                 |
 
@@ -186,8 +195,9 @@ so the ratio stays relevant and is kept.
 Triggers:
 
 - `toggleChartLine` (a line's chart was just enabled — removals skipped).
-- `routingSlice.actions.setIsRouting` with a truthy payload (routing mode
-  entered).
+- `setRoutingLineId` (the routing line's chart appeared).
+- `setActiveLineId` (the tracking line's chart appeared).
+- `setFollowingLineId` (the followed line's chart appeared).
 
 ## Component tree
 
@@ -206,13 +216,14 @@ ChartFullscreen (UiItem)
 
 Data, follow-map polling, ratio plumbing, header/stats UI:
 
-- **Coordinates**: `selectPathCoords` (routing source) or the
-  `['linePathCoords', lineId]` query (line source); line meta
-  (title/envelope) from `['lines', [lineId]]`.
+- **Coordinates**: the `['linePathCoords', lineId]` query (all chart
+  sources are lines now); line meta (title/envelope) from
+  `['lines', [lineId]]`.
 - **Series**: `getChartSeries(coordinates)` — memoized.
-- **Stats**: `line?.stats` or `route.stats` via `useRoute` — always the
-  SpatiaLite-computed values, rendered through the shared `LineStats`
-  component.
+- **Stats**: `line?.stats` — always the SpatiaLite-computed values,
+  rendered through the shared `LineStats` component.
+- **Routing line**: detected via `lineId === selectRoutingLineId` — drives
+  the waypoint markers (`useRoute(['points'])`) and the route re-fit.
 - **Center indicator**: a `setInterval` reads `currentMapEventRef`
   (MapContext) — at `mapUpdateInterval`, but at half that cadence while
   a follow mode is active with the follow animation on (the eased lag
@@ -224,7 +235,15 @@ Data, follow-map polling, ratio plumbing, header/stats UI:
       line's envelope.
 - **Nearest route point**: `windowedNearestIdx` with a per-route
   last-best index; a covering window is used when the target jumps far
-  (>1000 m) or on first lookup.
+  (>1000 m) or on first lookup. Two `createNearestSearch` instances run:
+  one for the map center + waypoints, a separate one for the GNSS fix —
+  the streams interleave (map events ~25 Hz, GNSS ~1 Hz) and must not
+  reset each other's incremental window.
+- **GNSS indicator** (line-follow mode): `selectGnssPosition` +
+  `selectFollowingLineId` — while this chart's line is the followed
+  line, the live GNSS fix is projected onto the route (its own nearest
+  search) and passed as `gnssDistance`. Updates ~1 Hz per GNSS fix; no
+  polling. Rendered in drawer and fullscreen charts alike.
 - **Waypoint markers**: nearest along-route distances of the routing
   points.
 - **Reset signal** (`resetSignal`): bumped by the Fit-screen button, on
@@ -241,13 +260,36 @@ Data, follow-map polling, ratio plumbing, header/stats UI:
 `react-native-svg` with memoized subcomponents so map-center updates only
 touch the indicator/labels, never the static plot:
 
-| Subcomponent      | Content                                                                        |
-| ----------------- | ------------------------------------------------------------------------------ |
-| `PlotContent`     | Area fills + series strokes, inside the scaled `<G>` (memoized)                |
-| `PlotAxes`        | Axis lines + tick marks/labels, static layer, in screen space (memoized)       |
-| `WaypointMarkers` | Orange dashed vertical lines + numbers, in the plot layer (memoized)           |
-| `CenterIndicator` | Blue map-center lines/dots with background halos, in the plot layer (memoized) |
-| `CenterLabels`    | Blue center values at the axes, in the plot layer (memoized)                   |
+| Subcomponent        | Content                                                                       |
+| ------------------- | ----------------------------------------------------------------------------- |
+| `PlotContent`       | Area fills + series strokes, inside the scaled `<G>` (memoized)               |
+| `PlotAxes`          | Axis lines + tick marks/labels, static layer, in screen space (memoized)      |
+| `WaypointMarkers`   | Orange dashed vertical lines + numbers, in the plot layer (memoized)          |
+| `LocationIndicator` | Lines/dots with background halos for a location, in the plot layer (memoized) |
+| `LocationLabels`    | Location values at the axes, in the plot layer (memoized)                     |
+
+- **Location indicators**: `LocationIndicator` + `LocationLabels` render
+  twice from values derived by `deriveIndicator` (plot x, nearest series
+  index, per-series values, formatted labels — all from an along-route
+  distance). The blue map-center indicator (`COLOR_CENTER`) renders
+  first; while the chart's line is the followed line, the GNSS indicator
+  renders above it in the GNSS color — contrasty yellow `#FFEB3B` on
+  dark themes, near-black neutral `#1A1A1A` (not red/green/blue) on
+  light themes (`theme.dark` picks). Both use the route's series values
+  at the nearest route point (the GNSS fix's own altitude is ignored).
+  An indicator outside the visible plot area is not rendered at all:
+  `isIndicatorInPlot` checks `translateX + scaleX·x ∈ [0, plotW]` and
+  `translateY + syEff·y ∈ [0, plotH]` against the logical viewport (the
+  derived values always lie inside the route's plot domain — only the
+  viewport transform moves them off), so the indicator lines/dots and
+  the y-axis gutter labels are hidden when the indicator is fully out of
+  plot and no artifacts leak into the gutters or the follow-lag padding.
+  Exception: the x-axis distance label renders whenever the indicator is
+  horizontally in scope — a horizontal-only `isIndicatorXInPlot` check —
+  positioned just below the plot bottom in layer space
+  (`layerPadY + height - MARGIN_BOTTOM + 16`), so the along-route
+  distance value stays on the axis even when the indicator's vertical
+  position is panned or zoomed out of view.
 
 - **Color runs**: `buildColorRuns` batches consecutive same-color
   segments into single polyline paths; `simplifyColorRuns` culls runs
@@ -319,19 +361,19 @@ Context (`ChartSettingsModalContext`): `chartKey`, `settings`, `update`,
 re-render the chart display tree on every map event, and stable props
 keep the modal (and its popover menus) quiet.
 
-| Row                 | Drawer | Fullscreen | Purpose                                                             |
-| ------------------- | :----: | :--------: | ------------------------------------------------------------------- |
-| `RowSelectRoute`    |   ✓    |            | "Drawer content" picker (chart sources, labels prefixed "Chart ")   |
-| `RowShowHeading`    |   ✓    |            | Toggle heading (always on in fullscreen)                            |
-| `RowShowStats`      |   ✓    |            | Toggle statistics (always on in fullscreen)                         |
-| `RowRemoveChart`    |   ✓    |            | Remove the line's chart (`toggleChartLine`) with confirmation       |
-| `RowFollowMode`     |   ✓    |     ✓      | Follow mode picker: Off + follow map/center, each animated/not      |
-| `RowRatioLock`      |   ✓    |     ✓      | Fixed aspect ratio + Fit-screen button                              |
-| `RowChartMode`      |   ✓    |     ✓      | Default/Custom mode switch                                          |
-| `RowPrimaryData`    |   ✓    |     ✓      | Primary series (none/elevation/slope)                               |
-| `RowPrimaryColor`   |   ✓    |     ✓      | Primary color mode (axis/ramp/fill)                                 |
-| `RowSecondaryData`  |   ✓    |     ✓      | Secondary series                                                    |
-| `RowSecondaryColor` |   ✓    |     ✓      | Secondary color mode                                                |
+| Row                 | Drawer | Fullscreen | Purpose                                                           |
+| ------------------- | :----: | :--------: | ----------------------------------------------------------------- |
+| `RowSelectRoute`    |   ✓    |            | "Drawer content" picker (chart sources, labels prefixed "Chart ") |
+| `RowShowHeading`    |   ✓    |            | Toggle heading (always on in fullscreen)                          |
+| `RowShowStats`      |   ✓    |            | Toggle statistics (always on in fullscreen)                       |
+| `RowRemoveChart`    |   ✓    |            | Remove the line's chart (`toggleChartLine`) with confirmation     |
+| `RowFollowMode`     |   ✓    |     ✓      | Follow mode picker: Off + follow map/center, each animated/not    |
+| `RowRatioLock`      |   ✓    |     ✓      | Fixed aspect ratio + Fit-screen button                            |
+| `RowChartMode`      |   ✓    |     ✓      | Default/Custom mode switch                                        |
+| `RowPrimaryData`    |   ✓    |     ✓      | Primary series (none/elevation/slope)                             |
+| `RowPrimaryColor`   |   ✓    |     ✓      | Primary color mode (axis/ramp/fill)                               |
+| `RowSecondaryData`  |   ✓    |     ✓      | Secondary series                                                  |
+| `RowSecondaryColor` |   ✓    |     ✓      | Secondary color mode                                              |
 
 Drawer-variant header is "Drawer settings"; fullscreen keeps "Chart
 settings". The follow/ratio rows are separated from the chart-data rows
@@ -344,19 +386,20 @@ of the modal.
 
 | Hook                    | Purpose                                                                                                    |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `useChartItemLabels`    | Labels for the derived chart drawer menu entries (routing i18n label + batched line titles)                |
+| `useChartItemLabels`    | Labels for the derived chart drawer menu entries (batched line titles + aggregated mode suffix)            |
 | `useRemoveChartCbModal` | Confirmation modal for removing a chart; neutral styling — nothing is deleted, the chart can be re-enabled |
 
 ## Data sources
 
-| Source  | Coordinates                                      | Stats                                               |
-| ------- | ------------------------------------------------ | --------------------------------------------------- |
-| Routing | `selectPathCoords` (routing slice, flat arrays)  | `route.stats` via `useRoute` (SpatiaLite)           |
-| Line    | `['linePathCoords', lineId]` (lines query layer) | `line.stats` (SpatiaLite), rendered via `LineStats` |
+| Source | Coordinates                                      | Stats                                               |
+| ------ | ------------------------------------------------ | --------------------------------------------------- |
+| Line   | `['linePathCoords', lineId]` (lines query layer) | `line.stats` (SpatiaLite), rendered via `LineStats` |
 
-The chart never reads or writes the database directly, and never
-recomputes statistics — they must stay consistent with the values every
-other `LineStats` usage shows.
+The routing line is just a line source whose `lineId` equals the active
+routing line (waypoint markers are added for it in `ChartContent`). The
+chart never reads or writes the database directly, and never recomputes
+statistics — they must stay consistent with the values every other
+`LineStats` usage shows.
 
 ## Cross-feature coupling
 
@@ -367,11 +410,17 @@ other `LineStats` usage shows.
   `chart:fullscreen:<id>` keys so settings don't survive the line. The
   lines slice also prunes `chartLines` against `selected` (charts of
   lines no longer on the map disappear).
-- **routing**: `routing/connectStorage.ts` auto-activates the
-  `chart:routing` drawer key when routing starts; `listeners.ts` resets
-  the lone-chart ratio on `setIsRouting(true)`.
+- **routing**: `routing/connectStorage.ts` auto-activates the routing
+  line's `chart:line:<routingLineId>` drawer key when the line appears
+  (`setRoutingLineId`); `listeners.ts` resets the lone-chart ratio on the
+  same action.
 - **bottomDrawer**: derived item keys (never persisted) + the dynamic
   item resolver.
+- **gnss**: `selectGnssPosition` feeds the GNSS indicator's target; it is
+  null while GNSS is inactive, so the indicator disappears automatically.
+- **lineFollow**: `selectFollowingLineId` gates the indicator — it only
+  renders on charts whose source line is the followed line (drawer and
+  fullscreen variants).
 - **ui**: the fullscreen UiItem key is pushed/removed via
   `addUiItemKey`/`setUiItemKeys`.
 - **i18n**: keys live under the `chart.*` namespace (e.g.

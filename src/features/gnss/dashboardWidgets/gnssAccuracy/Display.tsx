@@ -1,26 +1,25 @@
 /**
  * External dependencies
  */
-import React, { FC, useMemo, useState } from 'react';
+import React, { FC, useMemo } from 'react';
 import { Text } from 'react-native-paper';
 
 /**
  * Internal dependencies
  */
+import { useAppSelector } from '../../../../store/hooks';
+import { selectGnssPosition } from '../../selectors';
 import { DashboardWidgetProps } from '../../../dashboard/types';
 import useItemStyle from '../../../dashboard/hooks/useItemStyle';
-import { useMapEventInterval } from '../../../dashboard/hooks/useMapEventInterval';
 import ElementFrame from '../../../dashboard/components/ElementFrame';
+import MeasuredWidthView from '../../../../components/generic/wrapper/MeasuredWidthView';
 
 export interface Options {}
 
 const Display: FC<DashboardWidgetProps<Options>> = ({ item, style = {}, onPress }) => {
 	const { fontSize, minWidth, textAlign, showLabel, showIcon } = useItemStyle(item);
 
-	const [accuracy, setAccuracy] = useState<number | undefined>(undefined);
-	useMapEventInterval((event) => {
-		setAccuracy((event as any)?.accuracy);
-	});
+	const gnssPosition = useAppSelector(selectGnssPosition);
 
 	const textStyle = useMemo(() => ({ fontSize, textAlign }), [fontSize, textAlign]);
 
@@ -35,9 +34,11 @@ const Display: FC<DashboardWidgetProps<Options>> = ({ item, style = {}, onPress 
 			textAlign={textAlign}
 			onPress={onPress}
 		>
-			<Text style={textStyle}>
-				{accuracy !== undefined ? `${accuracy.toFixed(1)} m` : '-'}
-			</Text>
+			<MeasuredWidthView>
+				<Text style={textStyle}>
+					{gnssPosition ? `${gnssPosition.accuracy.toFixed(1)} m` : '-'}
+				</Text>
+			</MeasuredWidthView>
 		</ElementFrame>
 	);
 };

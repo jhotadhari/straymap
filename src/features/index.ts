@@ -15,9 +15,11 @@ import importFeature from './import';
 import lang from './lang';
 import lines from './lines';
 import mapContextMenu from './mapContextMenu';
+import measure from './measure';
 import routing from './routing';
 import gnss from './gnss';
 import trackRecording from './trackRecording';
+import lineFollow from './lineFollow';
 import ui from './ui';
 import updater from './updater';
 import { featureRegistry } from './FeatureRegistry';
@@ -36,11 +38,13 @@ const features = {
 	lang,
 	lines,
 	mapContextMenu,
+	measure,
 	routing,
 	ui,
 	updater,
 	gnss,
 	trackRecording,
+	lineFollow,
 } as { [featureKey: string]: AppFeature };
 
 // Populate the registry so consumers can discover extension points.

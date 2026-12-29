@@ -1,7 +1,10 @@
 {
+	"addPanelToSide": "Panel zu einer Seite hinzufügen",
+	"addPanelToSideBody": "Das Panel %s ist noch keiner Seite zugeordnet. Wähle eine Seite, um es hinzuzufügen und zu öffnen.",
 	"drawer_one": "Panel",
 	"drawer_other": "Panels",
 	"openMapsSettings": "Karten Einstellungen öffnen",
+	"openLocationSettings": "Standort Einstellungen öffnen",
 	"settingsHandle": "Einstellungen",
 	"hintSettingsHandleSide": "Wo der Einstellungen-Griff angezeigt wird: auf der linken Seite der Karte, auf der rechten Seite oder gar nicht.\n\nDer Einstellungen-Griff öffnet die Panel-Auswahl.",
 	"settingsHandleSide": {

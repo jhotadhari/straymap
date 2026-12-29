@@ -58,6 +58,7 @@ RoutingState {
   routingLineId: null | number; // line ID linked to the active route
   segments: Record<string, RoutingSegment>; // brouter-computed path segments
   lastProfiles: LastProfiles;  // persisted "global" routing profiles per provider
+  lineWidth: number;           // routing line width (dp), persisted — drives the ramp path
   movedPointId: number | null; // waypoint currently being moved (move/drop gesture-workaround)
 }
 ```
@@ -87,6 +88,8 @@ switch/stop.
        c. If line_id exists → updateLine(line_id, newGeometry)
        d. If line_id is null → createLines([newGeometry]) → updateRoute(routeId, { line_id: newId })
        e. Invalidate: ['route', routeId], ['lineGeom', lineId], ['lines', [lineId]], ['routeForLine', lineId]
+     The stored line holds at most LINE_MAX_POINTS points: longer routes are simplified
+     per segment (aggregateSegmentsToCoords), and each segment keeps its two ends.
    If updateLine === false (restore / re-load):
      Fetch route from DB, read line_id, re-select the line, invalidate route + line caches
 5. Dispatch segments to store
@@ -168,9 +171,9 @@ dispatches `setLastProfile(profile)` to keep `lastProfiles` in sync.
 
 ## Listener middleware (`routing/connectStorage.ts`)
 
-| Listener    | Trigger                                  | Effect                                                          |
-| ----------- | ---------------------------------------- | --------------------------------------------------------------- |
-| Persistence | `setIsRoutingAction`, `setRoutingLineId` | Saves settings to `DefaultPreference`                           |
+| Listener    | Trigger                                  | Effect                                                                                                  |
+| ----------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Persistence | `setIsRoutingAction`, `setRoutingLineId` | Saves settings to `DefaultPreference`                                                                   |
 | Auto-load   | `setIsRoutingAction` with truthy payload | Waits for the map/DEM to be ready, then dispatches `processRouting(queryClient, { updateLine: false })` |
 
 The auto-load listener means: **calling `dispatch(setIsRouting(routeId))` is
@@ -294,7 +297,8 @@ commit `00e770d`.
 | `useActionMovePoint`           | `components/DrawerTopBar/useActions/useActionMovePoint.ts`           | Move the center-nearest waypoint; becomes "Discard moving" while active                                                                          |
 | `useActionDropPoint`           | `components/DrawerTopBar/useActions/useActionDropPoint.ts`           | Persist the moved waypoint at the map center and reprocess segments                                                                              |
 | `useActionDeletePointAtCenter` | `components/DrawerTopBar/useActions/useActionDeletePointAtCenter.ts` | Delete the center-nearest waypoint (keeps ≥ 2)                                                                                                   |
-| `RoutingActionsButton`         | `components/RoutingActionsButton.tsx`                                | Popover menu with routing actions                                                                                                                |
+| `useActionSetLineWidth`        | `components/DrawerTopBar/useActions/useActionSetLineWidth.ts`        | "Set line width" — swaps the burger popover to the preset-width `LineWidthControl` menu (last action, after a divider)                           |
+| `RoutingActionsButton`         | `components/RoutingActionsButton.tsx`                                | Custom popover menu with routing actions + "Set line width" (divider + `LineWidthControl` swap)                                                  |
 | `RowRouting`                   | `../lines/components/LineEditModal/RowRouting.tsx`                   | Load/activate a line's route from LineEditModal                                                                                                  |
 | `useRoute`                     | `hooks/useRoute.ts`                                                  | Fetch active route from Redux + React Query                                                                                                      |
 | `EditPointModal`               | `components/EditPointModal.tsx`                                      | Edit point profile/inheritMode; snapshotting on first 'own' switch                                                                               |

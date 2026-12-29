@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Database: when saving fails halfway, nothing is changed. Before, the
+  part that had already been written stayed.
+- Lines, routing: very long lines no longer crash the app. Lines with more
+  than 30,000 points are split into several, planned routes are
+  simplified instead.
 - Routing: on app start, resume processing now waits until the map/DEM is
   ready, so segments keep their altitude data instead of starting at 0.
 - Lang: first launch now resolves the system setting to the device

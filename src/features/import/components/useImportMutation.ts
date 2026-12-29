@@ -16,7 +16,13 @@ import { logError } from '../../../lib/utils';
 import { classifyRegex } from '../../../lib/regexUtils';
 import useBackgroundTask from '../../../hooks/useBackgroundTask';
 import { detectImportFormat, parseImportContent } from '../../lines/utils/importParser';
-import { createLines, updateLine } from '../../lines/db/actionsLine';
+import { createLines, updateLine, updateLinesBatch } from '../../lines/db/actionsLine';
+import {
+	createLinePoints,
+	replaceLinePoints,
+	LinePointInput,
+} from '../../lines/db/actionsLinePoints';
+import { partSizes } from '../../lines/db/repairGiantGeometries';
 import { dbConnection } from '../../dbLoader/DBConnection';
 import { linesTable, tagsTable } from '../../lines/db/schema/schema';
 import { sql, inArray } from 'drizzle-orm';
@@ -43,12 +49,19 @@ import {
 	selectKeepAppActive,
 	selectSelectedTagIds,
 } from '../selectors';
-import { extractDateWithPattern } from '../utils';
+import {
+	extractDateWithPattern,
+	buildLinePoints,
+	firstTimeIso,
+	expandToWriteItems,
+	partTitleSuffix,
+} from '../utils';
 
 const useImportMutation = () => {
 	const {
 		importMode,
 		features,
+		featureTimes,
 		filename,
 		sourceFilePath,
 		selectedIndices,
@@ -59,6 +72,7 @@ const useImportMutation = () => {
 		setStep,
 		setBulkProgress,
 		setImportResults,
+		setImportAborted,
 		handleCloseImporter,
 	} = useImportContext();
 
@@ -83,6 +97,18 @@ const useImportMutation = () => {
 	const importResultsRef = useRef<ImportFileResult[]>([]);
 	const isImporting = useRef(false);
 	const importBatchId = useRef(Date.now().toString(36));
+
+	/**
+	 * Batch-local cache for tag lookups (label and id namespaces).
+	 * Directory imports resolve the same labels (e.g. 'imported' plus
+	 * regex matches) for every file — without a cache each file would
+	 * re-query the tags table.  Reset at the start of every mutation
+	 * run so the cache never outlives the batch it was built for.
+	 */
+	const tagCacheRef = useRef<{
+		byLabel: Map<string, { id?: number; label: string | null; data?: any }>;
+		byId: Map<number, { id?: number; label: string | null; data?: any }>;
+	}>({ byLabel: new Map(), byId: new Map() });
 
 	const extractTagInfo = useCallback(
 		(name: string): { labels: string[]; existingIds: number[] } => {
@@ -132,39 +158,68 @@ const useImportMutation = () => {
 
 		if (!dbConnection?.drizzle) return results;
 
-		if (labels.length > 0) {
-			const labelRows = await dbConnection.drizzle
-				.select({
-					id: tagsTable.id,
-					label: tagsTable.label,
-					data: tagsTable.data,
-				})
-				.from(tagsTable)
-				.where(inArray(tagsTable.label, labels as string[]));
-			results.push(...labelRows);
+		const { byLabel, byId } = tagCacheRef.current;
 
-			const foundLabels = new Set(labelRows.map((t) => t.label));
-			for (const label of labels) {
-				if (foundLabels.has(label)) continue;
-				if (!isDryRun) {
-					const id = await ensureTagByLabel(label);
-					if (id) results.push({ id, label, data: undefined });
-				} else {
-					results.push({ label, data: undefined });
+		if (labels.length > 0) {
+			// Resolve only labels not seen before in this batch — one
+			// WHERE label IN (...) query for all of them at once.
+			const uncachedLabels = [...new Set(labels)].filter((l) => !byLabel.has(l));
+			if (uncachedLabels.length > 0) {
+				const labelRows = await dbConnection.drizzle
+					.select({
+						id: tagsTable.id,
+						label: tagsTable.label,
+						data: tagsTable.data,
+					})
+					.from(tagsTable)
+					.where(inArray(tagsTable.label, uncachedLabels as string[]));
+				for (const row of labelRows) {
+					if (row.label != null) {
+						byLabel.set(row.label, { id: row.id, label: row.label, data: row.data });
+					}
 				}
+				// Labels not in the DB: create them once per batch
+				// (real import) or cache the label-only object (dry run).
+				for (const label of uncachedLabels) {
+					if (byLabel.has(label)) continue;
+					if (!isDryRun) {
+						const id = await ensureTagByLabel(label);
+						byLabel.set(label, id ? { id, label, data: undefined } : { label });
+					} else {
+						byLabel.set(label, { label });
+					}
+				}
+			}
+			for (const label of labels) {
+				const entry = byLabel.get(label);
+				if (entry) results.push(entry);
 			}
 		}
 
 		if (existingIds.length > 0) {
-			const idRows = await dbConnection.drizzle
-				.select({
-					id: tagsTable.id,
-					label: tagsTable.label,
-					data: tagsTable.data,
-				})
-				.from(tagsTable)
-				.where(inArray(tagsTable.id, existingIds));
-			results.push(...idRows);
+			const uncachedIds = existingIds.filter((id) => !byId.has(id));
+			if (uncachedIds.length > 0) {
+				const idRows = await dbConnection.drizzle
+					.select({
+						id: tagsTable.id,
+						label: tagsTable.label,
+						data: tagsTable.data,
+					})
+					.from(tagsTable)
+					.where(inArray(tagsTable.id, uncachedIds));
+				for (const row of idRows) {
+					byId.set(row.id, { id: row.id, label: row.label, data: row.data });
+				}
+				// Mark unresolvable ids so later files skip the lookup;
+				// they are not pushed into results (no id, no label).
+				for (const id of uncachedIds) {
+					if (!byId.has(id)) byId.set(id, { label: null });
+				}
+			}
+			for (const id of existingIds) {
+				const entry = byId.get(id);
+				if (entry && entry.id !== undefined) results.push(entry);
+			}
 		}
 
 		const seen = new Set<string>();
@@ -250,6 +305,7 @@ const useImportMutation = () => {
 		if (isImporting.current) return;
 		isImporting.current = true;
 		importResultsRef.current = [];
+		tagCacheRef.current = { byLabel: new Map(), byId: new Map() };
 		if (importMode === 'directory') {
 			const uris = Array.from(selectedFileUris);
 			const limitedUris = fileLimit > 0 ? uris.slice(0, fileLimit) : uris;
@@ -257,17 +313,130 @@ const useImportMutation = () => {
 
 			if (keepAppActive) await bgTask.start(limitedUris.length);
 
+			// Pre-fetch existing lines for all selected URIs (skip/overwrite
+			// modes and the dry-run skip simulation).  The expression
+			// index on json_extract(data, '$.import.sourceFilePath')
+			// (migration 0003) makes this an index lookup.  Chunked so
+			// very large selections stay well under SQLite's variable
+			// limit and the SQL string stays small.
+			const needExisting =
+				overwriteMode !== 'create' && (!dryRun || overwriteMode === 'skip');
+			const PRE_FETCH_CHUNK = 500;
+			let existingByUri = new Map<string, { id: number; trackIndex: number | null }[]>();
+			if (needExisting && limitedUris.length > 0 && dbConnection?.drizzle) {
+				try {
+					for (
+						let chunkStart = 0;
+						chunkStart < limitedUris.length;
+						chunkStart += PRE_FETCH_CHUNK
+					) {
+						const chunkUris = limitedUris.slice(
+							chunkStart,
+							chunkStart + PRE_FETCH_CHUNK
+						);
+						const rows = await dbConnection.drizzle
+							.select({ id: linesTable.id, data: linesTable.data })
+							.from(linesTable)
+							.where(sql`
+								json_extract(
+									${linesTable.data},
+									'$.import.sourceFilePath'
+								) IN ${chunkUris}
+							`);
+						for (const row of rows) {
+							const sourcePath = row.data?.import?.sourceFilePath;
+							if (typeof sourcePath !== 'string') continue;
+							const index = row.data?.import?.trackIndexInFile;
+							const entry = {
+								id: row.id,
+								trackIndex: typeof index === 'number' ? index : null,
+							};
+							const arr = existingByUri.get(sourcePath);
+							if (arr) arr.push(entry);
+							else existingByUri.set(sourcePath, [entry]);
+						}
+					}
+				} catch (err) {
+					logError('import.preFetchExistingByUri', err);
+					existingByUri = new Map();
+				}
+			}
+
+			// Read-ahead: overlap the next file's native read with the
+			// current file's JS-side parse/write.  Files that will be
+			// fast-skipped (already imported) are never read at all.
+			const namesByUri = new Map<string, string>();
+			for (const f of dirFiles) namesByUri.set(f.uri, f.name);
+			let pendingRead: Promise<string> | null = null;
+			let lastBgTaskUpdate = 0;
 			for (let i = 0; i < limitedUris.length; i++) {
 				if (dismissedRef.current || stopRequestedRef.current) {
+					// Persist partial results before aborting so the
+					// onError handler can show them on the result page.
+					setImportResults(results);
+					importResultsRef.current = results;
 					throw { __aborted: true };
 				}
 				setBulkProgress({ current: i + 1, total: limitedUris.length });
 				const uri = limitedUris[i];
-				const name =
-					dirFiles.find((f) => f.uri === uri)?.name ?? uri.split('/').pop() ?? uri;
-				if (keepAppActive) bgTask.update(i + 1, name);
+				const name = namesByUri.get(uri) ?? uri.split('/').pop() ?? uri;
+
+				// Fast path: skip mode + this file was already imported —
+				// decide BEFORE reading/parsing the file.  A directory
+				// re-import with thousands of preexisting files becomes
+				// one map lookup per file instead of a disk read + GPX
+				// parse per file.  (Dry runs stay faithful: they still
+				// read/parse to preview per-file detail.)
+				const existing = existingByUri.get(uri) ?? [];
+				const fastSkip = !dryRun && overwriteMode === 'skip' && existing.length > 0;
+
+				// Throttled native notification update (skipped files
+				// included so the progress still advances).
+				if (keepAppActive) {
+					const now = Date.now();
+					if (i === 0 || now - lastBgTaskUpdate >= 300 || i === limitedUris.length - 1) {
+						lastBgTaskUpdate = now;
+						bgTask.update(i + 1, name);
+					}
+				}
+
+				if (fastSkip) {
+					results.push({
+						name,
+						success: true,
+						skipped: existing.length,
+						isDryRun: false,
+						mergeMode,
+					});
+					// No explicit yield here: a skipped file is a map
+					// lookup + result push (~µs), so a whole skip-only
+					// run completes within a few tens of milliseconds
+					// synchronously.  setTimeout-based yields must NOT
+					// be used in this loop — RN schedules JS timers on
+					// choreographer frame boundaries, which stop
+					// ticking in the background and would freeze the
+					// import there.
+					continue;
+				}
+
 				try {
-					const content = await readFile(uri, 'utf8');
+					const content = pendingRead ? await pendingRead : await readFile(uri, 'utf8');
+					const nextUri = i + 1 < limitedUris.length ? limitedUris[i + 1] : null;
+					if (nextUri != null) {
+						// Never prefetch a file that will be fast-skipped —
+						// pendingRead must always hold the current file's
+						// content (or be null).
+						const nextExisting = existingByUri.get(nextUri) ?? [];
+						const nextWillFastSkip =
+							!dryRun && overwriteMode === 'skip' && nextExisting.length > 0;
+						pendingRead = nextWillFastSkip ? null : readFile(nextUri, 'utf8');
+					}
+					// No explicit yield before the parse: the awaited
+					// readFile above already returned control to the
+					// event loop, so a Stop press gets processed between
+					// files (the loop checks stopRequestedRef at the top
+					// of every iteration).  Timers can't be used for
+					// this — see the fastSkip note above.
 					const format = detectImportFormat(name);
 					if (!format) {
 						results.push({
@@ -283,15 +452,26 @@ const useImportMutation = () => {
 						continue;
 					}
 					const result = parseImportContent(content, format);
-					const validFeatures = result.features.filter(isValidGeometry);
+					const validFeatures: Feature<LineString, GeoJsonProperties>[] = [];
+					const validTimes: (number[] | null)[] = [];
+					for (let fi = 0; fi < result.features.length; fi++) {
+						if (isValidGeometry(result.features[fi])) {
+							validFeatures.push(result.features[fi]);
+							validTimes.push(result.times[fi]);
+						}
+					}
 					const skippedGeom = result.features.length - validFeatures.length;
 
 					if (!validFeatures.length) {
+						const tinyTotal = result.tinyCount + skippedGeom;
 						results.push({
 							name,
 							success: false,
-							error: t('import.noFeatures'),
-							skippedGeom: skippedGeom > 0 ? skippedGeom : undefined,
+							error:
+								result.features.length > 0 || tinyTotal > 0
+									? t('import.noTrackPoints')
+									: t('import.noFeatures'),
+							skippedGeom: tinyTotal > 0 ? tinyTotal : undefined,
 							isDryRun: dryRun,
 							mergeMode,
 						});
@@ -305,7 +485,6 @@ const useImportMutation = () => {
 					let unmatchIds: number[] = [];
 
 					if (!dryRun && overwriteMode !== 'create') {
-						const existing = await queryExistingBySourcePath(uri);
 						if (existing.length > 0) {
 							if (overwriteMode === 'skip') {
 								results.push({
@@ -375,7 +554,6 @@ const useImportMutation = () => {
 
 					if (dryRun) {
 						if (overwriteMode === 'skip') {
-							const existing = await queryExistingBySourcePath(uri);
 							if (existing.length > 0) {
 								const tags = await resolveTagObjects(
 									tagInfo.labels,
@@ -441,90 +619,258 @@ const useImportMutation = () => {
 
 					try {
 						let created: Awaited<ReturnType<typeof createLines>> | undefined;
+						const mergeTitle = deriveTitle(
+							name,
+							validFeatures.find((f) => f.properties?.name)?.properties?.name
+						);
 						if (mergeMode) {
 							const allCoords = validFeatures.flatMap((f) => f.geometry.coordinates);
-							const merged: Feature<LineString, GeoJsonProperties> = {
-								type: 'Feature',
-								properties: {},
-								geometry: { type: 'LineString', coordinates: allCoords },
-							};
+							// Times only align with the merged geometry when
+							// every feature has full time coverage.
+							const mergedTimes = validTimes.every((t) => t != null)
+								? (validTimes as number[][]).flat()
+								: null;
+							const dateFallback = firstTimeIso(mergedTimes);
+							// Split the merged output so no stored geometry
+							// ever exceeds LINE_MAX_POINTS.
+							const mergedItems: {
+								feature: Feature<LineString, GeoJsonProperties>;
+								times: number[] | null;
+								part: number;
+							}[] = [];
+							let mergedOffset = 0;
+							partSizes(allCoords.length).forEach((size, p) => {
+								mergedItems.push({
+									feature: {
+										type: 'Feature',
+										properties: {},
+										geometry: {
+											type: 'LineString',
+											coordinates: allCoords.slice(
+												mergedOffset,
+												mergedOffset + size
+											),
+										},
+									},
+									times: mergedTimes
+										? mergedTimes.slice(mergedOffset, mergedOffset + size)
+										: null,
+									part: p + 1,
+								});
+								mergedOffset += size;
+							});
+							const mergedPartTitle = (part: number) =>
+								partTitleSuffix(mergeTitle, part, mergedItems.length);
+							// Index of the first merged item that goes through
+							// createLines (part 1 may update the existing
+							// merged line in place instead).
+							let mergedCreatedStart = 0;
 							if (mergedId != null) {
+								mergedCreatedStart = 1;
+								const first = mergedItems[0];
 								await updateLine(mergedId, {
-									title: deriveTitle(
-										name,
-										validFeatures.find((f) => f.properties?.name)?.properties
-											?.name
-									),
-									lineStringFeature: merged,
+									title: mergedPartTitle(1),
+									lineStringFeature: first.feature,
 									tagIds: uniqueTagIds.length ? uniqueTagIds : undefined,
 									data: buildImportData(uri, name, null),
-									custom_date: dateApplied ?? undefined,
+									custom_date: dateApplied ?? dateFallback ?? undefined,
 								});
+								await replaceLinePoints(
+									[mergedId],
+									buildLinePoints(
+										mergedId,
+										first.feature.geometry.coordinates,
+										first.times
+									)
+								);
 								overwritten++;
+								if (mergedItems.length > 1) {
+									created = await createLines(
+										mergedItems.slice(1).map((item) => ({
+											title: mergedPartTitle(item.part),
+											lineStringFeature: item.feature,
+											tagIds: uniqueTagIds.length ? uniqueTagIds : undefined,
+											data: buildImportData(uri, name, null),
+											custom_date: dateApplied ?? dateFallback,
+										}))
+									);
+								}
 							} else {
-								created = await createLines([
-									{
-										title: deriveTitle(
-											name,
-											validFeatures.find((f) => f.properties?.name)
-												?.properties?.name
-										),
-										lineStringFeature: merged,
+								created = await createLines(
+									mergedItems.map((item) => ({
+										title: mergedPartTitle(item.part),
+										lineStringFeature: item.feature,
 										tagIds: uniqueTagIds.length ? uniqueTagIds : undefined,
 										data: buildImportData(uri, name, null),
-										custom_date: dateApplied,
-									},
-								]);
+										custom_date: dateApplied ?? dateFallback,
+									}))
+								);
 							}
-						} else if (overwriteMode === 'overwrite' && existingByIndex.size > 0) {
-							const toCreate: Parameters<typeof createLines>[0] = [];
-
-							for (let idx = 0; idx < validFeatures.length; idx++) {
-								const f = validFeatures[idx];
-								const existingIds = existingByIndex.get(idx);
-								if (existingIds && existingIds.length > 0) {
-									for (const existingId of existingIds) {
-										await updateLine(existingId, {
-											title: deriveTitle(name, f.properties?.name),
-											lineStringFeature: f,
-											tagIds: uniqueTagIds.length ? uniqueTagIds : undefined,
-											custom_date: dateApplied ?? undefined,
-											data: buildImportData(uri, name, idx),
-										});
-										overwritten++;
-									}
-									staleIdsToDelete = staleIdsToDelete.filter(
-										(id) => !existingIds.includes(id)
+							if (created && created.length > 0) {
+								const pointRows: LinePointInput[] = [];
+								created.forEach((line, i) => {
+									const item = mergedItems[mergedCreatedStart + i];
+									pointRows.push(
+										...buildLinePoints(
+											line.id,
+											item.feature.geometry.coordinates,
+											item.times
+										)
 									);
-								} else {
-									toCreate.push({
-										title: deriveTitle(name, f.properties?.name),
-										lineStringFeature: f,
-										tagIds: uniqueTagIds.length ? uniqueTagIds : undefined,
-										data: buildImportData(uri, name, idx),
-										custom_date: dateApplied,
-									});
+								});
+								if (pointRows.length) {
+									await createLinePoints(pointRows);
 								}
 							}
-
-							if (staleIdsToDelete.length > 0) {
-								unmatchIds.push(...staleIdsToDelete);
+						} else if (overwriteMode === 'overwrite' && existingByIndex.size > 0) {
+							// Expand features into ≤LINE_MAX_POINTS write
+							// items, grouped by original feature index so
+							// parts pair 1:1 with existing line ids.
+							const items = expandToWriteItems(validFeatures, validTimes);
+							const itemsByIndex = new Map<number, typeof items>();
+							for (const item of items) {
+								const arr = itemsByIndex.get(item.trackIndex) ?? [];
+								arr.push(item);
+								itemsByIndex.set(item.trackIndex, arr);
 							}
 
+							const toCreate: Parameters<typeof createLines>[0] = [];
+							const createPointInfo: {
+								feature: Feature<LineString, GeoJsonProperties>;
+								times: number[] | null;
+							}[] = [];
+							const toUpdate: Parameters<typeof updateLinesBatch>[0] = [];
+							const updatedIds: number[] = [];
+							const updatedPointRows: LinePointInput[] = [];
+							const usedExistingIds = new Set<number>();
+
+							for (const [idx, idxItems] of itemsByIndex) {
+								const existingIds = [...(existingByIndex.get(idx) ?? [])].sort(
+									(a, b) => a - b
+								);
+								const dateFallback = firstTimeIso(validTimes[idx]);
+								const baseTitle = deriveTitle(
+									name,
+									validFeatures[idx]?.properties?.name
+								);
+								idxItems.forEach((item, j) => {
+									const title = partTitleSuffix(
+										baseTitle,
+										item.part,
+										item.partCount
+									);
+									if (j < existingIds.length) {
+										const existingId = existingIds[j];
+										usedExistingIds.add(existingId);
+										toUpdate.push({
+											id: existingId,
+											title,
+											lineStringFeature: item.feature,
+											tagIds: uniqueTagIds.length ? uniqueTagIds : undefined,
+											custom_date: dateApplied ?? dateFallback ?? undefined,
+											data: buildImportData(uri, name, idx),
+										});
+										updatedIds.push(existingId);
+										updatedPointRows.push(
+											...buildLinePoints(
+												existingId,
+												item.feature.geometry.coordinates,
+												item.times
+											)
+										);
+										overwritten++;
+									} else {
+										toCreate.push({
+											title,
+											lineStringFeature: item.feature,
+											tagIds: uniqueTagIds.length ? uniqueTagIds : undefined,
+											data: buildImportData(uri, name, idx),
+											custom_date: dateApplied ?? dateFallback,
+										});
+										createPointInfo.push({
+											feature: item.feature,
+											times: item.times,
+										});
+									}
+								});
+							}
+
+							// Existing ids not paired with a part (track
+							// indices gone from the file, or extra old
+							// duplicates) go to the unmatched list.
+							if (staleIdsToDelete.length > 0) {
+								unmatchIds.push(
+									...staleIdsToDelete.filter((id) => !usedExistingIds.has(id))
+								);
+							}
+
+							// One batched transaction for all in-place
+							// updates — avoids a transaction + several
+							// round-trips per line (updateLine).
+							if (toUpdate.length > 0) {
+								await updateLinesBatch(toUpdate);
+							}
+							// Replace point metadata for every overwritten
+							// line (stale rows must not survive even when
+							// the new file has no usable timestamps).
+							if (updatedIds.length > 0) {
+								await replaceLinePoints(updatedIds, updatedPointRows);
+							}
 							created = toCreate.length > 0 ? await createLines(toCreate) : undefined;
+							if (created && created.length > 0) {
+								const pointRows: LinePointInput[] = [];
+								created.forEach((line, i) => {
+									const info = createPointInfo[i];
+									pointRows.push(
+										...buildLinePoints(
+											line.id,
+											info.feature.geometry.coordinates,
+											info.times
+										)
+									);
+								});
+								if (pointRows.length) {
+									await createLinePoints(pointRows);
+								}
+							}
 						} else {
 							if (staleIdsToDelete.length > 0) {
 								unmatchIds.push(...staleIdsToDelete);
 							}
+							const items = expandToWriteItems(validFeatures, validTimes);
 							created = await createLines(
-								validFeatures.map((f, idx) => ({
-									title: deriveTitle(name, f.properties?.name),
-									lineStringFeature: f,
+								items.map((item) => ({
+									title: partTitleSuffix(
+										deriveTitle(
+											name,
+											validFeatures[item.trackIndex]?.properties?.name
+										),
+										item.part,
+										item.partCount
+									),
+									lineStringFeature: item.feature,
 									tagIds: uniqueTagIds.length ? uniqueTagIds : undefined,
-									data: buildImportData(uri, name, idx),
-									custom_date: dateApplied,
+									data: buildImportData(uri, name, item.trackIndex),
+									custom_date:
+										dateApplied ?? firstTimeIso(validTimes[item.trackIndex]),
 								}))
 							);
+							if (created && created.length > 0) {
+								const pointRows: LinePointInput[] = [];
+								created.forEach((line, i) => {
+									const item = items[i];
+									pointRows.push(
+										...buildLinePoints(
+											line.id,
+											item.feature.geometry.coordinates,
+											item.times
+										)
+									);
+								});
+								if (pointRows.length) {
+									await createLinePoints(pointRows);
+								}
+							}
 						}
 						results.push({
 							name,
@@ -578,12 +924,22 @@ const useImportMutation = () => {
 			return;
 		}
 
-		let toImport = features.filter((_, idx) => selectedIndices.has(idx));
-		const skippedCount = toImport.length - toImport.filter(isValidGeometry).length;
-		toImport = toImport.filter(isValidGeometry);
+		const pairs: {
+			feature: Feature<LineString, GeoJsonProperties>;
+			times: number[] | null;
+		}[] = [];
+		features.forEach((feature, idx) => {
+			if (selectedIndices.has(idx)) {
+				pairs.push({ feature, times: featureTimes?.[idx] ?? null });
+			}
+		});
+		const skippedCount = pairs.filter((p) => !isValidGeometry(p.feature)).length;
+		const validPairs = pairs.filter((p) => isValidGeometry(p.feature));
+		const toImport = validPairs.map((p) => p.feature);
+		const toImportTimes = validPairs.map((p) => p.times);
 
 		if (!toImport.length) {
-			throw new Error(t('import.noFeatures'));
+			throw new Error(skippedCount > 0 ? t('import.noTrackPoints') : t('import.noFeatures'));
 		}
 
 		let overwrittenSingle = 0;
@@ -721,89 +1077,222 @@ const useImportMutation = () => {
 			.filter((id): id is number => id !== undefined && id > 0);
 		const uniqueTagIds = [...new Set(rawIds)];
 
+		const mergeTitleSingle = deriveTitle(
+			filename,
+			toImport.find((f) => f.properties?.name)?.properties?.name
+		);
 		if (mergeMode) {
 			const allCoords = toImport.flatMap((f) => f.geometry.coordinates);
-			const merged: Feature<LineString, GeoJsonProperties> = {
-				type: 'Feature',
-				properties: {},
-				geometry: { type: 'LineString', coordinates: allCoords },
-			};
+			// Times only align with the merged geometry when every
+			// feature has full time coverage.
+			const mergedTimes = toImportTimes.every((t) => t != null)
+				? (toImportTimes as number[][]).flat()
+				: null;
+			const dateFallback = firstTimeIso(mergedTimes);
+			// Split the merged output so no stored geometry ever exceeds
+			// LINE_MAX_POINTS.
+			const mergedItems: {
+				feature: Feature<LineString, GeoJsonProperties>;
+				times: number[] | null;
+				part: number;
+			}[] = [];
+			let mergedOffset = 0;
+			partSizes(allCoords.length).forEach((size, p) => {
+				mergedItems.push({
+					feature: {
+						type: 'Feature',
+						properties: {},
+						geometry: {
+							type: 'LineString',
+							coordinates: allCoords.slice(mergedOffset, mergedOffset + size),
+						},
+					},
+					times: mergedTimes
+						? mergedTimes.slice(mergedOffset, mergedOffset + size)
+						: null,
+					part: p + 1,
+				});
+				mergedOffset += size;
+			});
+			const mergedPartTitle = (part: number) =>
+				partTitleSuffix(mergeTitleSingle, part, mergedItems.length);
+			let mergedCreatedStart = 0;
 			if (mergedIdSingle != null) {
+				mergedCreatedStart = 1;
+				const first = mergedItems[0];
 				await updateLine(mergedIdSingle, {
-					title: deriveTitle(
-						filename,
-						toImport.find((f) => f.properties?.name)?.properties?.name
-					),
-					lineStringFeature: merged,
+					title: mergedPartTitle(1),
+					lineStringFeature: first.feature,
 					tagIds: uniqueTagIds.length ? uniqueTagIds : undefined,
 					data: buildImportData(sourceFilePath, filename, null),
-					custom_date: dateApplied ?? undefined,
+					custom_date: dateApplied ?? dateFallback ?? undefined,
 				});
+				await replaceLinePoints(
+					[mergedIdSingle],
+					buildLinePoints(mergedIdSingle, first.feature.geometry.coordinates, first.times)
+				);
 				overwrittenSingle++;
+				if (mergedItems.length > 1) {
+					createdSingle = await createLines(
+						mergedItems.slice(1).map((item) => ({
+							title: mergedPartTitle(item.part),
+							lineStringFeature: item.feature,
+							tagIds: uniqueTagIds.length ? uniqueTagIds : undefined,
+							data: buildImportData(sourceFilePath, filename, null),
+							custom_date: dateApplied ?? dateFallback,
+						}))
+					);
+				}
 			} else {
-				createdSingle = await createLines([
-					{
-						title: deriveTitle(
-							filename,
-							toImport.find((f) => f.properties?.name)?.properties?.name
-						),
-						lineStringFeature: merged,
+				createdSingle = await createLines(
+					mergedItems.map((item) => ({
+						title: mergedPartTitle(item.part),
+						lineStringFeature: item.feature,
 						tagIds: uniqueTagIds.length ? uniqueTagIds : undefined,
 						data: buildImportData(sourceFilePath, filename, null),
-						custom_date: dateApplied,
-					},
-				]);
+						custom_date: dateApplied ?? dateFallback,
+					}))
+				);
+			}
+			if (createdSingle && createdSingle.length > 0) {
+				const pointRows: LinePointInput[] = [];
+				createdSingle.forEach((line, i) => {
+					const item = mergedItems[mergedCreatedStart + i];
+					pointRows.push(
+						...buildLinePoints(line.id, item.feature.geometry.coordinates, item.times)
+					);
+				});
+				if (pointRows.length) {
+					await createLinePoints(pointRows);
+				}
 			}
 		} else if (overwriteMode === 'overwrite' && existingByIndexSingle.size > 0) {
-			const toCreateSingle: Parameters<typeof createLines>[0] = [];
+			const items = expandToWriteItems(toImport, toImportTimes);
+			const itemsByIndex = new Map<number, typeof items>();
+			for (const item of items) {
+				const arr = itemsByIndex.get(item.trackIndex) ?? [];
+				arr.push(item);
+				itemsByIndex.set(item.trackIndex, arr);
+			}
 
-			for (let idx = 0; idx < toImport.length; idx++) {
-				const feature = toImport[idx];
-				const existingIds = existingByIndexSingle.get(idx);
-				if (existingIds && existingIds.length > 0) {
-					for (const existingId of existingIds) {
-						await updateLine(existingId, {
-							title: deriveTitle(filename, feature.properties?.name),
-							lineStringFeature: feature,
+			const toCreateSingle: Parameters<typeof createLines>[0] = [];
+			const createPointInfoSingle: {
+				feature: Feature<LineString, GeoJsonProperties>;
+				times: number[] | null;
+			}[] = [];
+			const toUpdateSingle: Parameters<typeof updateLinesBatch>[0] = [];
+			const updatedIdsSingle: number[] = [];
+			const updatedPointRowsSingle: LinePointInput[] = [];
+			const usedExistingIdsSingle = new Set<number>();
+
+			for (const [idx, idxItems] of itemsByIndex) {
+				const existingIds = [...(existingByIndexSingle.get(idx) ?? [])].sort(
+					(a, b) => a - b
+				);
+				const dateFallback = firstTimeIso(toImportTimes[idx]);
+				const baseTitle = deriveTitle(filename, toImport[idx]?.properties?.name);
+				idxItems.forEach((item, j) => {
+					const title = partTitleSuffix(baseTitle, item.part, item.partCount);
+					if (j < existingIds.length) {
+						const existingId = existingIds[j];
+						usedExistingIdsSingle.add(existingId);
+						toUpdateSingle.push({
+							id: existingId,
+							title,
+							lineStringFeature: item.feature,
 							tagIds: uniqueTagIds.length ? uniqueTagIds : undefined,
-							custom_date: dateApplied ?? undefined,
+							custom_date: dateApplied ?? dateFallback ?? undefined,
 							data: buildImportData(sourceFilePath, filename, idx),
 						});
+						updatedIdsSingle.push(existingId);
+						updatedPointRowsSingle.push(
+							...buildLinePoints(
+								existingId,
+								item.feature.geometry.coordinates,
+								item.times
+							)
+						);
 						overwrittenSingle++;
+					} else {
+						toCreateSingle.push({
+							title,
+							lineStringFeature: item.feature,
+							tagIds: uniqueTagIds.length ? uniqueTagIds : undefined,
+							data: buildImportData(sourceFilePath, filename, idx),
+							custom_date: dateApplied ?? dateFallback,
+						});
+						createPointInfoSingle.push({
+							feature: item.feature,
+							times: item.times,
+						});
 					}
-					staleIdsToDeleteSingle = staleIdsToDeleteSingle.filter(
-						(id) => !existingIds.includes(id)
-					);
-				} else {
-					toCreateSingle.push({
-						title: deriveTitle(filename, feature.properties?.name),
-						lineStringFeature: feature,
-						tagIds: uniqueTagIds.length ? uniqueTagIds : undefined,
-						data: buildImportData(sourceFilePath, filename, idx),
-						custom_date: dateApplied,
-					});
-				}
+				});
 			}
 
 			if (staleIdsToDeleteSingle.length > 0) {
-				unmatchIdsSingle.push(...staleIdsToDeleteSingle);
+				unmatchIdsSingle.push(
+					...staleIdsToDeleteSingle.filter((id) => !usedExistingIdsSingle.has(id))
+				);
 			}
 
+			if (toUpdateSingle.length > 0) {
+				await updateLinesBatch(toUpdateSingle);
+			}
+			// Replace point metadata for every overwritten line (stale
+			// rows must not survive even when the new file has no
+			// usable timestamps).
+			if (updatedIdsSingle.length > 0) {
+				await replaceLinePoints(updatedIdsSingle, updatedPointRowsSingle);
+			}
 			if (toCreateSingle.length > 0) {
 				createdSingle = await createLines(toCreateSingle);
+				if (createdSingle && createdSingle.length > 0) {
+					const pointRows: LinePointInput[] = [];
+					createdSingle.forEach((line, i) => {
+						const info = createPointInfoSingle[i];
+						pointRows.push(
+							...buildLinePoints(
+								line.id,
+								info.feature.geometry.coordinates,
+								info.times
+							)
+						);
+					});
+					if (pointRows.length) {
+						await createLinePoints(pointRows);
+					}
+				}
 			}
 		} else {
 			if (staleIdsToDeleteSingle.length > 0) {
 				unmatchIdsSingle.push(...staleIdsToDeleteSingle);
 			}
-			const newLines = toImport.map((feature, idx) => ({
-				title: deriveTitle(filename, feature.properties?.name),
-				lineStringFeature: feature,
-				tagIds: uniqueTagIds.length ? uniqueTagIds : undefined,
-				data: buildImportData(sourceFilePath, filename, idx),
-				custom_date: dateApplied,
-			}));
-			createdSingle = await createLines(newLines);
+			const items = expandToWriteItems(toImport, toImportTimes);
+			createdSingle = await createLines(
+				items.map((item) => ({
+					title: partTitleSuffix(
+						deriveTitle(filename, toImport[item.trackIndex]?.properties?.name),
+						item.part,
+						item.partCount
+					),
+					lineStringFeature: item.feature,
+					tagIds: uniqueTagIds.length ? uniqueTagIds : undefined,
+					data: buildImportData(sourceFilePath, filename, item.trackIndex),
+					custom_date: dateApplied ?? firstTimeIso(toImportTimes[item.trackIndex]),
+				}))
+			);
+			if (createdSingle && createdSingle.length > 0) {
+				const pointRows: LinePointInput[] = [];
+				createdSingle.forEach((line, i) => {
+					const item = items[i];
+					pointRows.push(
+						...buildLinePoints(line.id, item.feature.geometry.coordinates, item.times)
+					);
+				});
+				if (pointRows.length) {
+					await createLinePoints(pointRows);
+				}
+			}
 		}
 
 		const result = [
@@ -841,6 +1330,7 @@ const useImportMutation = () => {
 		invalidateLinesQueries(queryClient);
 		invalidateLineGeomQueries(queryClient);
 		invalidateTagsTable(queryClient);
+		queryClient.invalidateQueries({ queryKey: ['linePoints'] });
 
 		setStep('result');
 	};
@@ -849,8 +1339,21 @@ const useImportMutation = () => {
 		if ((err as any)?.__aborted) {
 			// Clear the stop flag so a subsequent import in the same
 			// session can start again (dry-run returns to configuration).
+			const wasStopRequested = stopRequestedRef.current;
 			stopRequestedRef.current = false;
-			if (dryRun) {
+			// Files may have been written before the stop — invalidate
+			// the query cache so the lines browser reflects them without
+			// an app restart (staleTime is Infinity across queries).
+			invalidateLinesQueries(queryClient);
+			invalidateLineGeomQueries(queryClient);
+			invalidateTagsTable(queryClient);
+			queryClient.invalidateQueries({ queryKey: ['linePoints'] });
+			// User-initiated stop with partial results: show them on the
+			// result page instead of silently closing the importer.
+			if (!dismissedRef.current && wasStopRequested && importResultsRef.current.length > 0) {
+				setImportAborted(true);
+				setStep('result');
+			} else if (dryRun) {
 				setStep('configuration');
 			} else {
 				handleCloseImporter();

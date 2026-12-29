@@ -30,6 +30,57 @@ except `id`. Used by most queries because geometry is fetched separately via
 Queries that use `fieldsExclude: ['geometry']` still return `envelope` because
 only `geometry` is excluded, not `'envelope'`.
 
+### Imported per-point time metadata (`line_points`)
+
+`linePointsTable` (same schema file, migration `0004_mushy_maginty`)
+stores per-point `timestamp` (ms epoch) and derived `speed` (m/s) for
+**imported** lines, aligned to `geometry.coordinates` by `point_index`.
+It mirrors trackRecording's `track_points` minus the `tracks` coupling.
+Written only by the import feature (`createLinePoints`,
+`replaceLinePoints`, `deleteLinePointsByLineIds` in
+`db/actionsLinePoints.ts`); `deleteLine`/`deleteLines` clean it up
+explicitly (FK cascade may be off at runtime). Time stats are queried
+by `queryLinePointsStatsByLineIds` (`db/lineTimeStats.ts`) using the
+same LAG-window moving-duration aggregation as trackRecording, and
+rendered in `LineStatsModal` as a "Track time" section.
+
+### Giant geometry cap + startup repair (`db/repairGiantGeometries.ts`)
+
+Single LineStrings may hold at most `LINE_MAX_POINTS` (30,000) points —
+larger geometries crash the prebuilt libspatialite on read (SIGSEGV in
+`gaiaFromSpatiaLiteBlobWkbEx`) and overflow Hermes on JSON
+round-trips. The import feature enforces the cap for new data.
+`repairGiantGeometries()` repairs EXISTING oversized lines: it runs
+once per app start from dbLoader init (after migrations, before any
+feature queries geometry) and probes with a cheap
+`length(geometry) > threshold` scan (raw SQL — no spatial functions,
+which crash on these blobs). Oversized blobs are decoded in JS
+(`parseSpatiaLiteBlob` — 47-byte header + little-endian LINESTRINGZ
+points, verified against production data) and split into parts titled
+like `name (2/3)`. The last part keeps the original row (id, route and
+track references, so "continue last recording" goes on at the real end);
+the parts before it are inserted as new rows with the same tags and, for
+recordings, their own `tracks` row. `line_points` and `track_points` move
+to their part and are re-indexed. The line of a planned route is not
+split but simplified in place (`limitPoints`), because the route refers
+to exactly one line; routing uses the same function when it saves. Each
+line is one transaction: on an
+error it stays as it was. Idempotent — after the first run the probe finds
+nothing and startup only pays for the cheap scan.
+
+## Startup prompt: large restored selection
+
+When `initializeFromStorage` restores more than
+`SELECTED_LINES_PROMPT_THRESHOLD` (500) selected lines, it sets the
+runtime-only `selectedCountPromptPending` flag (never persisted). The
+`SelectedLinesCountPrompt` appOverlay (`appOverlays/`) then asks the
+user to keep or clear the selection — gated on the recording-resume
+prompt (`resumePromptPending`) so the recording question comes first.
+"Clear" replaces the selection with the system lines only
+(`useSystemLineIds` / `FeatureRegistry.getSystemLineIds`); both buttons
+are plain outlined and backdrop dismiss = keep. Helpers live in
+`utils/selectedPrompt.ts` (unit-tested).
+
 ## Redux state (`lines/slice.ts`)
 
 ```ts
@@ -52,16 +103,16 @@ LinesState extends SliceSettingsBase, LinesSettings {
 
 ### Key thunks
 
-| Thunk                                | What it does                                                                         |
-| ------------------------------------ | ------------------------------------------------------------------------------------ |
-| `setLineSelected(id, isSelected?)`   | Toggle-adds/removes a single line from `selected[]`                                  |
-| `setLinesSelected(newIds: number[])` | Bulk-replaces `selected[]` (no-op if unchanged)                                      |
-| `toggleLinesSort(columnKey)`         | Toggle sort direction or switch to a new column                                      |
-| `toggleTagsSort(columnKey)`          | Same for the tags table                                                              |
-| `randomizeLineColors(lineIds)`     | Assigns random `PALETTE_COLORS` to the given lines, avoiding same-adjacent-colour |
-| `setLinesColor(color, lineIds)`    | Sets the given lines to the same palette colour                                    |
-| `setLinesWidth(width)`             | Sets the shared ordinary-line stroke width (clamped)                               |
-| `onSetDbPath()`                    | Clears `selected[]` when the db path changes (user must restart)                   |
+| Thunk                                | What it does                                                                      |
+| ------------------------------------ | --------------------------------------------------------------------------------- |
+| `setLineSelected(id, isSelected?)`   | Toggle-adds/removes a single line from `selected[]`                               |
+| `setLinesSelected(newIds: number[])` | Bulk-replaces `selected[]` (no-op if unchanged)                                   |
+| `toggleLinesSort(columnKey)`         | Toggle sort direction or switch to a new column                                   |
+| `toggleTagsSort(columnKey)`          | Same for the tags table                                                           |
+| `randomizeLineColors(lineIds)`       | Assigns random `PALETTE_COLORS` to the given lines, avoiding same-adjacent-colour |
+| `setLinesColor(color, lineIds)`      | Sets the given lines to the same palette colour                                   |
+| `setLinesWidth(width)`               | Sets the shared ordinary-line stroke width (clamped)                              |
+| `onSetDbPath()`                      | Clears `selected[]` when the db path changes (user must restart)                  |
 
 ### Key reducers (also exported as actions)
 
@@ -195,18 +246,18 @@ Opens when `lineTemp` is set (via `dispatch(setLineTemp({ id }))`).
 
 ### Rows (in render order)
 
-| Row              | Purpose                                                    |
-| ---------------- | ---------------------------------------------------------- |
-| `RowName`        | Edits line title (dispatches `setLineTemp`)                |
-| `RowTags`        | Manage tags attached to this line (add/remove)             |
-| `RowCustomDate`  | Edit the `custom_date` field                               |
-| `RowFlyTo`       | Smooth fly to line's bounding box (disabled if not on map) |
-| `RowToggleOnMap` | Toggle line visibility with dynamic icon/label             |
-| `RowRouting`     | Load/activate routing for this line                        |
-| `RowStats`       | Show aggregated statistics                                 |
-| `RowApplyDem`    | Apply DEM elevation data (disabled for system lines)       |
-| `RowExport`      | Export to GPX/KML/GeoJSON via shared 3-phase modal         |
-| `RowDelete`      | Delete single line with confirmation modal                 |
+| Row              | Purpose                                                                                                                                                   |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RowName`        | Edits line title (dispatches `setLineTemp`)                                                                                                               |
+| `RowTags`        | Manage tags attached to this line (add/remove)                                                                                                            |
+| `RowCustomDate`  | Edit the `custom_date` field                                                                                                                              |
+| `RowFlyTo`       | Smooth fly to line's bounding box (disabled if not on map)                                                                                                |
+| `RowToggleOnMap` | Toggle line visibility with dynamic icon/label                                                                                                            |
+| `RowRouting`     | Load/activate routing for this line                                                                                                                       |
+| `RowStats`       | Show aggregated statistics                                                                                                                                |
+| `RowApplyDem`    | Apply DEM elevation data (disabled for system lines)                                                                                                      |
+| `RowExport`      | Export to GPX/KML/GeoJSON via shared 3-phase modal                                                                                                        |
+| `RowDelete`      | Delete single line with confirmation modal. Disabled for system lines — except the paused recording line: deleting it releases the paused recording mode. |
 
 ## Bulk actions (`LinesTable/useBulkActions/`)
 
@@ -225,6 +276,12 @@ into a `Record<string, MenuActionOption>` — also memoized.
 | Show stats      | `useShowStats`     | Yes    |
 | Delete lines    | `useDeleteLines`   | Yes    |
 
+Bulk delete excludes the routing line **and the actively recording line**
+(`routingLineId` / `trackRecording.activeLineId`) from `deleteIds` — neither
+may be deleted while in use. The **paused** recording line is deletable:
+stopping clears `activeLineId`, and deleting the parked line releases the
+paused recording mode.
+
 ### Consumer memo chain
 
 ```
@@ -241,6 +298,29 @@ changed.
 
 Shared hook `hooks/useExportCbModal.tsx` handles both single-line and bulk export.
 Follows the `useDeleteLinesCbModal` pattern — returns `{ cb, modalNode }`.
+
+### Per-point time
+
+Both metadata sources feed the writers via `alignPointsToCoords`
+(source-agnostic, keyed by `point_index`): recorded lines from
+`track_points` (`queryTrackPointsByLineId(s)`, trackRecording) and
+imported lines from `line_points` (`db/linePointsQueryFns.ts`). A line
+has one source or the other — the exporter prefers track_points when
+non-empty. GPX emits `<time>` per trkpt and GeoJSON a `coordTimes`
+array; KML carries no per-point time.
+
+### Bulk keep-alive + lazy content
+
+- `useBackgroundTask('lines.exportingBackground')` registers a task in
+  the shared BackgroundTaskService before the write loop and stops it in
+  `finally` — the service's partial wake lock keeps the CPU alive through
+  Doze, so a backgrounded bulk export completes (same pattern as the
+  import feature).
+- File content strings are built **lazily per batch** (20 files at a
+  time) inside the write loop — never upfront. A 30k-point line is
+  ~2 MB of text; upfront prep of a large selection would spike memory
+  and block the JS thread. No `setTimeout` yields in the loop: RN
+  timers stop ticking in background (see `49551c51`).
 
 ### Consumers
 
@@ -319,21 +399,25 @@ assigned per line.
 
 `LinesMapView` subscribes to `selectLineColors` and `selectLineWidth`. A
 `useMemo`'d `Map<colorHex, paintObject>` (at most 11 entries — 10 palette
-+ 1 default `PALETTE_COLORS[0].bg`) caches paints by colour; each paint
-carries the shared `lineWidth` (default `DEFAULT_LINE_WIDTH`), rebuilt when
-`lineWidth` changes. Each `<LayerPath>` looks up its line's paint via
-`paintByColor.get(lineColors[lineId] ?? FALLBACK_COLOR)`. Paint objects are
-shared when colours repeat, so per-line colour has no per-element allocation
-cost. Stroke width is shared across all ordinary lines (not per-line).
+
+- 1 default `PALETTE_COLORS[0].bg`) caches paints by colour; each paint
+  carries the shared `lineWidth` (default `DEFAULT_LINE_WIDTH`), rebuilt when
+  `lineWidth` changes. Each `<LayerPath>` looks up its line's paint via
+  `paintByColor.get(lineColors[lineId] ?? FALLBACK_COLOR)`. Paint objects are
+  shared when colours repeat, so per-line colour has no per-element allocation
+  cost. Stroke width is shared across all ordinary lines (not per-line).
 
 ### ListRow colour column
 
 The colour column (`colorColumnInner`) in `ListRow` shows a vertical
 2px-wide bar. Background reads from Redux: `lineColors[line.id]` fallback
-`PALETTE_COLORS[0].bg`. Tapping opens a `Popover` (raw `react-native-popover-view`,
-no placement — auto-positions) with one `MenuItem` per palette colour
-showing an unlabelled coloured circle. Selecting dispatches
-`setLineColor({ lineId, color })` and clears any ramp
+`PALETTE_COLORS[0].bg` — except the recording line
+(`systemFeatureKey === 'trackRecording'`), which always shows
+`PALETTE_COLORS[0].bg` (the recording feature's render colour, not the
+assigned line colour). Tapping opens a `Popover` (raw
+`react-native-popover-view`, no placement — auto-positions) with one
+`MenuItem` per palette colour showing an unlabelled coloured circle.
+Selecting dispatches `setLineColor({ lineId, color })` and clears any ramp
 (`setLineRamp(…, null)`).
 
 Lines rendered with `LayerPathColorRamp` instead show a multi-coloured
@@ -420,6 +504,28 @@ typed as `ReturnType<typeof useButtonProps>` (destructured from
   Redux after DB deletion. Without this, the map and DrawerTopBar show stale
   data because they read from Redux, not React Query.
 
+- **Deleting a paused recording line releases the pause**: a line that is
+  currently recording can't be deleted (`RowDelete` disabled, bulk delete
+  excludes `activeLineId`), but after `stopRecording` the last recorded line
+  is parked in `pausedLineId` and **can** be deleted. `useDeleteLinesCbModal`
+  clears `pausedLineId` on success (the `setSelected` listener in
+  trackRecording does the same on map removal) and also clears
+  `trackRecording.lastRecordedLineId` when the deleted ids include it — the
+  persisted field that drives the tracking drawer's idle stats and
+  Continue-last menu. Clearing it (rather than re-deriving from the DB)
+  ensures the drawer shows _nothing_ after a deliberate delete instead of
+  falling back to an older recorded line. It also invalidates the
+  `['trackSummary', …]` query.
+
+- **Removing the last recorded line from the map also clears
+  `lastRecordedLineId`**: the `setSelected` listener in trackRecording
+  releases both `pausedLineId` and `lastRecordedLineId` when the parked
+  line leaves the map — but only on an actual removal (checked against the
+  pre-action `selected`), so a legacy-seeded pointer whose line simply
+  isn't selected survives unrelated map toggles. Re-adding the line
+  renders it as a normal line; continuing is still possible via
+  `RowContinueRecording`.
+
 - **`envelope` is included in `queryLinesWithoutGeom`**: only `geometry` is
   excluded. `envelope` is always available for fly-to / bounding box operations
   without a separate query.
@@ -463,7 +569,7 @@ typed as `ReturnType<typeof useButtonProps>` (destructured from
   screen distance, `LINES_HOVER_THRESHOLD_DP` = 4 dp, zoom-aware). Reuses
   the `lineGeomsBatch` viewport query (cache-shared with LinesMapView —
   SQL-side `MbrIntersects` keeps candidates on-screen only). `SelectedLinesList`
-  scales each hit row's color bar to double width (animated `scaleX` from the
+  scales each hit row's color bar to 3× width (animated `scaleX` from the
   left edge, fixed-width column — no layout shift). Scale rather than width:
   reanimated width changes bypass Yoga, so the ramp legend's SVG child would
   keep its laid-out 2px size and not grow.

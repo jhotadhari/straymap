@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import React, { FC, useMemo, useState } from 'react';
+import React, { FC, useMemo } from 'react';
 import { Text } from 'react-native-paper';
 import { get } from 'lodash-es';
 
@@ -11,11 +11,12 @@ import { get } from 'lodash-es';
 import { formatSpeed } from '../../../../lib/formatting';
 import { useAppSelector } from '../../../../store/hooks';
 import { selectUnitPrefs } from '../../../general/selectors';
+import { useGnssSpeed } from '../../hooks/useGnssSpeed';
 import { DashboardWidgetProps } from '../../../dashboard/types';
 import { UnitPref } from '../../../general/types';
 import useItemStyle from '../../../dashboard/hooks/useItemStyle';
-import { useMapEventInterval } from '../../../dashboard/hooks/useMapEventInterval';
 import ElementFrame from '../../../dashboard/components/ElementFrame';
+import MeasuredWidthView from '../../../../components/generic/wrapper/MeasuredWidthView';
 
 export interface Options {
 	unitPref?: Partial<UnitPref>;
@@ -26,6 +27,8 @@ const Display: FC<DashboardWidgetProps<Options>> = ({ item, style = {}, onPress 
 
 	const { fontSize, minWidth, textAlign, showLabel, showIcon } = useItemStyle(item);
 
+	const speed = useGnssSpeed();
+
 	const unitPref: UnitPref = useMemo(
 		() => ({
 			...get(unitPrefs, ['speed']),
@@ -33,11 +36,6 @@ const Display: FC<DashboardWidgetProps<Options>> = ({ item, style = {}, onPress 
 		}),
 		[item, unitPrefs]
 	);
-
-	const [speed, setSpeed] = useState<number | undefined>(undefined);
-	useMapEventInterval((event) => {
-		setSpeed((event as any)?.speed);
-	});
 
 	const textStyle = useMemo(() => ({ fontSize, textAlign }), [fontSize, textAlign]);
 
@@ -52,9 +50,9 @@ const Display: FC<DashboardWidgetProps<Options>> = ({ item, style = {}, onPress 
 			textAlign={textAlign}
 			onPress={onPress}
 		>
-			<Text style={textStyle}>
-				{speed !== undefined ? formatSpeed(speed, unitPref) : '-'}
-			</Text>
+			<MeasuredWidthView>
+				<Text style={textStyle}>{speed == null ? '-' : formatSpeed(speed, unitPref)}</Text>
+			</MeasuredWidthView>
 		</ElementFrame>
 	);
 };

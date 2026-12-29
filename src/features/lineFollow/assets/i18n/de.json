@@ -1,0 +1,20 @@
+{
+	"title": "Route folgen",
+	"start": "Route folgen",
+	"stop": "Folgen beenden",
+	"hint": "Verfolge deinen Fortschritt entlang dieser Route: Entfernung zum Ziel, verbleibender Anstieg und Abstieg.",
+	"following": "Folgen",
+	"notFollowing": "Es wird keine Route verfolgt.",
+	"notFollowingHint": "Halte eine Route auf der Karte lange gedrückt, um ihr zu folgen.",
+	"editLine": "Routendetails",
+	"distanceToDestination": "Entfernung zum Ziel",
+	"distanceCovered": "Zurückgelegte Strecke",
+	"climbToDestination": "Anstieg bis zum Ziel",
+	"descentToDestination": "Abstieg bis zum Ziel",
+	"desc": {
+		"distanceToDestination": "Verbleibende Entfernung zum Routenziel.",
+		"distanceCovered": "Entlang der gefolgten Route zurückgelegte Strecke.",
+		"climbToDestination": "Verbleibender Anstieg bis zum Routenziel.",
+		"descentToDestination": "Verbleibender Abstieg bis zum Routenziel."
+	}
+}

@@ -10,6 +10,7 @@
 	"minWidth": "Mindestbreite",
 	"showLabel": "Beschriftung zeigen",
 	"showIcon": "Symbol zeigen",
+	"showNumber": "Nummer anzeigen",
 	"useDefault": "Standard verwenden",
 	"followDashboardSetting": "Dashboard-Einstellung",
 	"followGlobalSetting": "Globale Einstellung",
@@ -18,6 +19,20 @@
 	"centerCoordinates": "Koordinaten der Kartenmitte",
 	"centerAltitude": "Höhe der Kartenmitte",
 	"spacer": "Platzhalter",
+	"categories": {
+		"map": "Karte",
+		"gnss": "GNSS",
+		"sensor": "Sensor",
+		"tracking": "Tracking",
+		"following": "Folgen",
+		"misc": "Sonstiges"
+	},
+	"desc": {
+		"zoomLevel": "Aktuelle Zoomstufe der Karte.",
+		"centerCoordinates": "Koordinaten der Kartenmitte.",
+		"centerAltitude": "Höhe an der Kartenmitte (erfordert ein DEM-Verzeichnis).",
+		"spacer": "Unsichtbarer Abstand zwischen Dashboard-Elementen."
+	},
 	"align": {
 		"center": "Mittig",
 		"left": "Links",
@@ -40,7 +55,9 @@
 			"unit": "Die Einheit, in der das Dashboard-Element angezeigt wird.\n\nDie Standardeinstellung der Einheit kann in den allgemeinen Einstellungen unter „Bevorzugte Einheiten\" angepasst werden.",
 			"decimalPlaces": "Überschreibt die Anzahl der Dezimalstellen für dieses Dashboard-Element. Wenn nicht gesetzt, wird der Standardwert aus den Einheiteneinstellungen verwendet.",
 			"showLabel": "Überschreibt, ob dieses Dashboard-Element eine Beschriftung zeigt. Wenn nicht gesetzt, wird die Standardeinstellung des Dashboards verwendet.",
-			"showIcon": "Überschreibt, ob dieses Dashboard-Element ein Symbol zeigt. Wenn nicht gesetzt, wird die Standardeinstellung des Dashboards verwendet."
+			"showIcon": "Überschreibt, ob dieses Dashboard-Element ein Symbol zeigt. Wenn nicht gesetzt, wird die Standardeinstellung des Dashboards verwendet.",
+			"showNumber": "Ob der Kompasswert in Grad neben dem Symbol angezeigt wird.\n\nWenn nichts angezeigt wird, ist möglicherweise das Symbol deaktiviert — du kannst es in den Einstellungen dieses Elements wieder aktivieren.",
+			"showNumberCourse": "Ob der Kurs über Grund in Grad neben dem Symbol angezeigt wird.\n\nWenn nichts angezeigt wird, ist möglicherweise das Symbol deaktiviert — du kannst es in den Einstellungen dieses Elements wieder aktivieren."
 		}
 	}
 }
