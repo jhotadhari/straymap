@@ -14,6 +14,7 @@ import ButtonHighlight from '../../../components/generic/primitives/ButtonHighli
 import { useButtonProps } from '../../../compose/useButtonProps';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { ErrorToastContext } from '../../../components/ErrorToast/Context';
+import ensureLocationPermission from '../../../lib/locationPermission';
 import { selectResumePromptPending } from '../selectors';
 import { confirmRecordingResume, stopRecording } from '../slice';
 
@@ -35,6 +36,14 @@ const ResumeRecordingPrompt: FC = () => {
 	const resumePromptPending = useAppSelector(selectResumePromptPending);
 
 	const handleContinue = useCallback(async () => {
+		// "Only this time" ends when Android kills the app, so the grant from
+		// the recording's start may be gone.  The prompt stays open: the user
+		// can grant it and try again, or discard.
+		const granted = await ensureLocationPermission();
+		if (!granted) {
+			showError(t('gnss.permissionDenied'));
+			return;
+		}
 		const resumed = await dispatch(confirmRecordingResume());
 		if (!resumed) {
 			showError(t('trackRecording.resumeLineMissing'));
