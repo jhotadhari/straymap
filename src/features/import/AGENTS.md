@@ -176,7 +176,7 @@ has full coverage.
 ### Giant tracks are split (`LINE_MAX_POINTS`)
 
 Features larger than `LINE_MAX_POINTS` (30,000 points — defined in
-`lines/db/repairGiantGeometries.ts`) are split into consecutive parts
+`lines/utils/limitPoints.ts`) are split into consecutive parts
 at write time (`expandToWriteItems` / `partTitleSuffix` in
 `import/utils.ts`): parts share `properties` and `trackIndexInFile`,
 get titles like `name (2/3)`, and their `line_points` times are sliced

@@ -260,6 +260,18 @@ describe('repairGiantGeometries on a database', () => {
 		expect(readParts()).toHaveLength(3);
 	});
 
+	it.each([LINE_MAX_POINTS + 1, POINTS])(
+		'has nothing left to do at the next start (%i points)',
+		async (count) => {
+			addLine(1, count);
+
+			expect(await repairGiantGeometries()).toBe(1);
+			const parts = readParts();
+			expect(await repairGiantGeometries()).toBe(0);
+			expect(readParts()).toEqual(parts);
+		}
+	);
+
 	it('leaves lines within the limit alone', async () => {
 		addLine(1, LINE_MAX_POINTS);
 

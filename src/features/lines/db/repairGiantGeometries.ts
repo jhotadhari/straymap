@@ -100,18 +100,17 @@ export const parseSpatiaLiteBlob = (
 /** Split a point count into part sizes, all ≥ 2 points and ≤ LINE_MAX_POINTS. */
 export const partSizes = (count: number): number[] => {
 	if (count <= LINE_MAX_POINTS) return [count];
-	let partCount = Math.ceil(count / LINE_MAX_POINTS);
-	// A trailing fragment of a single point is invalid (LineString needs
-	// ≥ 2) — fold it into the previous part instead.
-	while (count - (partCount - 1) * LINE_MAX_POINTS < 2) {
-		partCount--;
-	}
 	const sizes: number[] = [];
-	let remaining = count;
-	for (let p = 0; p < partCount; p++) {
-		const size = p === partCount - 1 ? remaining : LINE_MAX_POINTS;
-		sizes.push(size);
-		remaining -= size;
+	for (let remaining = count; remaining > 0; remaining -= LINE_MAX_POINTS) {
+		sizes.push(Math.min(remaining, LINE_MAX_POINTS));
+	}
+	// A LineString needs two points: a single one left over takes one from
+	// the part before.  Adding it to that part would exceed the limit, and
+	// the startup repair would find the line again every time.
+	const last = sizes.length - 1;
+	if (sizes[last] < 2) {
+		sizes[last - 1]--;
+		sizes[last]++;
 	}
 	return sizes;
 };

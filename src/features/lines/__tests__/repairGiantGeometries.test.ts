@@ -115,11 +115,13 @@ describe('partSizes', () => {
 		]);
 	});
 
-	it('folds a single-point tail into the previous part', () => {
-		const sizes = partSizes(LINE_MAX_POINTS * 2 + 1);
-		expect(sizes).toEqual([LINE_MAX_POINTS, LINE_MAX_POINTS + 1]);
-		// Every part keeps ≥ 2 points
-		expect(sizes.every((s) => s >= 2)).toBe(true);
+	it('never leaves a single point over, nor exceeds the limit', () => {
+		expect(partSizes(LINE_MAX_POINTS + 1)).toEqual([LINE_MAX_POINTS - 1, 2]);
+		expect(partSizes(LINE_MAX_POINTS * 2 + 1)).toEqual([
+			LINE_MAX_POINTS,
+			LINE_MAX_POINTS - 1,
+			2,
+		]);
 	});
 
 	it('sums back to the original count', () => {
