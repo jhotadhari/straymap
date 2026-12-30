@@ -32,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Cursor: the map can be dragged and pressed right at the cursor. Before, its
+  icon caught the touch.
 - Database: when saving fails halfway, nothing is changed. Before, the
   part that had already been written stayed.
 - Lines, routing: very long lines no longer crash the app. Lines with more

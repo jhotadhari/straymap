@@ -142,7 +142,7 @@ const Center = () => {
 	return (
 		<Animated.View
 			style={styleWrapper}
-			pointerEvents="box-none"
+			pointerEvents="none"
 		>
 			{position && !isUpright ? <LyingCenter position={position} /> : <CenterInner />}
 		</Animated.View>
