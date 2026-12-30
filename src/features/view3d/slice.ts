@@ -14,8 +14,8 @@ export interface View3dSettings {
 	isEnabled: boolean;
 	/** 3D mode is on. Restored at the next start only with {@link restoreOnStart}. */
 	isActive: boolean;
-	/** The map can't be turned while it is seen from above. */
-	northUpFromAbove: boolean;
+	/** The map can also be turned in 2D. In 3D it always can. */
+	rotateIn2d: boolean;
 	restoreOnStart: boolean;
 	globe: boolean;
 	/** Only for the look: 1 is true to scale. */
@@ -39,7 +39,7 @@ export const isValidHeightMultiplier = (value: number) =>
 export const initialSettings: View3dSettings = {
 	isEnabled: false,
 	isActive: false,
-	northUpFromAbove: true,
+	rotateIn2d: false,
 	restoreOnStart: false,
 	globe: true,
 	heightMultiplier: 1,
@@ -75,8 +75,8 @@ export const view3dSlice = createSlice({
 				state.isTerrainShown = false;
 			}
 		},
-		setNorthUpFromAbove: (state, action: PayloadAction<boolean>) => {
-			state.northUpFromAbove = action.payload;
+		setRotateIn2d: (state, action: PayloadAction<boolean>) => {
+			state.rotateIn2d = action.payload;
 		},
 		setRestoreOnStart: (state, action: PayloadAction<boolean>) => {
 			state.restoreOnStart = action.payload;
@@ -98,7 +98,7 @@ export const {
 	setIsEnabled,
 	setIsActive,
 	hideTerrain,
-	setNorthUpFromAbove,
+	setRotateIn2d,
 	setRestoreOnStart,
 	setGlobe,
 	setHeightMultiplier,

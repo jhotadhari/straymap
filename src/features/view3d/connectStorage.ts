@@ -15,7 +15,7 @@ import {
 	setInitialized,
 	setIsActive,
 	setIsEnabled,
-	setNorthUpFromAbove,
+	setRotateIn2d,
 	setRestoreOnStart,
 	View3dSettings,
 	View3dState,
@@ -58,8 +58,8 @@ export const initializeFromStorage = async (store: AppStore): Promise<boolean> =
 		const settingsStr = await DefaultPreference.get(settingsKey);
 		if (settingsStr) {
 			const settings = JSON.parse(settingsStr) as Partial<View3dSettings>;
-			if (typeof settings.northUpFromAbove === 'boolean') {
-				store.dispatch(setNorthUpFromAbove(settings.northUpFromAbove));
+			if (typeof settings.rotateIn2d === 'boolean') {
+				store.dispatch(setRotateIn2d(settings.rotateIn2d));
 			}
 			if (typeof settings.restoreOnStart === 'boolean') {
 				store.dispatch(setRestoreOnStart(settings.restoreOnStart));
@@ -102,7 +102,7 @@ startAppListening({
 	matcher: isAnyOf(
 		setIsEnabled,
 		setIsActive,
-		setNorthUpFromAbove,
+		setRotateIn2d,
 		setRestoreOnStart,
 		setGlobe,
 		setHeightMultiplier

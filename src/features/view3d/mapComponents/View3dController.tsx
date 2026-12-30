@@ -14,8 +14,7 @@ import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { selectHgtDirPath } from '../../baseMap/selectors';
 import { confirmStart, START_OK_MS } from '../connectStorage';
 import { SWITCH_DURATION_MS, TILT_3D } from '../constants';
-import useNorthUpFromAbove from '../hooks/useNorthUpFromAbove';
-import { selectIsActive, selectIsTerrainShown, selectNorthUpFromAbove } from '../selectors';
+import { selectIsActive, selectIsTerrainShown } from '../selectors';
 import { hideTerrain } from '../slice';
 
 /**
@@ -31,7 +30,6 @@ const View3dController: FC = () => {
 
 	const isActive = useAppSelector(selectIsActive);
 	const isTerrainShown = useAppSelector(selectIsTerrainShown);
-	const northUpFromAbove = useAppSelector(selectNorthUpFromAbove);
 	const hgtDirPath = useAppSelector(selectHgtDirPath);
 
 	// Not when the map is created: then it already starts with its tilt.
@@ -75,8 +73,6 @@ const View3dController: FC = () => {
 		const timeout = setTimeout(confirmStart, START_OK_MS);
 		return () => clearTimeout(timeout);
 	}, []);
-
-	useNorthUpFromAbove(northUpFromAbove);
 
 	return null;
 };

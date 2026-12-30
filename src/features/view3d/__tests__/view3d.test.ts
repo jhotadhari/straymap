@@ -11,9 +11,11 @@ import reducer, {
 	setHeightMultiplier,
 	setIsActive,
 	setIsEnabled,
+	setRotateIn2d,
 	View3dState,
 } from '../slice';
-import { isNorthUp, isTurnedFromAbove } from '../utils';
+import { isNorthUp } from '../utils';
+import { selectIsRotationEnabled } from '../selectors';
 import { initializeFromStorage } from '../connectStorage';
 
 jest.mock('react-native-default-preference', () => ({
@@ -27,12 +29,11 @@ const reduce = (...actions: any[]): View3dState =>
 	actions.reduce(reducer, undefined as unknown as View3dState) as View3dState;
 
 describe('view3d slice', () => {
-	it('is off, true to scale and north up at first', () => {
+	it('is off and true to scale at first', () => {
 		const state = reduce({ type: '@@INIT' });
 		expect(state.isEnabled).toBe(false);
 		expect(state.isActive).toBe(false);
 		expect(state.heightMultiplier).toBe(1);
-		expect(state.northUpFromAbove).toBe(true);
 	});
 
 	it('needs the experimental setting', () => {
@@ -80,12 +81,13 @@ describe('view3d position', () => {
 		).toBe(false);
 	});
 
-	it('turns back only when seen from above', () => {
-		expect(isTurnedFromAbove({ tilt: 0, bearing: 30 })).toBe(true);
-		expect(isTurnedFromAbove({ tilt: 3, bearing: 0 })).toBe(true);
-		expect(isTurnedFromAbove({ tilt: 40, bearing: 30 })).toBe(false);
-		expect(isTurnedFromAbove({ tilt: 0, bearing: 0 })).toBe(false);
-		expect(isTurnedFromAbove(null)).toBe(false);
+	it('can be turned in 3D, and in 2D only with the setting', () => {
+		const isEnabled = (...actions: any[]) =>
+			selectIsRotationEnabled({ view3d: reduce({ type: '@@INIT' }, ...actions) } as any);
+		expect(isEnabled()).toBe(false);
+		expect(isEnabled(setIsEnabled(true), setIsActive(true))).toBe(true);
+		expect(isEnabled(setIsEnabled(true), setIsActive(true), setIsActive(false))).toBe(false);
+		expect(isEnabled(setRotateIn2d(true))).toBe(true);
 	});
 });
 

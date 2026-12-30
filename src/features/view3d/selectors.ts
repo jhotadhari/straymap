@@ -11,7 +11,7 @@ export const selectIsActive = (state: RootState) => state.view3d.isActive;
 
 export const selectIsTerrainShown = (state: RootState) => state.view3d.isTerrainShown;
 
-export const selectNorthUpFromAbove = (state: RootState) => state.view3d.northUpFromAbove;
+export const selectRotateIn2d = (state: RootState) => state.view3d.rotateIn2d;
 
 export const selectRestoreOnStart = (state: RootState) => state.view3d.restoreOnStart;
 
@@ -21,4 +21,4 @@ export const selectHeightMultiplier = (state: RootState) => state.view3d.heightM
 
 /** Whether the map can be turned with two fingers. */
 export const selectIsRotationEnabled = (state: RootState) =>
-	state.view3d.isActive || !state.view3d.northUpFromAbove;
+	state.view3d.isActive || state.view3d.rotateIn2d;

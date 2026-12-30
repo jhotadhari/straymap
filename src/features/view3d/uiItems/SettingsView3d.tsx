@@ -15,16 +15,16 @@ import {
 	selectGlobe,
 	selectHeightMultiplier,
 	selectIsEnabled,
-	selectNorthUpFromAbove,
 	selectRestoreOnStart,
+	selectRotateIn2d,
 } from '../selectors';
 import {
 	isValidHeightMultiplier,
 	setGlobe,
 	setHeightMultiplier,
 	setIsEnabled,
-	setNorthUpFromAbove,
 	setRestoreOnStart,
+	setRotateIn2d,
 } from '../slice';
 
 const SettingsView3d: FC<{ style?: ViewStyle }> = ({ style }) => {
@@ -32,7 +32,7 @@ const SettingsView3d: FC<{ style?: ViewStyle }> = ({ style }) => {
 	const dispatch = useAppDispatch();
 
 	const isEnabled = useAppSelector(selectIsEnabled);
-	const northUpFromAbove = useAppSelector(selectNorthUpFromAbove);
+	const rotateIn2d = useAppSelector(selectRotateIn2d);
 	const restoreOnStart = useAppSelector(selectRestoreOnStart);
 	const globe = useAppSelector(selectGlobe);
 	const heightMultiplier = useAppSelector(selectHeightMultiplier);
@@ -41,9 +41,9 @@ const SettingsView3d: FC<{ style?: ViewStyle }> = ({ style }) => {
 		() => dispatch(setIsEnabled(!isEnabled)),
 		[dispatch, isEnabled]
 	);
-	const handleNorthUp = useCallback(
-		() => dispatch(setNorthUpFromAbove(!northUpFromAbove)),
-		[dispatch, northUpFromAbove]
+	const handleRotateIn2d = useCallback(
+		() => dispatch(setRotateIn2d(!rotateIn2d)),
+		[dispatch, rotateIn2d]
 	);
 	const handleRestore = useCallback(
 		() => dispatch(setRestoreOnStart(!restoreOnStart)),
@@ -90,10 +90,10 @@ const SettingsView3d: FC<{ style?: ViewStyle }> = ({ style }) => {
 				disabled={!isEnabled}
 			/>
 			<ToggleRowControl
-				label={t('view3d.northUpFromAbove')}
-				value={northUpFromAbove}
-				onToggle={handleNorthUp}
-				Info={t('view3d.hintNorthUpFromAbove')}
+				label={t('view3d.rotateIn2d')}
+				value={rotateIn2d}
+				onToggle={handleRotateIn2d}
+				Info={t('view3d.hintRotateIn2d')}
 			/>
 		</ScrollView>
 	);
