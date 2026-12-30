@@ -10,19 +10,21 @@ import { createSlice } from '@reduxjs/toolkit';
 import { SliceSettingsBase } from '../../types';
 
 export interface View3dSettings {
-	/** Experimental setting: shows the 3D button. */
+	/** Experimental setting: the map is always in 3D mode. */
 	isEnabled: boolean;
-	/** 3D mode is on. Restored at the next start only with {@link restoreOnStart}. */
-	isActive: boolean;
 	/** The map can also be turned in 2D. In 3D it always can. */
 	rotateIn2d: boolean;
-	restoreOnStart: boolean;
 	globe: boolean;
 	/** Only for the look: 1 is true to scale. */
 	heightMultiplier: number;
 }
 
 export interface View3dState extends SliceSettingsBase, View3dSettings {
+	/**
+	 * Runtime only. Off in spite of {@link isEnabled} when the last start failed
+	 * or the memory ran low, until the next start.
+	 */
+	isActive: boolean;
 	/**
 	 * Runtime only. Stays on a bit longer than {@link isActive}, until the map
 	 * is seen from above again.
@@ -38,9 +40,7 @@ export const isValidHeightMultiplier = (value: number) =>
 
 export const initialSettings: View3dSettings = {
 	isEnabled: false,
-	isActive: false,
 	rotateIn2d: false,
-	restoreOnStart: false,
 	globe: true,
 	heightMultiplier: 1,
 };
@@ -48,6 +48,7 @@ export const initialSettings: View3dSettings = {
 const initialState: View3dState = {
 	initialized: false,
 	...initialSettings,
+	isActive: false,
 	isTerrainShown: false,
 };
 
@@ -78,9 +79,6 @@ export const view3dSlice = createSlice({
 		setRotateIn2d: (state, action: PayloadAction<boolean>) => {
 			state.rotateIn2d = action.payload;
 		},
-		setRestoreOnStart: (state, action: PayloadAction<boolean>) => {
-			state.restoreOnStart = action.payload;
-		},
 		setGlobe: (state, action: PayloadAction<boolean>) => {
 			state.globe = action.payload;
 		},
@@ -99,7 +97,6 @@ export const {
 	setIsActive,
 	hideTerrain,
 	setRotateIn2d,
-	setRestoreOnStart,
 	setGlobe,
 	setHeightMultiplier,
 } = view3dSlice.actions;

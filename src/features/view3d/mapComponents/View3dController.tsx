@@ -2,6 +2,7 @@
  * External dependencies
  */
 import { FC, useContext, useEffect, useRef } from 'react';
+import { AppState } from 'react-native';
 import { useMap } from 'react-native-mapsforge-vtm';
 import { useTranslation } from 'react-i18next';
 
@@ -13,12 +14,12 @@ import { ErrorToastContext } from '../../../components/ErrorToast/Context';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { selectHgtDirPath } from '../../baseMap/selectors';
 import { confirmStart, START_OK_MS } from '../connectStorage';
-import { SWITCH_DURATION_MS, TILT_3D } from '../constants';
+import { SWITCH_DURATION_MS } from '../constants';
 import { selectIsActive, selectIsTerrainShown } from '../selectors';
 import { hideTerrain } from '../slice';
 
 /**
- * Moves the map when 3D mode is switched on or off. The terrain itself is a
+ * Moves the map back when 3D mode is switched off. The terrain itself is a
  * prop of the MapContainer, see AppView.
  */
 const View3dController: FC = () => {
@@ -32,19 +33,17 @@ const View3dController: FC = () => {
 	const isTerrainShown = useAppSelector(selectIsTerrainShown);
 	const hgtDirPath = useAppSelector(selectHgtDirPath);
 
-	// Not when the map is created: then it already starts with its tilt.
+	// Not when the map is created
 	const lastActiveRef = useRef(isActive);
 	useEffect(() => {
 		if (lastActiveRef.current === isActive) {
 			return;
 		}
 		lastActiveRef.current = isActive;
-		const target = isActive ? { tilt: TILT_3D } : { tilt: 0, bearing: 0 };
-		easeTo(target, { duration: SWITCH_DURATION_MS }).catch(() => {});
-		if (isActive) {
-			if (!hgtDirPath) {
-				showError(t('view3d.noDem', { dem: t('dem'), general: t('ui.items.general') }));
-			}
+		if (!isActive) {
+			easeTo({ tilt: 0, bearing: 0 }, { duration: SWITCH_DURATION_MS }).catch(() => {});
+		} else if (!hgtDirPath) {
+			showError(t('view3d.noDem', { dem: t('dem'), general: t('ui.items.general') }));
 		}
 	}, [
 		isActive,
@@ -68,10 +67,18 @@ const View3dController: FC = () => {
 		dispatch,
 	]);
 
-	// Also when switched off in the meantime: then the app survived, too.
+	// Also when switched off or left in the meantime: then the app survived, too.
 	useEffect(() => {
 		const timeout = setTimeout(confirmStart, START_OK_MS);
-		return () => clearTimeout(timeout);
+		const subscription = AppState.addEventListener('change', (state) => {
+			if (state === 'background') {
+				confirmStart();
+			}
+		});
+		return () => {
+			clearTimeout(timeout);
+			subscription.remove();
+		};
 	}, []);
 
 	return null;

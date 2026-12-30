@@ -88,7 +88,7 @@ import {
 	selectIsTerrainShown,
 } from '../features/view3d/selectors';
 import { setIsActive as setIs3dActive } from '../features/view3d/slice';
-import { TILT_3D, TILT_MAX } from '../features/view3d/constants';
+import { TILT_MAX } from '../features/view3d/constants';
 
 const zoomMin = 2;
 const zoomMax = 20;
@@ -332,7 +332,7 @@ const AppView = ({
 		// The tilt and the direction of a new map. They must not change
 		// afterwards: from then on the user moves the map.
 		initialViewRef.current = {
-			tilt: is3dActiveRef.current ? (initialPositionRef.current?.tilt ?? TILT_3D) : 0,
+			tilt: is3dActiveRef.current ? (initialPositionRef.current?.tilt ?? 0) : 0,
 			bearing: isRotationEnabledRef.current ? (initialPositionRef.current?.bearing ?? 0) : 0,
 		};
 		setShowMap(false);

@@ -1,18 +1,14 @@
 {
 	"title": "Mapa 3D",
 	"enable": "Modo 3D (experimental)",
-	"hintEnable": "Mostra no mapa um botão que muda para 3D: o mapa pode ser inclinado e girado com dois dedos, e mostra as montanhas.\n\nPrecisa de arquivos de elevação para as montanhas e de mais memória. Os edifícios não são mostrados em 3D.",
+	"hintEnable": "O mapa mostra as montanhas e pode ser inclinado e girado com dois dedos. Uma seta no mapa mostra como ele está girado e inclinado. Tocar nela leva de volta à vista de cima, com o norte para cima.\n\nPrecisa de arquivos de elevação para as montanhas e de mais memória. Os edifícios não são mostrados em 3D. Se um início em 3D falhar, o próximo é em 2D.",
 	"heightMultiplier": "Multiplicador de altura",
 	"hintHeightMultiplier": "Desenha as montanhas mais altas do que são, de 1 (em escala real) a 3.\n\nSó muda a aparência. Altitude, subida e inclinação continuam reais.",
 	"globe": "Globo ao afastar",
 	"hintGlobe": "Em 3D o mapa se torna um globo quando é muito afastado.\n\nPrecisa de um mapa do mundo inteiro, por exemplo um mapa online ou um arquivo MBTiles para níveis de zoom baixos.",
-	"restoreOnStart": "Iniciar em 3D novamente",
-	"hintRestoreOnStart": "Se o aplicativo foi fechado em 3D, ele inicia em 3D. Se isso falhar uma vez, inicia em 2D.",
 	"rotateIn2d": "Girar o mapa também em 2D",
-	"hintRotateIn2d": "Em 3D o mapa sempre pode ser girado com dois dedos. Com esta configuração, também em 2D.\n\nEnquanto o mapa está girado, uma agulha mostra onde fica o norte. Tocar nela gira o mapa de volta ao norte.",
-	"switchOn": "Mudar para 3D",
-	"switchOff": "Mudar para 2D",
-	"northUp": "Girar o mapa para o norte",
+	"hintRotateIn2d": "Em 3D o mapa sempre pode ser girado com dois dedos. Com esta configuração, também em 2D.\n\nEnquanto o mapa está girado, uma seta mostra onde fica o norte. Tocar nela gira o mapa de volta ao norte.",
+	"resetView": "Vista de cima, norte para cima",
 	"noDem": "Sem arquivos de elevação o terreno é plano. Escolha-os nas configurações: {{general}}, {{dem}}.",
-	"lowMemory": "Memória insuficiente para 3D, de volta para 2D."
+	"lowMemory": "Memória insuficiente para 3D. O mapa fica em 2D até o próximo início."
 }

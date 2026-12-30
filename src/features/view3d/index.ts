@@ -8,8 +8,7 @@ import en from './assets/i18n/en.json';
 import es from './assets/i18n/es.json';
 import pt from './assets/i18n/pt.json';
 import View3dController from './mapComponents/View3dController';
-import NorthButton from './mapCornerComponents/NorthButton';
-import View3dButton from './mapCornerComponents/View3dButton';
+import CompassButton from './mapCornerComponents/CompassButton';
 import SettingsView3d from './uiItems/SettingsView3d';
 
 export default {
@@ -46,13 +45,8 @@ export default {
 	// Above the button with the map credits
 	mapCornerComponents: [
 		{
-			key: 'north',
-			Component: NorthButton,
-			priority: 80,
-		},
-		{
-			key: 'view3d',
-			Component: View3dButton,
+			key: 'compass',
+			Component: CompassButton,
 			priority: 90,
 		},
 	],

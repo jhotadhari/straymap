@@ -15,15 +15,14 @@ import {
 	selectGlobe,
 	selectHeightMultiplier,
 	selectIsEnabled,
-	selectRestoreOnStart,
 	selectRotateIn2d,
 } from '../selectors';
 import {
 	isValidHeightMultiplier,
 	setGlobe,
 	setHeightMultiplier,
+	setIsActive,
 	setIsEnabled,
-	setRestoreOnStart,
 	setRotateIn2d,
 } from '../slice';
 
@@ -33,21 +32,16 @@ const SettingsView3d: FC<{ style?: ViewStyle }> = ({ style }) => {
 
 	const isEnabled = useAppSelector(selectIsEnabled);
 	const rotateIn2d = useAppSelector(selectRotateIn2d);
-	const restoreOnStart = useAppSelector(selectRestoreOnStart);
 	const globe = useAppSelector(selectGlobe);
 	const heightMultiplier = useAppSelector(selectHeightMultiplier);
 
-	const handleEnabled = useCallback(
-		() => dispatch(setIsEnabled(!isEnabled)),
-		[dispatch, isEnabled]
-	);
+	const handleEnabled = useCallback(() => {
+		dispatch(setIsEnabled(!isEnabled));
+		dispatch(setIsActive(!isEnabled));
+	}, [dispatch, isEnabled]);
 	const handleRotateIn2d = useCallback(
 		() => dispatch(setRotateIn2d(!rotateIn2d)),
 		[dispatch, rotateIn2d]
-	);
-	const handleRestore = useCallback(
-		() => dispatch(setRestoreOnStart(!restoreOnStart)),
-		[dispatch, restoreOnStart]
 	);
 	const handleGlobe = useCallback(() => dispatch(setGlobe(!globe)), [dispatch, globe]);
 	const handleMultiplier = useCallback(
@@ -80,13 +74,6 @@ const SettingsView3d: FC<{ style?: ViewStyle }> = ({ style }) => {
 				value={globe}
 				onToggle={handleGlobe}
 				Info={t('view3d.hintGlobe')}
-				disabled={!isEnabled}
-			/>
-			<ToggleRowControl
-				label={t('view3d.restoreOnStart')}
-				value={restoreOnStart}
-				onToggle={handleRestore}
-				Info={t('view3d.hintRestoreOnStart')}
 				disabled={!isEnabled}
 			/>
 			<ToggleRowControl

@@ -16,7 +16,6 @@ import {
 	setIsActive,
 	setIsEnabled,
 	setRotateIn2d,
-	setRestoreOnStart,
 	View3dSettings,
 	View3dState,
 } from './slice';
@@ -36,7 +35,7 @@ const startingKey = 'view3dStarting';
 /** The map was drawn in 3D for this long: the start went well. */
 export const START_OK_MS = 10000;
 
-const restoreActive = async (store: AppStore) => {
+const activate = async (store: AppStore) => {
 	const isStartFailed = (await DefaultPreference.get(startingKey)) === 'true';
 	if (isStartFailed) {
 		await DefaultPreference.clear(startingKey);
@@ -61,9 +60,6 @@ export const initializeFromStorage = async (store: AppStore): Promise<boolean> =
 			if (typeof settings.rotateIn2d === 'boolean') {
 				store.dispatch(setRotateIn2d(settings.rotateIn2d));
 			}
-			if (typeof settings.restoreOnStart === 'boolean') {
-				store.dispatch(setRestoreOnStart(settings.restoreOnStart));
-			}
 			if (typeof settings.globe === 'boolean') {
 				store.dispatch(setGlobe(settings.globe));
 			}
@@ -73,8 +69,8 @@ export const initializeFromStorage = async (store: AppStore): Promise<boolean> =
 			if (typeof settings.isEnabled === 'boolean') {
 				store.dispatch(setIsEnabled(settings.isEnabled));
 			}
-			if (settings.isEnabled && settings.restoreOnStart && settings.isActive) {
-				await restoreActive(store);
+			if (settings.isEnabled) {
+				await activate(store);
 			}
 		}
 	} catch (err) {
@@ -99,14 +95,7 @@ export const saveToStorage = (state: View3dState) => {
 };
 
 startAppListening({
-	matcher: isAnyOf(
-		setIsEnabled,
-		setIsActive,
-		setRotateIn2d,
-		setRestoreOnStart,
-		setGlobe,
-		setHeightMultiplier
-	),
+	matcher: isAnyOf(setIsEnabled, setRotateIn2d, setGlobe, setHeightMultiplier),
 	effect: async (_action, listenerApi) => {
 		try {
 			await saveToStorage(listenerApi.getState().view3d);

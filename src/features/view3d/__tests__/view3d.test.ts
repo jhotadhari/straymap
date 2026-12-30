@@ -110,21 +110,21 @@ describe('view3d start', () => {
 		} as any);
 		return { view3d, preference };
 	};
-	const stored = { isEnabled: true, isActive: true };
+	const stored = { isEnabled: true };
 
-	it('is in 2D unless the setting says otherwise', async () => {
-		expect((await start(stored)).view3d.isActive).toBe(false);
+	it('is in 2D without the setting', async () => {
+		expect((await start({ isEnabled: false })).view3d.isActive).toBe(false);
 	});
 
-	it('is in 3D with the setting, and remembers that it is starting', async () => {
-		const { view3d, preference } = await start({ ...stored, restoreOnStart: true });
+	it('is always in 3D with the setting, and remembers that it is starting', async () => {
+		const { view3d, preference } = await start(stored);
 		expect(view3d.isActive).toBe(true);
 		expect(view3d.initialized).toBe(true);
 		expect(preference.set).toHaveBeenCalledWith('view3dStarting', 'true');
 	});
 
 	it('is in 2D after a start that failed', async () => {
-		const { view3d, preference } = await start({ ...stored, restoreOnStart: true }, 'true');
+		const { view3d, preference } = await start(stored, 'true');
 		expect(view3d.isActive).toBe(false);
 		expect(view3d.initialized).toBe(true);
 		expect(preference.clear).toHaveBeenCalledWith('view3dStarting');

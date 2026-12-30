@@ -13,8 +13,6 @@ export const selectIsTerrainShown = (state: RootState) => state.view3d.isTerrain
 
 export const selectRotateIn2d = (state: RootState) => state.view3d.rotateIn2d;
 
-export const selectRestoreOnStart = (state: RootState) => state.view3d.restoreOnStart;
-
 export const selectGlobe = (state: RootState) => state.view3d.globe;
 
 export const selectHeightMultiplier = (state: RootState) => state.view3d.heightMultiplier;

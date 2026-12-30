@@ -1,18 +1,14 @@
 {
 	"title": "3D map",
 	"enable": "3D mode (experimental)",
-	"hintEnable": "Shows a button on the map that switches to 3D: the map can be tilted and turned with two fingers, and shows the mountains.\n\nNeeds elevation files for the mountains, and more memory. Buildings are not shown in 3D.",
+	"hintEnable": "The map shows the mountains and can be tilted and turned with two fingers. An arrow on the map shows how it is turned and tilted. Tapping it leads back to the view from above, with north up.\n\nNeeds elevation files for the mountains, and more memory. Buildings are not shown in 3D. If a start in 3D fails, the next one is in 2D.",
 	"heightMultiplier": "Height multiplier",
 	"hintHeightMultiplier": "Draws the mountains higher than they are, from 1 (true to scale) to 3.\n\nOnly the look changes. Altitude, ascent and slope stay true.",
 	"globe": "Globe when zoomed out",
 	"hintGlobe": "In 3D the map becomes a globe when it is zoomed far out.\n\nNeeds a map of the whole world, for example an online map or an MBTiles file for low zoom levels.",
-	"restoreOnStart": "Start in 3D again",
-	"hintRestoreOnStart": "When the app was closed in 3D, it starts in 3D. If that fails once, it starts in 2D.",
 	"rotateIn2d": "Turn the map in 2D too",
-	"hintRotateIn2d": "In 3D the map can always be turned with two fingers. With this setting also in 2D.\n\nA needle shows where north is as long as the map is turned. Tapping it turns the map back to north.",
-	"switchOn": "Switch to 3D",
-	"switchOff": "Switch to 2D",
-	"northUp": "Turn the map to north",
+	"hintRotateIn2d": "In 3D the map can always be turned with two fingers. With this setting also in 2D.\n\nAs long as the map is turned, an arrow shows where north is. Tapping it turns the map back to north.",
+	"resetView": "View from above, north up",
 	"noDem": "Without elevation files the ground is flat. Choose them in the settings: {{general}}, {{dem}}.",
-	"lowMemory": "Not enough memory for 3D, back to 2D."
+	"lowMemory": "Not enough memory for 3D. The map stays in 2D until the next start."
 }

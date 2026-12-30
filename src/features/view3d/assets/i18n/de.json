@@ -1,18 +1,14 @@
 {
 	"title": "3D-Karte",
 	"enable": "3D-Modus (experimentell)",
-	"hintEnable": "Zeigt auf der Karte einen Knopf, der auf 3D umschaltet: Die Karte lässt sich mit zwei Fingern neigen und drehen und zeigt die Berge.\n\nBraucht Höhendaten für die Berge und mehr Speicher. Gebäude werden in 3D nicht angezeigt.",
+	"hintEnable": "Die Karte zeigt die Berge und lässt sich mit zwei Fingern neigen und drehen. Ein Pfeil auf der Karte zeigt, wie sie gedreht und geneigt ist. Antippen führt zurück zur Ansicht von oben, mit Norden oben.\n\nBraucht Höhendaten für die Berge und mehr Speicher. Gebäude werden in 3D nicht angezeigt. Schlägt ein Start in 3D fehl, ist der nächste in 2D.",
 	"heightMultiplier": "Überhöhung",
 	"hintHeightMultiplier": "Zeichnet die Berge höher, als sie sind, von 1 (maßstabsgetreu) bis 3.\n\nDas ändert nur das Aussehen. Höhe, Anstieg und Steigung bleiben richtig.",
 	"globe": "Globus beim Herauszoomen",
 	"hintGlobe": "In 3D wird die Karte zum Globus, wenn man weit herauszoomt.\n\nBraucht eine Karte der ganzen Welt, zum Beispiel eine Online-Karte oder eine MBTiles-Datei für niedrige Zoomstufen.",
-	"restoreOnStart": "Wieder in 3D starten",
-	"hintRestoreOnStart": "Wurde die App in 3D beendet, startet sie in 3D. Schlägt das einmal fehl, startet sie in 2D.",
 	"rotateIn2d": "Karte auch in 2D drehen",
-	"hintRotateIn2d": "In 3D lässt sich die Karte immer mit zwei Fingern drehen. Mit dieser Einstellung auch in 2D.\n\nSolange die Karte gedreht ist, zeigt eine Nadel, wo Norden ist. Antippen dreht die Karte zurück nach Norden.",
-	"switchOn": "Auf 3D umschalten",
-	"switchOff": "Auf 2D umschalten",
-	"northUp": "Karte einnorden",
+	"hintRotateIn2d": "In 3D lässt sich die Karte immer mit zwei Fingern drehen. Mit dieser Einstellung auch in 2D.\n\nSolange die Karte gedreht ist, zeigt ein Pfeil, wo Norden ist. Antippen dreht die Karte zurück nach Norden.",
+	"resetView": "Ansicht von oben, Norden oben",
 	"noDem": "Ohne Höhendaten ist der Boden flach. Auswählen in den Einstellungen: {{general}}, {{dem}}.",
-	"lowMemory": "Nicht genug Speicher für 3D, zurück zu 2D."
+	"lowMemory": "Nicht genug Speicher für 3D. Die Karte bleibt bis zum nächsten Start in 2D."
 }
