@@ -6,12 +6,12 @@ inside `MapContainer` via `BaseMap` (a `mapComponent` with priority 100).
 
 ## Extension points
 
-| Point                          | Value                                                                                                |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `uiItems` / `settingsPageKeys` | `'maps'` — full-screen settings page with layers, profiles, global mapsforge settings, cache manager |
-| `drawerPanels`                 | `mapsDrawerItem` — side-drawer accordion with layers + profiles                                      |
-| `mapComponents`                | `BaseMap` — iterates layers and delegates to type-specific renderers                                 |
-| `mapCornerComponents`          | `MapLayersAttribution` — map-corner attribution overlay                                              |
+| Point                       | Value                                                                                                |
+| --------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `uiItems` / `settingsPages` | `'maps'` — full-screen settings page with layers, profiles, global mapsforge settings, cache manager |
+| `drawerPanels`              | `mapsDrawerItem` — side-drawer accordion with layers + profiles                                      |
+| `mapComponents`             | `BaseMap` — iterates layers and delegates to type-specific renderers                                 |
+| `mapCornerComponents`       | `MapLayersAttribution` — map-corner attribution overlay                                              |
 
 ## Redux state (`slice.ts`)
 

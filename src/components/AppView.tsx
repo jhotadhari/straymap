@@ -293,8 +293,8 @@ const AppView = ({
 		),
 	});
 
-	const insideMapComponents = useMemo(() => featureRegistry.getMapComponents(), []);
-	const siblingOverlayComponents = useMemo(() => featureRegistry.getAppOverlays(), []);
+	const insideMapComponents = featureRegistry.getMapComponents();
+	const siblingOverlayComponents = featureRegistry.getAppOverlays();
 
 	const is3dActiveRef = useRef(is3dActive);
 	is3dActiveRef.current = is3dActive;
