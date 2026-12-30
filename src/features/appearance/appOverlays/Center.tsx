@@ -1,12 +1,13 @@
 /**
  * External dependencies
  */
-import React, { memo, useContext, useEffect, useMemo, useState } from 'react';
+import React, { FC, memo, useContext, useEffect, useMemo, useState } from 'react';
 import { Dimensions, Image, StyleSheet, View } from 'react-native';
 import { Icon } from 'react-native-paper';
 import { SvgXml } from 'react-native-svg';
 import { readFile } from 'react-native-fs';
-import Animated from 'react-native-reanimated';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import type { MapPositionSharedValues } from 'react-native-mapsforge-vtm/reanimated';
 
 /**
  * Internal dependencies
@@ -14,7 +15,7 @@ import Animated from 'react-native-reanimated';
 import { useAppSelector } from '../../../store/hooks';
 import { selectCursor } from '../selectors';
 import { CursorConfig } from '../types';
-import { AppContext } from '../../../Context';
+import { AppContext, MapContext } from '../../../Context';
 import useBottomDrawerAwareHeights from '../../drawers/hooks/useBottomDrawerAwareHeights';
 
 const CenterInnerComponent = ({ cursor }: { cursor?: CursorConfig }) => {
@@ -95,7 +96,32 @@ CenterInnerComponent.displayName = 'CenterInner';
 
 export const CenterInner = memo(CenterInnerComponent);
 
+/** Distance of the viewer in vtm, as a multiple of the width of the map. */
+const VIEW_DISTANCE = 3;
+
+/**
+ * Lies on the ground like a coin: tilted with the map, but not with each slope.
+ * The ground below the center of the map is always at the center of the screen.
+ */
+const LyingCenter: FC<{ position: MapPositionSharedValues }> = ({ position }) => {
+	const { tiltSv, viewportWidthSv } = position;
+	const style = useAnimatedStyle(() => ({
+		transform: [
+			{ perspective: VIEW_DISTANCE * (viewportWidthSv.value || 400) },
+			{ rotateX: `${tiltSv.value}deg` },
+		],
+	}));
+	return (
+		<Animated.View style={style}>
+			<CenterInner />
+		</Animated.View>
+	);
+};
+
 const Center = () => {
+	const { mapPositionSvRef } = useContext(MapContext);
+	const isUpright = useAppSelector(selectCursor)?.isUpright;
+	const position = mapPositionSvRef.current;
 	const { mapHeight } = useContext(AppContext);
 	const { width } = useMemo(() => Dimensions.get('window'), []);
 
@@ -118,7 +144,7 @@ const Center = () => {
 			style={styleWrapper}
 			pointerEvents="box-none"
 		>
-			<CenterInner />
+			{position && !isUpright ? <LyingCenter position={position} /> : <CenterInner />}
 		</Animated.View>
 	);
 };

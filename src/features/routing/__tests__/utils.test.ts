@@ -219,6 +219,38 @@ describe('projectLngLatToCenterDpOffset', () => {
 	});
 });
 
+describe('projectLngLatToCenterDpOffset on a turned and tilted map', () => {
+	const east = [8.001, 49] as [number, number];
+	const project = (view: { bearing?: number; tilt?: number }) =>
+		projectLngLatToCenterDpOffset([8, 49], east, zoom, tileSize, density, view);
+
+	it('turns with the map', () => {
+		const [dx, dy] = project({ bearing: 90, tilt: 0 });
+		expect(dx).toBeCloseTo(0, 5);
+		expect(dy).toBeCloseTo(52.43, 0);
+	});
+
+	it('is shorter in the direction of view when tilted', () => {
+		expect(project({ bearing: 0, tilt: 60 })[0]).toBeCloseTo(52.43, 0);
+		expect(project({ bearing: 90, tilt: 60 })[1]).toBeCloseTo(52.43 / 2, 0);
+	});
+
+	it('finds a waypoint by its distance on the screen', () => {
+		const args = {
+			points: [makePoint(1, 8.0008, 49)],
+			center: [8, 49] as [number, number],
+			zoom,
+			tileSize,
+			density,
+			thresholdDp,
+		};
+		expect(getNearestPointHit(args)).toBeNull();
+		expect(getNearestPointHit({ ...args, view: { bearing: 90, tilt: 60 } })).toEqual({
+			pointId: 1,
+		});
+	});
+});
+
 describe('getNearestPointHit', () => {
 	it('hits a waypoint within the threshold', () => {
 		const points = [makePoint(1, 8.0005, 49)];

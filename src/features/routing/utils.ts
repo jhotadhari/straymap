@@ -159,26 +159,42 @@ const wrapMxDelta = (dMx: number) => {
 	return dMx;
 };
 
+/** How the map is turned and tilted, in degrees. */
+export type MapView = { bearing?: number; tilt?: number };
+
 /**
  * Projects a geo coordinate to a screen-dp offset relative to the map
  * center, using plain Web Mercator math identical to the library's
- * reanimated mercatorUtils. Straymap disables map rotation and tilt, so
- * bearing/tilt do not need to be accounted for.
+ * reanimated mercatorUtils.
+ *
+ * In a turned or tilted map this is only right close to the center, which is
+ * where hits are searched: perspective and the slope of the ground are left
+ * out. What appears at the center although it is behind a mountain is far away
+ * on the map, so it is no hit.
  */
 export const projectLngLatToCenterDpOffset = (
 	center: [number, number],
 	lngLat: [number, number],
 	zoom: number,
 	tileSize: number,
-	density: number
+	density: number,
+	view?: MapView
 ): [number, number] => {
 	const [centerMx, centerMy] = latLngToMercator(center[1], center[0]);
 	const [pointMx, pointMy] = latLngToMercator(lngLat[1], lngLat[0]);
 	const worldPx = tileSize * Math.pow(2, zoom);
 	const scaleDp = density > 0 ? worldPx / density : worldPx;
+	const dx = wrapMxDelta(pointMx - centerMx) * scaleDp;
+	const dy = (pointMy - centerMy) * scaleDp;
+	if (!view?.bearing && !view?.tilt) {
+		return [dx, dy];
+	}
+	// The map content is turned clockwise by the bearing.
+	const bearing = ((view.bearing ?? 0) * Math.PI) / 180;
+	const tilt = ((view.tilt ?? 0) * Math.PI) / 180;
 	return [
-		wrapMxDelta(pointMx - centerMx) * scaleDp,
-		(pointMy - centerMy) * scaleDp,
+		dx * Math.cos(bearing) - dy * Math.sin(bearing),
+		(dx * Math.sin(bearing) + dy * Math.cos(bearing)) * Math.cos(tilt),
 	];
 };
 
@@ -229,6 +245,7 @@ export const getNearestSegmentHit = ({
 	tileSize,
 	density,
 	thresholdDp,
+	view,
 }: {
 	points: RoutingPoint[];
 	simplifiedByRecordId: Record<string, number[][]>;
@@ -237,6 +254,7 @@ export const getNearestSegmentHit = ({
 	tileSize: number;
 	density: number;
 	thresholdDp: number;
+	view?: MapView;
 }): RoutingSegmentHit | null => {
 	let best: RoutingSegmentHit | null = null;
 	let bestDistance = thresholdDp;
@@ -256,10 +274,14 @@ export const getNearestSegmentHit = ({
 		}
 		const offsets = coords.map(
 			(c) =>
-				projectLngLatToCenterDpOffset(center, [c[0], c[1]], zoom, tileSize, density) as [
-					number,
-					number,
-				]
+				projectLngLatToCenterDpOffset(
+					center,
+					[c[0], c[1]],
+					zoom,
+					tileSize,
+					density,
+					view
+				) as [number, number]
 		);
 		const { distance, vertexIndex, fraction } = getNearestOnPolylineDp(offsets);
 		if (distance < bestDistance) {
@@ -291,6 +313,7 @@ export const getNearestPointHit = ({
 	tileSize,
 	density,
 	thresholdDp,
+	view,
 }: {
 	points: RoutingPoint[];
 	center: [number, number];
@@ -298,6 +321,7 @@ export const getNearestPointHit = ({
 	tileSize: number;
 	density: number;
 	thresholdDp: number;
+	view?: MapView;
 }): { pointId: number } | null => {
 	let best: { pointId: number } | null = null;
 	let bestDistance = thresholdDp;
@@ -308,7 +332,8 @@ export const getNearestPointHit = ({
 			[point.geometry.coordinates[0], point.geometry.coordinates[1]],
 			zoom,
 			tileSize,
-			density
+			density,
+			view
 		);
 		const distance = Math.hypot(dx, dy);
 		if (distance < bestDistance) {

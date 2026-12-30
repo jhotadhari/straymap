@@ -3,6 +3,7 @@
 	"cursor": "Cursor",
 	"color": "Cor",
 	"preview": "Pré-visualização",
+	"upright": "Na vertical em 3D",
 	"target": "Alvo",
 	"target-variant": "Variante de alvo",
 	"themeOptions": {
@@ -15,7 +16,8 @@
 			"file": "Determina qual símbolo deve ser usado para o cursor.\n\nSímbolos predefinidos ou arquivos svg e png podem ser usados. Os arquivos podem estar em um dos diretórios do aplicativo Straymap ou em um diretório publicamente acessível.",
 			"size": "O tamanho do cursor em pixels. O cursor marca o centro do mapa e é usado como ponto de referência para colocar pontos e ler coordenadas.",
 			"color": "A cor do cursor. Escolha uma cor que contraste bem com o fundo do mapa para que o cursor seja sempre fácil de ver.",
-			"preview": "Pré-visualização ao vivo de como o cursor aparecerá no mapa com as configurações atuais de tamanho e cor."
+			"preview": "Pré-visualização ao vivo de como o cursor aparecerá no mapa com as configurações atuais de tamanho e cor.",
+			"upright": "No mapa 3D inclinado, o cursor fica deitado no chão como uma moeda. Com esta configuração, ele fica em pé e tem a mesma aparência que visto de cima."
 		}
 	}
 }

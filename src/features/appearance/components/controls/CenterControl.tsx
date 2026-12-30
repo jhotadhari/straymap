@@ -10,6 +10,7 @@ import { sprintf } from 'sprintf-js';
  * Internal dependencies
  */
 import MarkerControl from '../../../../components/generic/controls/MarkerControl';
+import ToggleRowControl from '../../../../components/generic/controls/ToggleRowControl';
 import { CenterInner } from '../../appOverlays/Center';
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
 import { initialSettings, setCursor } from '../../slice';
@@ -48,6 +49,11 @@ const CenterControl = () => {
 		(partial: Partial<{ iconSource: string; size: number; color: string }>) => {
 			dispatch(setCursor((cursor) => ({ ...cursor, ...partial })));
 		},
+		[dispatch]
+	);
+
+	const handleUpright = useCallback(
+		() => dispatch(setCursor((cursor) => ({ ...cursor, isUpright: !cursor.isUpright }))),
 		[dispatch]
 	);
 
@@ -101,6 +107,14 @@ const CenterControl = () => {
 			sizeLabel={t('sizePx')}
 			colorLabel={t('appearance.color')}
 			previewLabel={t('appearance.preview')}
+			extraRows={
+				<ToggleRowControl
+					label={t('appearance.upright')}
+					value={!!cursorConfig.isUpright}
+					onToggle={handleUpright}
+					Info={t('appearance.hint.center.upright')}
+				/>
+			}
 		/>
 	);
 };
