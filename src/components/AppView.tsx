@@ -81,13 +81,13 @@ import { mapMemoryService } from '../lib/MapMemoryService';
 import { initMapMemoryManager } from '../features/baseMap/mapMemoryManager';
 import { addBusyKey, removeBusyKey } from '../features/ui/slice';
 import {
-	selectGlobe,
 	selectHeightMultiplier,
-	selectIsActive as selectIs3dActive,
+	selectIsGlobeShown,
 	selectIsRotationEnabled,
 	selectIsTerrainShown,
+	selectIsTiltEnabled,
 } from '../features/view3d/selectors';
-import { setIsActive as setIs3dActive } from '../features/view3d/slice';
+import { suspend as suspend3d } from '../features/view3d/slice';
 import { TILT_MAX } from '../features/view3d/constants';
 
 const zoomMin = 2;
@@ -121,14 +121,14 @@ const AppView = ({
 	const useDemAltitude = useAppSelector(selectUseDemAltitude);
 	const isRouting = useAppSelector(selectIsRouting);
 
-	const is3dActive = useAppSelector(selectIs3dActive);
+	const isTiltEnabled = useAppSelector(selectIsTiltEnabled);
 	const isRotationEnabled = useAppSelector(selectIsRotationEnabled);
 	const isTerrainShown = useAppSelector(selectIsTerrainShown);
-	const isGlobeEnabled = useAppSelector(selectGlobe);
+	const isGlobeShown = useAppSelector(selectIsGlobeShown);
 	const heightMultiplier = useAppSelector(selectHeightMultiplier);
 
 	const handleTerrainLowMemory = useCallback(() => {
-		dispatch(setIs3dActive(false));
+		dispatch(suspend3d());
 		showError(t('view3d.lowMemory'));
 	}, [
 		dispatch,
@@ -296,8 +296,8 @@ const AppView = ({
 	const insideMapComponents = featureRegistry.getMapComponents();
 	const siblingOverlayComponents = featureRegistry.getAppOverlays();
 
-	const is3dActiveRef = useRef(is3dActive);
-	is3dActiveRef.current = is3dActive;
+	const isTiltEnabledRef = useRef(isTiltEnabled);
+	isTiltEnabledRef.current = isTiltEnabled;
 	const isRotationEnabledRef = useRef(isRotationEnabled);
 	isRotationEnabledRef.current = isRotationEnabled;
 	const initialViewRef = useRef({ tilt: 0, bearing: 0 });
@@ -332,7 +332,7 @@ const AppView = ({
 		// The tilt and the direction of a new map. They must not change
 		// afterwards: from then on the user moves the map.
 		initialViewRef.current = {
-			tilt: is3dActiveRef.current ? (initialPositionRef.current?.tilt ?? 0) : 0,
+			tilt: isTiltEnabledRef.current ? (initialPositionRef.current?.tilt ?? 0) : 0,
 			bearing: isRotationEnabledRef.current ? (initialPositionRef.current?.bearing ?? 0) : 0,
 		};
 		setShowMap(false);
@@ -587,10 +587,12 @@ const AppView = ({
 							tilt={initialViewRef.current.tilt}
 							maxTilt={TILT_MAX}
 							bearing={initialViewRef.current.bearing}
-							tiltEnabled={is3dActive}
+							tiltEnabled={isTiltEnabled}
 							rotationEnabled={isRotationEnabled}
-							terrainEnabled={isTerrainShown}
-							globeEnabled={isGlobeEnabled}
+							// Without elevation files the ground is flat, but would
+							// still take memory and hide the buildings.
+							terrainEnabled={isTerrainShown && !!hgtDirPathStore}
+							globeEnabled={isGlobeShown}
 							heightMultiplier={heightMultiplier}
 							terrainHgtDirPath={hgtDirPathStore}
 							onTerrainLowMemory={handleTerrainLowMemory}

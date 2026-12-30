@@ -15,7 +15,7 @@ import Animated, { runOnJS, useAnimatedReaction, useAnimatedStyle } from 'react-
 import { AppContext, MapContext } from '../../../Context';
 import { useAppSelector } from '../../../store/hooks';
 import { SWITCH_DURATION_MS } from '../constants';
-import { selectIsActive } from '../selectors';
+import { selectIsTiltEnabled } from '../selectors';
 import { isNorthUp } from '../utils';
 
 const SIZE = 40;
@@ -26,7 +26,7 @@ const Inner: FC<{ position: MapPositionSharedValues }> = ({ position }) => {
 	const { t } = useTranslation();
 	const { mapViewNativeNodeHandle } = useContext(AppContext);
 	const { easeTo } = useMap(mapViewNativeNodeHandle);
-	const isActive = useAppSelector(selectIsActive);
+	const isTiltEnabled = useAppSelector(selectIsTiltEnabled);
 
 	const [isTurned, setIsTurned] = useState(false);
 	useAnimatedReaction(
@@ -60,7 +60,7 @@ const Inner: FC<{ position: MapPositionSharedValues }> = ({ position }) => {
 		easeTo({ tilt: 0, bearing: 0 }, { duration: SWITCH_DURATION_MS }).catch(() => {});
 	}, [easeTo]);
 
-	if (!isActive && !isTurned) {
+	if (!isTiltEnabled && !isTurned) {
 		return null;
 	}
 
@@ -86,7 +86,8 @@ const Inner: FC<{ position: MapPositionSharedValues }> = ({ position }) => {
 /**
  * Arrow that points to north and lies on the map like a compass, so it shows how
  * the map is turned and tilted. Tapping it leads back to the view from above with
- * north up. Always there in 3D mode, in 2D only while the map is turned.
+ * north up. Always there when the map can be tilted, otherwise only while it is
+ * turned.
  */
 const CompassButton: FC = () => {
 	const { mapPositionSvRef } = useContext(MapContext);

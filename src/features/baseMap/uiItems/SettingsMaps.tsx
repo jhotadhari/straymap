@@ -2,25 +2,37 @@
  * External dependencies
  */
 import { FC, useState } from 'react';
-import { ScrollView, ViewStyle } from 'react-native';
+import { ScrollView, StyleSheet, ViewStyle } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Internal dependencies
  */
+import SettingsSectionHeader from '../../../components/generic/primitives/SettingsSectionHeader';
+import CenterControl from '../../appearance/components/controls/CenterControl';
+import MapViewControls from '../../view3d/components/controls/MapViewControls';
 import LayersControl from '../components/controls/layers/LayersControl';
 import ProfilesControl from '../components/controls/profiles/ProfilesControl';
-import MapsforgeGeneralControl from '../components/controls/MapsforgeGeneralControl';
+import BackgroundMemoryControl from '../components/controls/BackgroundMemoryControl';
+import MapScalesControl from '../components/controls/MapScalesControl';
 import MapsDrawerPanelSideControl from '../components/controls/MapsDrawerPanelSideControl';
 import CacheManager from '../components/controls/CacheManager';
 
 const SettingsMaps: FC<{ style?: ViewStyle }> = ({ style }) => {
+	const { t } = useTranslation();
 	const [scrollEnabled, setScrollEnabled] = useState(true);
 
 	return (
 		<ScrollView
 			scrollEnabled={scrollEnabled}
 			style={style}
+			contentContainerStyle={styles.content}
 		>
+			<SettingsSectionHeader
+				title={t('baseMap.sections.layers')}
+				style={styles.header}
+				first={true}
+			/>
 			<LayersControl
 				setScrollEnabled={setScrollEnabled}
 				saveOnChange={false}
@@ -33,13 +45,35 @@ const SettingsMaps: FC<{ style?: ViewStyle }> = ({ style }) => {
 				saveOnUnmount={true}
 			/>
 
-			<MapsforgeGeneralControl />
+			<SettingsSectionHeader
+				title={t('baseMap.sections.view')}
+				style={styles.header}
+			/>
+			<MapViewControls style={styles.controls} />
+			<CenterControl />
+			<MapScalesControl />
 
-			<MapsDrawerPanelSideControl />
-
+			<SettingsSectionHeader
+				title={t('baseMap.sections.memory')}
+				style={styles.header}
+			/>
 			<CacheManager />
+			<BackgroundMemoryControl />
+
+			<SettingsSectionHeader
+				title={t('baseMap.sections.drawer')}
+				style={styles.header}
+			/>
+			<MapsDrawerPanelSideControl />
 		</ScrollView>
 	);
 };
+
+// In line with the list items
+const styles = StyleSheet.create({
+	content: { paddingBottom: 32 },
+	header: { marginHorizontal: 23 },
+	controls: { marginHorizontal: 23, marginVertical: 8 },
+});
 
 export default SettingsMaps;

@@ -21,7 +21,7 @@ const ListItemModalControl: FC<{
 	backgroundBlur?: boolean;
 	scrollEnabled?: boolean;
 	onLayout?: (event: LayoutChangeEvent) => void;
-	anchorIcon?: (props: { color: string; style: ListStyle }) => React.ReactNode;
+	anchorIcon?: string | ((props: { color: string; style: ListStyle }) => React.ReactNode);
 	/** Custom anchor row replacing the built-in ListItem (receives the open handler). */
 	anchor?: (props: { onPress: () => void }) => ReactNode;
 	afterDismiss?: () => void;

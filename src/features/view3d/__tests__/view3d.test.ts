@@ -7,15 +7,16 @@ import DefaultPreference from 'react-native-default-preference';
  * Internal dependencies
  */
 import reducer, {
-	hideTerrain,
 	setHeightMultiplier,
-	setIsActive,
-	setIsEnabled,
-	setRotateIn2d,
+	setIsRotationEnabled,
+	setIsTerrainEnabled,
+	setIsTiltEnabled,
+	setProjection,
+	suspend,
 	View3dState,
 } from '../slice';
 import { isNorthUp } from '../utils';
-import { selectIsRotationEnabled } from '../selectors';
+import { selectIsGlobeShown, selectIsTerrainShown } from '../selectors';
 import { initializeFromStorage } from '../connectStorage';
 
 jest.mock('react-native-default-preference', () => ({
@@ -29,28 +30,39 @@ const reduce = (...actions: any[]): View3dState =>
 	actions.reduce(reducer, undefined as unknown as View3dState) as View3dState;
 
 describe('view3d slice', () => {
-	it('is off and true to scale at first', () => {
-		const state = reduce({ type: '@@INIT' });
-		expect(state.isEnabled).toBe(false);
-		expect(state.isActive).toBe(false);
-		expect(state.heightMultiplier).toBe(1);
+	it('has everything on and is true to scale at first', () => {
+		expect(reduce({ type: '@@INIT' })).toMatchObject({
+			projection: 'globe',
+			isTiltEnabled: true,
+			isRotationEnabled: true,
+			isTerrainEnabled: true,
+			heightMultiplier: 1,
+		});
 	});
 
-	it('needs the experimental setting', () => {
-		expect(reduce(setIsActive(true)).isActive).toBe(false);
-		expect(reduce(setIsEnabled(true), setIsActive(true)).isActive).toBe(true);
-		expect(reduce(setIsEnabled(true), setIsActive(true), setIsEnabled(false)).isActive).toBe(
-			false
-		);
+	it('switches everything on its own', () => {
+		const view3d = reduce(setIsTerrainEnabled(false));
+		expect(view3d.isTiltEnabled).toBe(true);
+		expect(selectIsTerrainShown({ view3d } as any)).toBe(false);
+		expect(selectIsGlobeShown({ view3d } as any)).toBe(true);
+		const flat = reduce(setProjection('mercator'), setIsTiltEnabled(false));
+		expect(flat.isRotationEnabled).toBe(true);
+		expect(reduce(setIsRotationEnabled(false)).isTiltEnabled).toBe(true);
+		expect(selectIsTerrainShown({ view3d: flat } as any)).toBe(true);
+		expect(selectIsGlobeShown({ view3d: flat } as any)).toBe(false);
 	});
 
-	it('shows the terrain until the map is seen from above again', () => {
-		const off = reduce(setIsEnabled(true), setIsActive(true), setIsActive(false));
-		expect(off.isTerrainShown).toBe(true);
-		expect(reducer(off, hideTerrain()).isTerrainShown).toBe(false);
-		// Switched on again in the meantime
-		const on = reducer(off, setIsActive(true));
-		expect(reducer(on, hideTerrain()).isTerrainShown).toBe(true);
+	it('leaves out terrain and globe when suspended, and keeps the settings', () => {
+		const view3d = reduce(suspend());
+		expect(view3d).toMatchObject({ projection: 'globe', isTerrainEnabled: true });
+		expect(selectIsTerrainShown({ view3d } as any)).toBe(false);
+		expect(selectIsGlobeShown({ view3d } as any)).toBe(false);
+	});
+
+	it('is not suspended any more when the user chooses terrain or globe', () => {
+		expect(reduce(suspend(), setIsTerrainEnabled(true)).isSuspended).toBe(false);
+		expect(reduce(suspend(), setProjection('globe')).isSuspended).toBe(false);
+		expect(reduce(suspend(), setIsTerrainEnabled(false)).isSuspended).toBe(true);
 	});
 
 	it('takes multipliers from 1 to 3 in steps of 0.1', () => {
@@ -80,26 +92,17 @@ describe('view3d position', () => {
 			].some(isNorthUp)
 		).toBe(false);
 	});
-
-	it('can be turned in 3D, and in 2D only with the setting', () => {
-		const isEnabled = (...actions: any[]) =>
-			selectIsRotationEnabled({ view3d: reduce({ type: '@@INIT' }, ...actions) } as any);
-		expect(isEnabled()).toBe(false);
-		expect(isEnabled(setIsEnabled(true), setIsActive(true))).toBe(true);
-		expect(isEnabled(setIsEnabled(true), setIsActive(true), setIsActive(false))).toBe(false);
-		expect(isEnabled(setRotateIn2d(true))).toBe(true);
-	});
 });
 
 describe('view3d start', () => {
-	const start = async (stored: object, starting?: string) => {
+	const start = async (stored?: object, starting?: string) => {
 		const preference = DefaultPreference as unknown as { [key: string]: jest.Mock };
 		preference.set!.mockReset().mockResolvedValue(undefined);
 		preference.clear!.mockReset().mockResolvedValue(undefined);
 		preference
 			.get!.mockReset()
 			.mockImplementation(async (key: string) =>
-				key === 'view3dStarting' ? starting : JSON.stringify(stored)
+				key === 'view3dStarting' ? starting : stored && JSON.stringify(stored)
 			);
 		let view3d = reduce({ type: '@@INIT' });
 		await initializeFromStorage({
@@ -110,22 +113,34 @@ describe('view3d start', () => {
 		} as any);
 		return { view3d, preference };
 	};
-	const stored = { isEnabled: true };
-
-	it('is in 2D without the setting', async () => {
-		expect((await start({ isEnabled: false })).view3d.isActive).toBe(false);
-	});
-
-	it('is always in 3D with the setting, and remembers that it is starting', async () => {
-		const { view3d, preference } = await start(stored);
-		expect(view3d.isActive).toBe(true);
+	it('remembers that it is starting, also without stored settings', async () => {
+		const { view3d, preference } = await start();
 		expect(view3d.initialized).toBe(true);
+		expect(view3d.isSuspended).toBe(false);
 		expect(preference.set).toHaveBeenCalledWith('view3dStarting', 'true');
 	});
 
-	it('is in 2D after a start that failed', async () => {
-		const { view3d, preference } = await start(stored, 'true');
-		expect(view3d.isActive).toBe(false);
+	it('takes the stored settings', async () => {
+		const stored = {
+			projection: 'mercator',
+			isTiltEnabled: false,
+			isRotationEnabled: false,
+			isTerrainEnabled: false,
+			heightMultiplier: 2,
+		};
+		const { view3d, preference } = await start(stored);
+		expect(view3d).toMatchObject(stored);
+		// Nothing that could fail
+		expect(preference.set).not.toHaveBeenCalled();
+	});
+
+	it('ignores a projection it does not know', async () => {
+		expect((await start({ projection: 'peters' })).view3d.projection).toBe('globe');
+	});
+
+	it('leaves out terrain and globe after a start that failed', async () => {
+		const { view3d, preference } = await start({ isTerrainEnabled: true }, 'true');
+		expect(view3d.isSuspended).toBe(true);
 		expect(view3d.initialized).toBe(true);
 		expect(preference.clear).toHaveBeenCalledWith('view3dStarting');
 	});

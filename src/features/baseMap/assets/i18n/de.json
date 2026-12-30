@@ -25,7 +25,6 @@
 	"layerEdit": "Kartenebene bearbeiten",
 	"layerRemove": "Kartenebene entfernen",
 	"layersNone": "Derzeit sind keine Kartenebenen vorhanden",
-	"mapsforgeGeneral": "Allgemeine Mapsforge Einstellungen",
 	"drawerPanel": "Karten-Panel",
 	"drawerPanelSide": {
 		"none": "Kein Panel",
@@ -146,5 +145,19 @@
 	"noLayersHintBody": "Um loszulegen, füge eine Kartenebene hinzu.",
 	"note": "Hinweis",
 	"noteBody": "Unterstrichene Beschriftungen enthalten weitere Infos — antippen.",
-	"noteHint": "Immer wenn du eine unterstrichene Beschriftung siehst, kannst du sie antippen, um mehr Informationen zu erhalten."
+	"noteHint": "Immer wenn du eine unterstrichene Beschriftung siehst, kannst du sie antippen, um mehr Informationen zu erhalten.",
+	"sections": {
+		"layers": "Ebenen",
+		"view": "Ansicht",
+		"memory": "Dateien und Speicher",
+		"drawer": "Panel"
+	},
+	"elevationFiles": "Höhendaten",
+	"scales": "Größe von Linien, Text und Symbolen",
+	"backgroundMemory": "Speicher im Hintergrund",
+	"worldMap": {
+		"title": "Karte der ganzen Welt",
+		"missing": "Herausgezoomt zeigt keine Karte die ganze Welt, der Globus bleibt also leer.",
+		"info": "Der Globus braucht eine Kartenebene, die die ganze Welt abdeckt und für niedrige Zoomstufen eingeschaltet ist, etwa 1 bis 6.\n\nDas kann eine Online-Karte sein oder eine MBTiles-Datei, die du herunterlädst. Füge sie oben unter „Ebenen“ hinzu."
+	}
 }

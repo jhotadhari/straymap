@@ -9,7 +9,6 @@ import es from './assets/i18n/es.json';
 import pt from './assets/i18n/pt.json';
 import HardwareKeyControl from './components/controls/HardwareKeyControl';
 import UnitPrefControl from './components/controls/UnitPrefControl';
-import HgtControl from './components/controls/HgtControl';
 import DateTimeControl from './components/controls/DateTimeControl';
 
 export default {
@@ -27,12 +26,6 @@ export default {
 			label: 'general.unitPref',
 			Control: UnitPrefControl,
 			priority: 100,
-		},
-		{
-			key: 'hgt',
-			label: 'general.hgtSettings',
-			Control: HgtControl,
-			priority: 500,
 		},
 		{
 			key: 'hardwareKey',

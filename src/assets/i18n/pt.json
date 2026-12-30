@@ -21,7 +21,6 @@
 	"bottom": "Embaixo",
 	"top": "Em cima",
 	"addNew": "Adicionar novo",
-	"dem": "Modelo digital de elevação",
 	"systemSetting": "Configuração do sistema",
 	"decimalPlace_one": "casa decimal",
 	"decimalPlace_other": "casas decimais",
@@ -81,7 +80,7 @@
 			"body": "Uma expressão regular (regex) é um padrão que descreve conjuntos de strings. Por exemplo, o padrão \"^Mount\" corresponde a títulos que começam com \"Mount\". Use regexr.com para aprender e testar padrões."
 		},
 		"maps": {
-			"demDir": "Diretório contendo arquivos de modelo digital de elevação (.hgt) para sombreamento e exibição de altitude. Os arquivos devem ser baixados manualmente — não é necessária conexão com a internet depois.",
+			"demDir": "Diretório contendo arquivos de modelo digital de elevação (.hgt) para sombreamento, exibição de altitude e terreno 3D. Os arquivos devem ser baixados manualmente — não é necessária conexão com a internet depois.",
 			"demOnly3Sec": "Atualmente, apenas modelos de elevação com resolução de 3 segundos de arco são suportados."
 		},
 		"link": {

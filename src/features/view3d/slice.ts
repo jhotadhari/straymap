@@ -9,27 +9,30 @@ import { createSlice } from '@reduxjs/toolkit';
  */
 import { SliceSettingsBase } from '../../types';
 
+export const PROJECTIONS = ['globe', 'mercator'] as const;
+
+/** 'globe' is Mercator, too, when zoomed in. */
+export type Projection = (typeof PROJECTIONS)[number];
+
 export interface View3dSettings {
-	/** Experimental setting: the map is always in 3D mode. */
-	isEnabled: boolean;
-	/** The map can also be turned in 2D. In 3D it always can. */
-	rotateIn2d: boolean;
-	globe: boolean;
+	projection: Projection;
+	/** The map can be tilted with two fingers. */
+	isTiltEnabled: boolean;
+	/** The map can be rotated with two fingers. */
+	isRotationEnabled: boolean;
+	/** The ground is drawn with its heights. */
+	isTerrainEnabled: boolean;
 	/** Only for the look: 1 is true to scale. */
 	heightMultiplier: number;
 }
 
 export interface View3dState extends SliceSettingsBase, View3dSettings {
 	/**
-	 * Runtime only. Off in spite of {@link isEnabled} when the last start failed
-	 * or the memory ran low, until the next start.
+	 * Runtime only. Terrain and globe are not drawn in spite of the settings,
+	 * because the last start with them failed or the memory ran low. Until the
+	 * next start, or until the user chooses one of them again.
 	 */
-	isActive: boolean;
-	/**
-	 * Runtime only. Stays on a bit longer than {@link isActive}, until the map
-	 * is seen from above again.
-	 */
-	isTerrainShown: boolean;
+	isSuspended: boolean;
 }
 
 export const HEIGHT_MULTIPLIER_MIN = 1;
@@ -39,17 +42,17 @@ export const isValidHeightMultiplier = (value: number) =>
 	value >= HEIGHT_MULTIPLIER_MIN && value <= HEIGHT_MULTIPLIER_MAX;
 
 export const initialSettings: View3dSettings = {
-	isEnabled: false,
-	rotateIn2d: false,
-	globe: true,
+	projection: 'globe',
+	isTiltEnabled: true,
+	isRotationEnabled: true,
+	isTerrainEnabled: true,
 	heightMultiplier: 1,
 };
 
 const initialState: View3dState = {
 	initialized: false,
 	...initialSettings,
-	isActive: false,
-	isTerrainShown: false,
+	isSuspended: false,
 };
 
 export const view3dSlice = createSlice({
@@ -59,28 +62,23 @@ export const view3dSlice = createSlice({
 		setInitialized: (state, action: PayloadAction<boolean>) => {
 			state.initialized = action.payload;
 		},
-		setIsEnabled: (state, action: PayloadAction<boolean>) => {
-			state.isEnabled = action.payload;
-			if (!action.payload) {
-				state.isActive = false;
+		setProjection: (state, action: PayloadAction<Projection>) => {
+			state.projection = action.payload;
+			if (action.payload === 'globe') {
+				state.isSuspended = false;
 			}
 		},
-		setIsActive: (state, action: PayloadAction<boolean>) => {
-			state.isActive = action.payload && state.isEnabled;
-			if (state.isActive) {
-				state.isTerrainShown = true;
+		setIsTiltEnabled: (state, action: PayloadAction<boolean>) => {
+			state.isTiltEnabled = action.payload;
+		},
+		setIsRotationEnabled: (state, action: PayloadAction<boolean>) => {
+			state.isRotationEnabled = action.payload;
+		},
+		setIsTerrainEnabled: (state, action: PayloadAction<boolean>) => {
+			state.isTerrainEnabled = action.payload;
+			if (action.payload) {
+				state.isSuspended = false;
 			}
-		},
-		hideTerrain: (state) => {
-			if (!state.isActive) {
-				state.isTerrainShown = false;
-			}
-		},
-		setRotateIn2d: (state, action: PayloadAction<boolean>) => {
-			state.rotateIn2d = action.payload;
-		},
-		setGlobe: (state, action: PayloadAction<boolean>) => {
-			state.globe = action.payload;
 		},
 		setHeightMultiplier: (state, action: PayloadAction<number>) => {
 			if (isValidHeightMultiplier(action.payload)) {
@@ -88,17 +86,20 @@ export const view3dSlice = createSlice({
 				state.heightMultiplier = Math.round(action.payload * 10) / 10;
 			}
 		},
+		suspend: (state) => {
+			state.isSuspended = true;
+		},
 	},
 });
 
 export const {
 	setInitialized,
-	setIsEnabled,
-	setIsActive,
-	hideTerrain,
-	setRotateIn2d,
-	setGlobe,
+	setProjection,
+	setIsTiltEnabled,
+	setIsRotationEnabled,
+	setIsTerrainEnabled,
 	setHeightMultiplier,
+	suspend,
 } = view3dSlice.actions;
 
 export default view3dSlice.reducer;

@@ -67,6 +67,8 @@ const BaseMap: FC<{}> = () => {
 						'description',
 						'comment',
 						'createdBy',
+						'bbox',
+						'zoomMin',
 					]) as LayerInfo,
 				}))
 			);

@@ -1,14 +1,18 @@
 {
-	"title": "3D map",
-	"enable": "3D mode (experimental)",
-	"hintEnable": "The map shows the mountains and can be tilted and turned with two fingers. An arrow on the map shows how it is turned and tilted. Tapping it leads back to the view from above, with north up.\n\nNeeds elevation files for the mountains, and more memory. Buildings are not shown in 3D. If a start in 3D fails, the next one is in 2D.",
+	"projection": "Projection",
+	"hintProjection": "How the round Earth is shown on the screen.\n\nMercator is always flat. Zoomed far out, it shows areas near the poles much too large.\n\nGlobe shows a round Earth when the map is zoomed far out, and turns into Mercator when zoomed in. It needs a map of the whole world, for example an online map or an MBTiles file for low zoom levels, and more memory while the globe is visible.",
+	"projections": {
+		"globe": "Globe",
+		"mercator": "Mercator"
+	},
+	"tilt": "Tilt the map",
+	"hintTilt": "The map can be tilted by moving two fingers up or down.\n\nAn arrow on the map shows how it is tilted and rotated. Tapping it leads back to the view from above, with north up.",
+	"rotate": "Rotate the map",
+	"hintRotate": "The map can be rotated with two fingers.\n\nAs long as it is rotated, an arrow on the map shows where north is. Tapping it leads back to north.",
+	"terrain": "3D terrain",
+	"hintTerrain": "The map shows mountains and valleys, best when it is tilted.\n\nNeeds elevation files, without them the ground is flat. Needs more memory, too. Buildings are not shown in 3D.\n\nIf the app stops while it starts with 3D terrain or the globe, it starts without them the next time.",
 	"heightMultiplier": "Height multiplier",
 	"hintHeightMultiplier": "Draws the mountains higher than they are, from 1 (true to scale) to 3.\n\nOnly the look changes. Altitude, ascent and slope stay true.",
-	"globe": "Globe when zoomed out",
-	"hintGlobe": "In 3D the map becomes a globe when it is zoomed far out.\n\nNeeds a map of the whole world, for example an online map or an MBTiles file for low zoom levels.",
-	"rotateIn2d": "Turn the map in 2D too",
-	"hintRotateIn2d": "In 3D the map can always be turned with two fingers. With this setting also in 2D.\n\nAs long as the map is turned, an arrow shows where north is. Tapping it turns the map back to north.",
 	"resetView": "View from above, north up",
-	"noDem": "Without elevation files the ground is flat. Choose them in the settings: {{general}}, {{dem}}.",
-	"lowMemory": "Not enough memory for 3D. The map stays in 2D until the next start."
+	"lowMemory": "Not enough memory. 3D terrain and globe are off until the next start."
 }

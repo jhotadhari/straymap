@@ -1,14 +1,18 @@
 {
-	"title": "Mapa 3D",
-	"enable": "Modo 3D (experimental)",
-	"hintEnable": "El mapa muestra las montañas y se puede inclinar y girar con dos dedos. Una flecha en el mapa muestra cómo está girado e inclinado. Al tocarla se vuelve a la vista desde arriba, con el norte arriba.\n\nNecesita archivos de elevación para las montañas y más memoria. Los edificios no se muestran en 3D. Si un inicio en 3D falla, el siguiente es en 2D.",
+	"projection": "Proyección",
+	"hintProjection": "Cómo se muestra la Tierra redonda en la pantalla.\n\nMercator es siempre plano. Muy alejado, muestra demasiado grandes las zonas cercanas a los polos.\n\nGlobo muestra una Tierra redonda al alejar mucho el mapa y se convierte en Mercator al acercarlo. Necesita un mapa de todo el mundo, por ejemplo un mapa en línea o un archivo MBTiles para niveles de zoom bajos, y más memoria mientras se ve el globo.",
+	"projections": {
+		"globe": "Globo",
+		"mercator": "Mercator"
+	},
+	"tilt": "Inclinar el mapa",
+	"hintTilt": "El mapa se puede inclinar moviendo dos dedos hacia arriba o hacia abajo.\n\nUna flecha en el mapa muestra cómo está inclinado y girado. Al tocarla se vuelve a la vista desde arriba, con el norte arriba.",
+	"rotate": "Girar el mapa",
+	"hintRotate": "El mapa se puede girar con dos dedos.\n\nMientras está girado, una flecha en el mapa muestra dónde está el norte. Al tocarla se vuelve al norte.",
+	"terrain": "Terreno 3D",
+	"hintTerrain": "El mapa muestra montañas y valles, que se ven mejor cuando está inclinado.\n\nNecesita archivos de elevación; sin ellos el terreno es plano. También necesita más memoria. Los edificios no se muestran en 3D.\n\nSi la aplicación se cierra al iniciar con el terreno 3D o el globo, la próxima vez se inicia sin ellos.",
 	"heightMultiplier": "Multiplicador de altura",
 	"hintHeightMultiplier": "Dibuja las montañas más altas de lo que son, de 1 (a escala real) a 3.\n\nSolo cambia el aspecto. La altitud, el ascenso y la pendiente siguen siendo reales.",
-	"globe": "Globo al alejar",
-	"hintGlobe": "En 3D el mapa se convierte en un globo al alejarlo mucho.\n\nNecesita un mapa de todo el mundo, por ejemplo un mapa en línea o un archivo MBTiles para niveles de zoom bajos.",
-	"rotateIn2d": "Girar el mapa también en 2D",
-	"hintRotateIn2d": "En 3D el mapa siempre se puede girar con dos dedos. Con este ajuste también en 2D.\n\nMientras el mapa está girado, una flecha muestra dónde está el norte. Al tocarla, el mapa vuelve al norte.",
 	"resetView": "Vista desde arriba, norte arriba",
-	"noDem": "Sin archivos de elevación el terreno es plano. Elígelos en los ajustes: {{general}}, {{dem}}.",
-	"lowMemory": "No hay suficiente memoria para 3D. El mapa se queda en 2D hasta el próximo inicio."
+	"lowMemory": "No hay suficiente memoria. El terreno 3D y el globo quedan desactivados hasta el próximo inicio."
 }

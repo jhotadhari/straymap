@@ -25,7 +25,6 @@
 	"layerEdit": "Editar capa del mapa",
 	"layerRemove": "Eliminar capa",
 	"layersNone": "Actualmente no hay capas de mapa",
-	"mapsforgeGeneral": "Configuración general de Mapsforge",
 	"drawerPanel": "Panel de mapas",
 	"drawerPanelSide": {
 		"none": "Sin panel",
@@ -146,5 +145,19 @@
 	"noLayersHintBody": "Para empezar, añade una capa de mapa.",
 	"note": "Nota",
 	"noteBody": "Las etiquetas subrayadas tienen más información — tócalas.",
-	"noteHint": "Cuando veas etiquetas subrayadas, puedes tocarlas para ver más información."
+	"noteHint": "Cuando veas etiquetas subrayadas, puedes tocarlas para ver más información.",
+	"sections": {
+		"layers": "Capas",
+		"view": "Vista",
+		"memory": "Archivos y memoria",
+		"drawer": "Panel"
+	},
+	"elevationFiles": "Archivos de elevación",
+	"scales": "Tamaño de líneas, textos y símbolos",
+	"backgroundMemory": "Memoria en segundo plano",
+	"worldMap": {
+		"title": "Mapa de todo el mundo",
+		"missing": "Al alejar, ningún mapa cubre todo el mundo, así que el globo queda vacío.",
+		"info": "El globo necesita una capa de mapa que cubra todo el mundo y esté activada para niveles de zoom bajos, aproximadamente de 1 a 6.\n\nPuede ser un mapa en línea o un archivo MBTiles que descargues. Añádela arriba, en «Capas»."
+	}
 }

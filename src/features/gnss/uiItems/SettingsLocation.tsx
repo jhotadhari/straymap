@@ -3,7 +3,6 @@
  */
 import React, { FC, useCallback, useContext } from 'react';
 import { ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
-import { useTheme, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -19,28 +18,9 @@ import GnssMarkerControl from '../components/controls/GnssMarkerControl';
 import TrackingDrawerPanelSideControl from '../components/controls/TrackingDrawerPanelSideControl';
 import ToggleRowControl from '../../../components/generic/controls/ToggleRowControl';
 import InfoLabelRow from '../../../components/generic/infoWrapper/InfoLabelRow';
+import SettingsSectionHeader from '../../../components/generic/primitives/SettingsSectionHeader';
 import { ErrorToastContext } from '../../../components/ErrorToast/Context';
 import ensureLocationPermission from '../../../lib/locationPermission';
-
-/**
- * Uppercase, muted section heading rendered above each settings group —
- * the flat list equivalent of the Material 3 grouped-list look.
- */
-const SettingsSectionHeader: FC<{ title: string; first?: boolean }> = ({ title, first }) => {
-	const theme = useTheme();
-
-	return (
-		<Text
-			style={[
-				styles.sectionHeader,
-				first && styles.sectionHeaderFirst,
-				{ color: theme.colors.onSurfaceVariant },
-			]}
-		>
-			{title}
-		</Text>
-	);
-};
 
 /**
  * Location settings, grouped into three flat sections:
@@ -134,17 +114,6 @@ const styles = StyleSheet.create({
 	},
 	row: {
 		paddingVertical: 8,
-	},
-	sectionHeader: {
-		fontSize: 12,
-		fontWeight: '600',
-		letterSpacing: 1,
-		textTransform: 'uppercase',
-		marginTop: 24,
-		marginBottom: 8,
-	},
-	sectionHeaderFirst: {
-		marginTop: 8,
 	},
 });
 

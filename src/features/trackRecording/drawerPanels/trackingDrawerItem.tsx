@@ -99,7 +99,8 @@ export const TrackingDrawerIcon: FC<{
 	color?: TextStyle['color'];
 	size?: number;
 	style?: TextStyle;
-}> = ({ color, size, style }) => {
+	isEdge?: boolean;
+}> = ({ color, size, style, isEdge }) => {
 	const theme = useTheme();
 	const destructiveColor = useDestructiveColor();
 	const isActive = useAppSelector(selectIsActive);
@@ -116,7 +117,7 @@ export const TrackingDrawerIcon: FC<{
 	// Otherwise the handle's own color (dark in dark mode for unselected
 	// handles).
 	const recordingRed = theme.dark && isHandleActive ? theme.colors.error : destructiveColor;
-	const iconColor = isRecording ? recordingRed : color;
+	const iconColor = isRecording && !isEdge ? recordingRed : color;
 
 	return (
 		<MdiIcons
