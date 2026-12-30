@@ -37,8 +37,9 @@ non-debuggable release app only works there). The mock fixes go to the
 adb install -r path/to/app.apk           # in-place update, keeps data
 ```
 
-(Debug builds must be signed with the release keystore — `. set-env stray --no-tty`
-before `./gradlew :app:assembleDebug` — never uninstall to switch signatures.)
+(The build must be signed with the same key as the installed app. For the release key,
+`scripts/android-signing.sh check` must succeed before `./gradlew :app:assembleDebug`.
+Never uninstall to switch signatures.)
 
 ## 2. Prepare the app
 
