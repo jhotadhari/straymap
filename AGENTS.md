@@ -193,6 +193,19 @@ See `scripts/AGENTS.md` for an overview. Key scripts:
 
 **CI** (`.github/workflows/release.yml`): triggers on `v*` tags → builds APK + AAB → attaches both to the GitHub release. AAB is required for Google Play Store submission.
 
+### Signing
+
+`android/app/signing.gradle` picks the key, for debug and release builds alike:
+
+1. The variables `APP_KEYSTORE_PATH`, `APP_KEYSTORE_PASSWORD`, `APP_KEYSTORE_ALIAS` and `APP_KEY_PASSWORD`, as in CI.
+2. Otherwise the keystore linked at `~/.config/straymap/straymap.jks`, with alias and passwords from the system keychain
+   (libsecret). Set up once with `scripts/android-signing.sh store <keystore>`; `scripts/android-signing.sh check` says
+   whether it works, without showing a secret.
+3. Without a keystore, debug builds use `debug.keystore` and print a warning, release builds stop.
+
+A build signed with the debug key can't update an app that was signed with the release key. Never uninstall the app to
+switch the key: that deletes its data. Agents run neither `store` nor `get`, which prints the passwords.
+
 ### Date/time formatting
 
 - **`src/lib/dayjs.ts`** is the pre-configured dayjs singleton used throughout the app — always import from here instead of `import dayjs from 'dayjs'`. It extends `customParseFormat` and registers locale bundles for all `SUPPORTED_LANGUAGES` (`de`, `en`, `es`, `pt`) from `src/assets/i18n/constants.ts`. The `setDayjsLocale(lang)` export is called by `src/features/lang/connectStorage.ts` on every language change so that format tokens like `MMMM` / `dddd` render in the user's language. A dev-mode mismatching check warns when `SUPPORTED_LANGUAGES` and the loaded locale map drift apart.
