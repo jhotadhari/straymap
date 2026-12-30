@@ -11,7 +11,6 @@ jest.mock('react-native-paper-dates', () => ({
 /**
  * Internal dependencies
  */
-import '../../store/store';
 import features from '../index';
 import { FeatureRegistry } from '../FeatureRegistry';
 

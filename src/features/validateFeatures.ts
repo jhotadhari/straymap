@@ -18,10 +18,10 @@ const KEYED_KINDS = [
 ] as const satisfies readonly (keyof AppFeature)[];
 
 /**
- * Throws when features register something that would silently go missing:
- * an entry without a key, a key that is used twice within one kind, or a
- * settings page that links to a UiItem its feature doesn't have. Lists all
- * problems at once.
+ * Throws when features register something that would silently go missing or
+ * be ambiguous: an entry without a key, a key that is used twice within one
+ * kind, or a settings page that links to a UiItem its feature doesn't have.
+ * Lists all problems at once.
  */
 export const validateFeatures = (features: Record<string, AppFeature>): void => {
 	const problems: string[] = [];

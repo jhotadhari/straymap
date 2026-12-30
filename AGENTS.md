@@ -65,10 +65,11 @@ The `AppFeature` interface (`src/types.ts`) is the contract each feature exposes
 | `mapComponents` | `MapComponentDescriptor[]` | `mapComponents/` | Inside MapContainer |
 | `appOverlays` | `AppOverlayDescriptor[]` | `appOverlays/` | Sibling overlays above map |
 
-The registry builds each of these lists once and shares it: call `featureRegistry.get*()` without `useMemo`, and never
-change the result. In development builds `registerAll` throws on missing or duplicate keys and on settings pages whose
-`uiItemKey` doesn't exist (`src/features/validateFeatures.ts`). Jest replaces the registry with a stub
-(`jest.setup.js`); a test that needs the real one calls `jest.unmock`.
+The registry builds each of these lists once and shares it: call their getters without `useMemo`, and never change the
+result. The getters that take the `state` are not cached; components use the hooks in `src/store/hooks.ts` for them. In
+development builds `registerAll` throws on missing or duplicate keys and on settings pages whose `uiItemKey` is no
+UiItem of the same feature (`src/features/validateFeatures.ts`, a new extension point has to be added there). Jest
+replaces the registry with a stub (`jest.setup.js`); a test that needs the real one calls `jest.unmock`.
 
 `AppThunk<T>` (defined in `src/store/store.ts`) is the standard thunk type across the codebase — use it instead of raw `ThunkAction`.
 

@@ -8,7 +8,7 @@ inside `MapContainer` via `BaseMap` (a `mapComponent` with priority 100).
 
 | Point                          | Value                                                                                                |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `uiItems` / `settingsPageKeys` | `'maps'` — full-screen settings page with layers, profiles, global mapsforge settings, cache manager |
+| `uiItems` / `settingsPages` | `'maps'` — full-screen settings page with layers, profiles, global mapsforge settings, cache manager |
 | `drawerPanels`                 | `mapsDrawerItem` — side-drawer accordion with layers + profiles                                      |
 | `mapComponents`                | `BaseMap` — iterates layers and delegates to type-specific renderers                                 |
 | `mapCornerComponents`          | `MapLayersAttribution` — map-corner attribution overlay                                              |

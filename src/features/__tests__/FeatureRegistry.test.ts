@@ -155,6 +155,32 @@ describe('order', () => {
 		});
 		expect(keys(registry[getter]())).toEqual(['a', 'b']);
 	});
+
+	it('sorts settings pages and settings controls', () => {
+		const control = (key: string, priority?: number) => ({
+			key,
+			priority,
+			label: key,
+			Control: Component,
+		});
+		const registry = create({
+			one: feature({
+				uiItems: [uiItem('late'), uiItem('default')],
+				settingsPages: [
+					{ key: 'late', uiItemKey: 'late', priority: 200 },
+					{ key: 'default', uiItemKey: 'default' },
+				],
+				settingsControls: [control('late', 200), control('default')],
+			}),
+			two: feature({
+				uiItems: [uiItem('early')],
+				settingsPages: [{ key: 'early', uiItemKey: 'early', priority: 50 }],
+				settingsControls: [control('early', 50)],
+			}),
+		});
+		expect(keys(registry.getSettingsPages())).toEqual(['early', 'default', 'late']);
+		expect(keys(registry.getSettingsControls())).toEqual(['early', 'default', 'late']);
+	});
 });
 
 describe('cache', () => {
