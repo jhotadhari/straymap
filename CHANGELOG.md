@@ -14,9 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   shows how the map lies, and leads back to the view from above with north up.
   Zoomed far out the map becomes a globe. The heights can be drawn up to three
   times as high.
-- In the tilted 3D map the cursor lies on the ground, or stands upright with a
-  setting of the cursor. The lines from the cursor when measuring and to the
-  own position follow the ground, and are faint behind mountains.
+- In the tilted 3D map the cursor lies flat on the ground. With a setting of the
+  cursor it stands upright, or follows the shape of the ground. The lines from
+  the cursor when measuring and to the own position follow the ground, and are
+  faint behind mountains.
 - The map can be turned in 2D too, with a setting on the same page.
 - BaseMap: background map memory pruning — while the app is backgrounded
   the map's in-memory tile caches are pruned to a viewport-sized budget

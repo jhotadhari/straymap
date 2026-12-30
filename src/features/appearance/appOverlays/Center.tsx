@@ -1,12 +1,13 @@
 /**
  * External dependencies
  */
-import React, { FC, memo, useContext, useEffect, useMemo, useState } from 'react';
+import React, { FC, memo, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { Dimensions, Image, StyleSheet, View } from 'react-native';
 import { Icon } from 'react-native-paper';
 import { SvgXml } from 'react-native-svg';
 import { readFile } from 'react-native-fs';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { TerrainCursor } from 'react-native-mapsforge-vtm';
 import type { MapPositionSharedValues } from 'react-native-mapsforge-vtm/reanimated';
 
 /**
@@ -103,7 +104,10 @@ const VIEW_DISTANCE = 3;
  * Lies on the ground like a coin: tilted with the map, but not with each slope.
  * The ground below the center of the map is always at the center of the screen.
  */
-const LyingCenter: FC<{ position: MapPositionSharedValues }> = ({ position }) => {
+const LyingCenter: FC<{ position: MapPositionSharedValues; children: ReactNode }> = ({
+	position,
+	children,
+}) => {
 	const { tiltSv, viewportWidthSv } = position;
 	const style = useAnimatedStyle(() => ({
 		transform: [
@@ -111,18 +115,14 @@ const LyingCenter: FC<{ position: MapPositionSharedValues }> = ({ position }) =>
 			{ rotateX: `${tiltSv.value}deg` },
 		],
 	}));
-	return (
-		<Animated.View style={style}>
-			<CenterInner />
-		</Animated.View>
-	);
+	return <Animated.View style={style}>{children}</Animated.View>;
 };
 
 const Center = () => {
 	const { mapPositionSvRef } = useContext(MapContext);
-	const isUpright = useAppSelector(selectCursor)?.isUpright;
+	const in3d = useAppSelector(selectCursor)?.in3d;
 	const position = mapPositionSvRef.current;
-	const { mapHeight } = useContext(AppContext);
+	const { mapHeight, mapViewNativeNodeHandle } = useContext(AppContext);
 	const { width } = useMemo(() => Dimensions.get('window'), []);
 
 	// Map height without the bottom drawer's (settled) contribution. The
@@ -144,7 +144,20 @@ const Center = () => {
 			style={styleWrapper}
 			pointerEvents="none"
 		>
-			{position && !isUpright ? <LyingCenter position={position} /> : <CenterInner />}
+			{position && in3d !== 'upright' ? (
+				<LyingCenter position={position}>
+					{in3d === 'projected' ? (
+						// Without terrain it is an ordinary view, and lies flat, too.
+						<TerrainCursor nativeNodeHandle={mapViewNativeNodeHandle}>
+							<CenterInner />
+						</TerrainCursor>
+					) : (
+						<CenterInner />
+					)}
+				</LyingCenter>
+			) : (
+				<CenterInner />
+			)}
 		</Animated.View>
 	);
 };

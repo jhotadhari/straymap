@@ -3,7 +3,12 @@
 	"cursor": "Cursor",
 	"color": "Color",
 	"preview": "Preview",
-	"upright": "Upright in 3D",
+	"cursorIn3d": {
+		"label": "In 3D",
+		"flat": "Flat",
+		"upright": "Upright",
+		"projected": "Projected on the ground"
+	},
 	"target": "Target",
 	"target-variant": "Target-Variant",
 	"themeOptions": {
@@ -17,7 +22,7 @@
 			"size": "The size of the cursor in pixels. The cursor marks the map center and is used as a reference point for placing waypoints and reading coordinates.",
 			"color": "The color of the cursor. Pick a color that contrasts well with your map background so the cursor is always easy to see.",
 			"preview": "Live preview of how the cursor will appear on the map at the current size and color settings.",
-			"upright": "In the tilted 3D map the cursor lies on the ground like a coin. With this setting it stands upright instead, and looks as it does from above."
+			"in3d": "How the cursor is shown in the tilted 3D map.\n\nFlat: it lies level, like a coin.\n\nUpright: it stands, and looks as it does from above.\n\nProjected on the ground: it follows the shape of the ground, over slopes and ridges. Where a mountain hides it, it is faint."
 		}
 	}
 }
