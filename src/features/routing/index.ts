@@ -9,7 +9,7 @@ import en from './assets/i18n/en.json';
 import es from './assets/i18n/es.json';
 import pt from './assets/i18n/pt.json';
 import { onSetDbPath } from './slice';
-import { selectIsRouting, selectRoutingLineId } from './selectors';
+import { selectRoutingLineId } from './selectors';
 import { SLOPE_COLOR_RAMP } from './constants';
 import RoutingMapView from './mapComponents/RoutingMapView';
 import routingDrawerItem from './drawerPanels/routing';
@@ -58,8 +58,6 @@ export default {
 			SourceComponent: RoutingMapSource,
 		},
 	],
-	modes: ['routing'],
-	selectActiveModes: (state: RootState) => (selectIsRouting(state) ? ['routing'] : []),
 	systemTagLabels: ['routing'],
 	selectSystemLineIds: (state: RootState) => {
 		const id = selectRoutingLineId(state);

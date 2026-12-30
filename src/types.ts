@@ -18,8 +18,6 @@ import { BottomDrawerItem } from './features/bottomDrawer/types';
 
 export type { UiItem, DashboardWidget, DrawerPanel, BottomDrawerItem };
 
-export type AppMode = string;
-
 // source: https://stackoverflow.com/questions/41253310/typescript-retrieve-element-type-information-from-array-type#answer-51399781
 export type ArrayElement<ArrayType extends readonly unknown[]> =
 	ArrayType extends readonly (infer ElementType)[] ? ElementType : never;
@@ -253,20 +251,6 @@ export interface AppFeature {
 	 * Groups from multiple sources are joined by dividers.
 	 */
 	mapContextMenuSources?: MapContextMenuSource[];
-
-	/**
-	 * Modes this feature can activate (e.g. `'location'`, `'trackRecording'`,
-	 * `'routing'`). Modes are string identifiers aggregated across all
-	 * features by `FeatureRegistry.getActiveModes()`.
-	 */
-	modes?: AppMode[];
-
-	/**
-	 * Selector that returns the subset of `modes` that are currently active.
-	 * For example, the gnss feature returns `['location']` when GNSS is on,
-	 * and `[]` when off. Used to drive mode-dependent UI and behavior.
-	 */
-	selectActiveModes?: (state: RootState) => AppMode[];
 
 	/**
 	 * Selector that returns a Record mapping feature-specific keys to

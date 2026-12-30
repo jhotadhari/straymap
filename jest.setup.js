@@ -448,8 +448,6 @@ jest.mock('./src/features/FeatureRegistry', () => {
 			getBottomDrawerItems: jest.fn(() => mockBottomDrawerItems),
 			getMapComponents: jest.fn(() => []),
 			getAppOverlays: jest.fn(() => []),
-			getAllModes: jest.fn(() => []),
-			getActiveModes: jest.fn(() => []),
 			getSystemTagLabels: jest.fn(() => []),
 			registerAll: jest.fn(),
 		},

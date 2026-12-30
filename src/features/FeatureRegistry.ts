@@ -8,7 +8,6 @@ import type { ColorRamp } from 'react-native-mapsforge-vtm-ext-path-color-ramp';
  */
 import type {
 	AppFeature,
-	AppMode,
 	AppOverlayDescriptor,
 	BottomDrawerItem,
 	DashboardWidget,
@@ -169,21 +168,11 @@ export class FeatureRegistry {
 		);
 	}
 
-	/** Returns all modes declared by all features, de-duplicated. */
-	getAllModes(): readonly AppMode[] {
-		return this.cached('modes', () => unique(this.collect((feature) => feature.modes)));
-	}
-
 	/** Returns all system-protected tag labels from all features, de-duplicated. */
 	getSystemTagLabels(): readonly string[] {
 		return this.cached('systemTagLabels', () =>
 			unique(this.collect((feature) => feature.systemTagLabels))
 		);
-	}
-
-	/** Returns the set of currently active modes from all features. */
-	getActiveModes(state: RootState): AppMode[] {
-		return unique(this.collect((feature) => feature.selectActiveModes?.(state)));
 	}
 
 	/**

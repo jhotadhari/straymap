@@ -178,8 +178,16 @@ describe('order', () => {
 				settingsControls: [control('early', 50)],
 			}),
 		});
-		expect(keys(registry.getSettingsPages())).toEqual(['early', 'default', 'late']);
-		expect(keys(registry.getSettingsControls())).toEqual(['early', 'default', 'late']);
+		expect(keys(registry.getSettingsPages())).toEqual([
+			'early',
+			'default',
+			'late',
+		]);
+		expect(keys(registry.getSettingsControls())).toEqual([
+			'early',
+			'default',
+			'late',
+		]);
 	});
 });
 
@@ -195,7 +203,6 @@ describe('cache', () => {
 		'getAppOverlays',
 		'getMapCornerComponents',
 		'getMapContextMenuSources',
-		'getAllModes',
 		'getSystemTagLabels',
 	] as const;
 
