@@ -1,0 +1,89 @@
+// The key that signs the builds.
+//
+// 1. The variables APP_KEYSTORE_PATH, APP_KEYSTORE_PASSWORD, APP_KEYSTORE_ALIAS and APP_KEY_PASSWORD, as in CI.
+// 2. Otherwise the keystore and the system keychain of this machine: scripts/android-signing.sh
+// 3. Without a keystore, debug builds use the debug key and release builds stop.
+//
+// A keystore without a readable password stops both, so that no build gets the wrong key unnoticed. Tasks that sign
+// nothing (tests, lint, IDE sync) always work.
+
+def signingScript = rootProject.file( '../scripts/android-signing.sh' )
+def signingKey = null
+def problem = null
+def hasKeystore = true
+
+if ( System.getenv( 'APP_KEYSTORE_PATH' ) ) {
+    def unset = ['APP_KEYSTORE_PASSWORD', 'APP_KEYSTORE_ALIAS', 'APP_KEY_PASSWORD'].findAll { !System.getenv( it ) }
+    if ( unset ) {
+        problem = "APP_KEYSTORE_PATH is set, but not ${unset.join( ', ' )}."
+    } else {
+        signingKey = [
+            path: System.getenv( 'APP_KEYSTORE_PATH' ),
+            alias: System.getenv( 'APP_KEYSTORE_ALIAS' ),
+            storePassword: System.getenv( 'APP_KEYSTORE_PASSWORD' ),
+            keyPassword: System.getenv( 'APP_KEY_PASSWORD' ),
+        ]
+    }
+} else {
+    try {
+        def lookup = providers.exec {
+            commandLine 'bash', signingScript.path, 'get'
+            ignoreExitValue = true
+        }
+        def exitValue = lookup.result.get().exitValue
+        if ( exitValue == 0 ) {
+            def (path, alias, storePassword, keyPassword) = lookup.standardOutput.asText.get().split( '\n' ) as List
+            signingKey = [path: path, alias: alias, storePassword: storePassword, keyPassword: keyPassword]
+        } else {
+            problem = lookup.standardError.asText.get().trim()
+            hasKeystore = exitValue != 3
+        }
+    } catch ( Exception e ) {
+        // No bash, e.g. on Windows
+        problem = "Could not run ${signingScript}: ${e.message}"
+        hasKeystore = false
+    }
+}
+
+def useKey = { config ->
+    config.storeFile = file( signingKey.path )
+    config.keyAlias = signingKey.alias
+    config.storePassword = signingKey.storePassword
+    config.keyPassword = signingKey.keyPassword
+}
+
+android.signingConfigs {
+    debug {
+        if ( signingKey ) {
+            useKey( delegate )
+        } else {
+            storeFile file( 'debug.keystore' )
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    release {
+        if ( signingKey ) {
+            useKey( delegate )
+        }
+    }
+}
+
+if ( !signingKey ) {
+    gradle.taskGraph.whenReady { graph ->
+        // React Native adds the build type debugOptimized, which signs like debug.
+        def debugTypes = 'Debug(Optimized)?'
+        def signs = { type ->
+            graph.allTasks.any {
+                it.project == project && it.name ==~ /(validateSigning|package|sign)${type}(Bundle|AndroidTest)?/
+            }
+        }
+        if ( signs( 'Release' ) || ( hasKeystore && signs( debugTypes ) ) ) {
+            throw new GradleException( "No key to sign this build. ${problem}" )
+        }
+        if ( signs( debugTypes ) ) {
+            logger.warn( "Signing with the debug key: this build can't update an app that was signed with the release key. ${problem}" )
+        }
+    }
+}
