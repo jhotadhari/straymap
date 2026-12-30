@@ -29,8 +29,9 @@ export interface SliceSettingsBase {
 export type InitialPosition = {
 	center: Position;
 	zoomLevel: number;
-	/** Only used when the app starts in 3D mode. */
+	/** Only used in 3D mode. */
 	tilt?: number;
+	/** Only used where the map can be turned. */
 	bearing?: number;
 };
 
@@ -82,6 +83,9 @@ export interface MapContextMenuContext {
 	zoomLevel?: number;
 	/** Live map tile size at press time. */
 	tileSize?: number;
+	/** How the map was turned and tilted at press time, in degrees. */
+	bearing?: number;
+	tilt?: number;
 	/** All layer hits under the tap (from the library's HitTestLayer). */
 	hits: MapTapHit[];
 	/**

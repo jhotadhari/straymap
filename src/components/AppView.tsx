@@ -503,6 +503,8 @@ const AppView = ({
 				windowY,
 				...(mapEvent?.zoomLevel != null && { zoomLevel: mapEvent.zoomLevel }),
 				...(mapEvent?.tileSize != null && { tileSize: mapEvent.tileSize }),
+				bearing: mapEvent?.bearing,
+				tilt: mapEvent?.tilt,
 				hits,
 			});
 		},

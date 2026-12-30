@@ -358,7 +358,7 @@ export const getNearestPointHitAtTap = (
 		lat: number;
 		zoomLevel?: number;
 		tileSize?: number;
-	}
+	} & MapView
 ): { pointId: number } | null => {
 	if (context.zoomLevel == null || !points.length) {
 		return null;
@@ -370,6 +370,7 @@ export const getNearestPointHitAtTap = (
 		tileSize: context.tileSize ?? 576,
 		density: PixelRatio.get(),
 		thresholdDp: ROUTING_GESTURE_THRESHOLD_DP,
+		view: { bearing: context.bearing, tilt: context.tilt },
 	});
 };
 
