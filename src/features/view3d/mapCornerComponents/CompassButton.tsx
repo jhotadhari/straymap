@@ -72,7 +72,11 @@ const Inner: FC<{ position: MapPositionSharedValues }> = ({ position }) => {
 			accessibilityRole="button"
 			accessibilityLabel={t('view3d.resetView')}
 		>
-			<Animated.View style={styleArrow}>
+			<Animated.View
+				style={styleArrow}
+				// Turns a texture instead of text, see LyingCenter
+				renderToHardwareTextureAndroid
+			>
 				<Icon
 					source="navigation"
 					color={theme.colors.error}

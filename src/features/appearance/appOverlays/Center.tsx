@@ -112,7 +112,12 @@ const LyingCenter: FC<{ position: MapPositionSharedValues }> = ({ position }) =>
 		],
 	}));
 	return (
-		<Animated.View style={style}>
+		<Animated.View
+			style={[styles.lying, style]}
+			// The icon is text. Drawn with another matrix in each frame, it fills
+			// Android's text cache until the app freezes. So only a texture is tilted.
+			renderToHardwareTextureAndroid
+		>
 			<CenterInner />
 		</Animated.View>
 	);
@@ -156,6 +161,10 @@ const styles = StyleSheet.create({
 		left: 0,
 		justifyContent: 'center',
 		alignItems: 'center',
+	},
+	// Room around icons that reach to their edge: the texture ends with the view.
+	lying: {
+		padding: 1,
 	},
 });
 
