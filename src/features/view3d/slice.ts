@@ -30,7 +30,7 @@ export interface View3dState extends SliceSettingsBase, View3dSettings {
 	/**
 	 * Runtime only. Terrain and globe are not drawn in spite of the settings,
 	 * because the last start with them failed or the memory ran low. Until the
-	 * next start, or until the user chooses one of them again.
+	 * next start.
 	 */
 	isSuspended: boolean;
 }
@@ -64,9 +64,6 @@ export const view3dSlice = createSlice({
 		},
 		setProjection: (state, action: PayloadAction<Projection>) => {
 			state.projection = action.payload;
-			if (action.payload === 'globe') {
-				state.isSuspended = false;
-			}
 		},
 		setIsTiltEnabled: (state, action: PayloadAction<boolean>) => {
 			state.isTiltEnabled = action.payload;
@@ -76,9 +73,6 @@ export const view3dSlice = createSlice({
 		},
 		setIsTerrainEnabled: (state, action: PayloadAction<boolean>) => {
 			state.isTerrainEnabled = action.payload;
-			if (action.payload) {
-				state.isSuspended = false;
-			}
 		},
 		setHeightMultiplier: (state, action: PayloadAction<number>) => {
 			if (isValidHeightMultiplier(action.payload)) {

@@ -73,7 +73,7 @@ const HgtSourceRowControl = ({
 	hasCustom?: boolean;
 	/** Label of the row. Default: DEM directory */
 	label?: string;
-	/** Show a warning icon while nothing is selected. */
+	/** Show a warning icon while nothing is selected, or the folder is missing. */
 	warnIfNone?: boolean;
 
 	modalVisible?: boolean;
@@ -101,7 +101,11 @@ const HgtSourceRowControl = ({
 					},
 				]
 			: [];
-		[...dirs].forEach((dir: AbsPath) => {
+		// Also a folder that is missing right now, so that it can be deselected
+		const current = get(options, optKey) as undefined | AbsPath;
+		const allDirs =
+			current?.startsWith('/') && !dirs.includes(current) ? [...dirs, current] : dirs;
+		allDirs.forEach((dir: AbsPath) => {
 			result.push({
 				key: dir,
 				label: labelFromAppPath(dir),
@@ -119,6 +123,8 @@ const HgtSourceRowControl = ({
 		dirs,
 		t,
 		hasCustom,
+		options,
+		optKey,
 	]);
 
 	const appHgtDirPath = useAppSelector(selectHgtDirPath);
@@ -238,7 +244,9 @@ const HgtSourceRowControl = ({
 		[theme]
 	);
 	const buttonIconGlobal = appHgtDirPath ? undefined : warningIcon;
-	const buttonIcon = warnIfNone && !selectedOpt ? warningIcon : undefined;
+	const isMissing =
+		!selectedOpt || (selectedOpt.startsWith('/') && !dirs.includes(selectedOpt as AbsPath));
+	const buttonIcon = warnIfNone && isMissing ? warningIcon : undefined;
 
 	const controlNode = useMemo(() => {
 		let label;

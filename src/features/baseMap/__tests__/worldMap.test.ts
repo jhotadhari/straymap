@@ -63,7 +63,7 @@ describe('hasWorldMap', () => {
 		const infos = { 'raster-MBtiles': { bbox: WORLD } };
 		expect(check([{ ...mbtiles(), visible: false }], infos)).toBe(false);
 		expect(check([mbtiles({ enabledZoomMin: 9 })], infos)).toBe(false);
-		expect(check([mbtiles({ enabledZoomMax: 2 })], infos)).toBe(false);
+		expect(check([mbtiles({ enabledZoomMax: 4 })], infos)).toBe(false);
 	});
 
 	it('needs only one, and hillshading is none', () => {

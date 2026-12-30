@@ -14,5 +14,6 @@
 	"heightMultiplier": "Überhöhung",
 	"hintHeightMultiplier": "Zeichnet die Berge höher, als sie sind, von 1 (maßstabsgetreu) bis 3.\n\nDas ändert nur das Aussehen. Höhe, Anstieg und Steigung bleiben richtig.",
 	"resetView": "Ansicht von oben, Norden oben",
-	"lowMemory": "Nicht genug Speicher. 3D-Gelände und Globus sind bis zum nächsten Start aus."
+	"lowMemory": "Nicht genug Speicher. 3D-Gelände und Globus sind bis zum nächsten Start aus.",
+	"suspended": "3D-Gelände und Globus sind bis zum nächsten Start aus, weil der letzte Start fehlschlug oder der Speicher nicht reichte."
 }

@@ -3,6 +3,7 @@
  */
 import { FC, useCallback } from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
+import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -17,6 +18,7 @@ import HgtControl from '../../../baseMap/components/controls/HgtControl';
 import {
 	selectHeightMultiplier,
 	selectIsRotationEnabled,
+	selectIsSuspended,
 	selectIsTerrainEnabled,
 	selectIsTiltEnabled,
 	selectProjection,
@@ -46,6 +48,7 @@ const MapViewControls: FC<{ style?: ViewStyle }> = ({ style }) => {
 	const isTiltEnabled = useAppSelector(selectIsTiltEnabled);
 	const isRotationEnabled = useAppSelector(selectIsRotationEnabled);
 	const isTerrainEnabled = useAppSelector(selectIsTerrainEnabled);
+	const isSuspended = useAppSelector(selectIsSuspended);
 	const heightMultiplier = useAppSelector(selectHeightMultiplier);
 
 	const handleProjection = useCallback(
@@ -71,6 +74,7 @@ const MapViewControls: FC<{ style?: ViewStyle }> = ({ style }) => {
 
 	return (
 		<View style={[styles.controls, style]}>
+			{isSuspended && <Text>{t('view3d.suspended')}</Text>}
 			<OptionMenuRowControl
 				label={t('view3d.projection')}
 				Info={t('view3d.hintProjection')}

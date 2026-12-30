@@ -59,10 +59,10 @@ describe('view3d slice', () => {
 		expect(selectIsGlobeShown({ view3d } as any)).toBe(false);
 	});
 
-	it('is not suspended any more when the user chooses terrain or globe', () => {
-		expect(reduce(suspend(), setIsTerrainEnabled(true)).isSuspended).toBe(false);
-		expect(reduce(suspend(), setProjection('globe')).isSuspended).toBe(false);
-		expect(reduce(suspend(), setIsTerrainEnabled(false)).isSuspended).toBe(true);
+	it('stays suspended until the next start', () => {
+		expect(
+			reduce(suspend(), setIsTerrainEnabled(true), setProjection('globe')).isSuspended
+		).toBe(true);
 	});
 
 	it('takes multipliers from 1 to 3 in steps of 0.1', () => {
@@ -95,14 +95,18 @@ describe('view3d position', () => {
 });
 
 describe('view3d start', () => {
-	const start = async (stored?: object, starting?: string) => {
+	const start = async (stored?: object | string, starting?: string) => {
 		const preference = DefaultPreference as unknown as { [key: string]: jest.Mock };
 		preference.set!.mockReset().mockResolvedValue(undefined);
 		preference.clear!.mockReset().mockResolvedValue(undefined);
 		preference
 			.get!.mockReset()
 			.mockImplementation(async (key: string) =>
-				key === 'view3dStarting' ? starting : stored && JSON.stringify(stored)
+				key === 'view3dStarting'
+					? starting
+					: typeof stored === 'string'
+						? stored
+						: stored && JSON.stringify(stored)
 			);
 		let view3d = reduce({ type: '@@INIT' });
 		await initializeFromStorage({
@@ -118,6 +122,13 @@ describe('view3d start', () => {
 		expect(view3d.initialized).toBe(true);
 		expect(view3d.isSuspended).toBe(false);
 		expect(preference.set).toHaveBeenCalledWith('view3dStarting', 'true');
+	});
+
+	it('guards the start also when the settings can not be read', async () => {
+		const { view3d, preference } = await start('{broken');
+		expect(view3d.initialized).toBe(true);
+		expect(preference.set).toHaveBeenCalledWith('view3dStarting', 'true');
+		expect((await start('{broken', 'true')).view3d.isSuspended).toBe(true);
 	});
 
 	it('takes the stored settings', async () => {

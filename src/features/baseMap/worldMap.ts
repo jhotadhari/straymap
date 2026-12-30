@@ -9,8 +9,9 @@ import {
 	LayerInfos,
 } from './types';
 
-/** At this zoom level the whole globe is on the screen. */
+/** The whole globe is on the screen up to the first, and starts to turn flat at the second. */
 const WORLD_ZOOM = 3;
+const GLOBE_ZOOM_MAX = 5;
 
 /** In degrees. World maps often leave out the poles and a bit at the date line. */
 const isWorld = ([
@@ -31,7 +32,7 @@ const isWorldMap = (
 	worldUrls: readonly string[]
 ): boolean | undefined => {
 	const { enabledZoomMin = 0, enabledZoomMax = Infinity } = layer.options;
-	if (!layer.visible || enabledZoomMin > WORLD_ZOOM || enabledZoomMax < WORLD_ZOOM) {
+	if (!layer.visible || enabledZoomMin > WORLD_ZOOM || enabledZoomMax < GLOBE_ZOOM_MAX) {
 		return false;
 	}
 

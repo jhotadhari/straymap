@@ -14,5 +14,6 @@
 	"heightMultiplier": "Multiplicador de altura",
 	"hintHeightMultiplier": "Desenha as montanhas mais altas do que são, de 1 (em escala real) a 3.\n\nSó muda a aparência. Altitude, subida e inclinação continuam reais.",
 	"resetView": "Vista de cima, norte para cima",
-	"lowMemory": "Memória insuficiente. O terreno 3D e o globo ficam desativados até o próximo início."
+	"lowMemory": "Memória insuficiente. O terreno 3D e o globo ficam desativados até o próximo início.",
+	"suspended": "O terreno 3D e o globo estão desativados até o próximo início, porque o último início falhou ou não havia memória suficiente."
 }

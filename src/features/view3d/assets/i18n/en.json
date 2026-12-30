@@ -14,5 +14,6 @@
 	"heightMultiplier": "Height multiplier",
 	"hintHeightMultiplier": "Draws the mountains higher than they are, from 1 (true to scale) to 3.\n\nOnly the look changes. Altitude, ascent and slope stay true.",
 	"resetView": "View from above, north up",
-	"lowMemory": "Not enough memory. 3D terrain and globe are off until the next start."
+	"lowMemory": "Not enough memory. 3D terrain and globe are off until the next start.",
+	"suspended": "3D terrain and globe are off until the next start, because the last start failed or there was not enough memory."
 }

@@ -15,6 +15,8 @@ export const selectIsTerrainEnabled = (state: RootState) => state.view3d.isTerra
 
 export const selectHeightMultiplier = (state: RootState) => state.view3d.heightMultiplier;
 
+export const selectIsSuspended = (state: RootState) => state.view3d.isSuspended;
+
 /** Whether the terrain is really drawn, not only switched on. */
 export const selectIsTerrainShown = (state: RootState) =>
 	state.view3d.isTerrainEnabled && !state.view3d.isSuspended;

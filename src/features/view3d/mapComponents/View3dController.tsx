@@ -2,7 +2,6 @@
  * External dependencies
  */
 import { FC, useContext, useEffect, useRef } from 'react';
-import { AppState } from 'react-native';
 import { useMap } from 'react-native-mapsforge-vtm';
 
 /**
@@ -54,18 +53,10 @@ const View3dController: FC = () => {
 		jumpTo,
 	]);
 
-	// Also when switched off or left in the meantime: then the app survived, too.
+	// Also when switched off in the meantime: then the app survived, too.
 	useEffect(() => {
 		const timeout = setTimeout(confirmStart, START_OK_MS);
-		const subscription = AppState.addEventListener('change', (state) => {
-			if (state === 'background') {
-				confirmStart();
-			}
-		});
-		return () => {
-			clearTimeout(timeout);
-			subscription.remove();
-		};
+		return () => clearTimeout(timeout);
 	}, []);
 
 	return null;

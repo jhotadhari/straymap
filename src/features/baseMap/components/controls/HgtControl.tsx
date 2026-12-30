@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { get } from 'lodash-es';
 
@@ -32,6 +32,9 @@ const HgtControl = () => {
 		[dispatch]
 	);
 
+	// Here, to stay open when the row is created again
+	const [isModalVisible, setIsModalVisible] = useState(false);
+
 	const hgtOptions = useMemo(() => ({ hgtDirPath }), [hgtDirPath]);
 
 	return (
@@ -47,6 +50,8 @@ const HgtControl = () => {
 			onlyThreeSeconds={true}
 			canDeselect={true}
 			warnIfNone={true}
+			modalVisible={isModalVisible}
+			setModalVisible={setIsModalVisible}
 		/>
 	);
 };
