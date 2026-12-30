@@ -10,15 +10,13 @@ import type { ColorRamp } from 'react-native-mapsforge-vtm-ext-path-color-ramp';
 /**
  * Internal dependencies
  */
-import { AppThunk } from './store/store';
+import type { AppThunk, RootState } from './store/store';
 import { SettingsPageDescriber, UiItem } from './features/ui/types';
 import { DashboardWidget } from './features/dashboard/types';
 import { DrawerPanel } from './features/drawers/types';
 import { BottomDrawerItem } from './features/bottomDrawer/types';
 
 export type { UiItem, DashboardWidget, DrawerPanel, BottomDrawerItem };
-
-export type AppMode = string;
 
 // source: https://stackoverflow.com/questions/41253310/typescript-retrieve-element-type-information-from-array-type#answer-51399781
 export type ArrayElement<ArrayType extends readonly unknown[]> =
@@ -148,7 +146,7 @@ export interface AppFeature {
 	 * been restored from storage. Used by `useSettingsInitialized` to block
 	 * the app UI until all features report `true`.
 	 */
-	selectInitialized: (state: any) => boolean;
+	selectInitialized: (state: RootState) => boolean;
 
 	/**
 	 * Translations keyed by language code (e.g. `{ en: {...}, de: {...} }`).
@@ -255,20 +253,6 @@ export interface AppFeature {
 	mapContextMenuSources?: MapContextMenuSource[];
 
 	/**
-	 * Modes this feature can activate (e.g. `'location'`, `'trackRecording'`,
-	 * `'routing'`). Modes are string identifiers aggregated across all
-	 * features by `FeatureRegistry.getActiveModes()`.
-	 */
-	modes?: AppMode[];
-
-	/**
-	 * Selector that returns the subset of `modes` that are currently active.
-	 * For example, the gnss feature returns `['location']` when GNSS is on,
-	 * and `[]` when off. Used to drive mode-dependent UI and behavior.
-	 */
-	selectActiveModes?: (state: any) => AppMode[];
-
-	/**
 	 * Selector that returns a Record mapping feature-specific keys to
 	 * line IDs owned by this feature. Aggregated across all features
 	 * by `FeatureRegistry.getSystemLineIds()`. Lines declared here are:
@@ -278,7 +262,7 @@ export interface AppFeature {
 	 *
 	 * Example: routing → { routing: 42 }, trackRecording → { trackRecording: 7 }
 	 */
-	selectSystemLineIds?: (state: any) => Record<string, number | null>;
+	selectSystemLineIds?: (state: RootState) => Record<string, number | null>;
 
 	/**
 	 * Selector that returns a Record mapping line IDs to the colour ramp
@@ -293,7 +277,7 @@ export interface AppFeature {
 	 *
 	 * Example: routing → { 42: SLOPE_COLOR_RAMP }
 	 */
-	selectLineColorRamps?: (state: any) => Record<number, ColorRamp | null | undefined>;
+	selectLineColorRamps?: (state: RootState) => Record<number, ColorRamp | null | undefined>;
 
 	/**
 	 * Labels of tags that are managed by this feature and should not be

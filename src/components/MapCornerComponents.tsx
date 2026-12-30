@@ -16,7 +16,7 @@ export const PADDING = 8; // see node_modules/react-native-paper/src/components/
 const buttonSize = 18;
 
 const MapCornerComponents: FC = () => {
-	const mapCornerComponents = useMemo(() => featureRegistry.getMapCornerComponents(), []);
+	const mapCornerComponents = featureRegistry.getMapCornerComponents();
 
 	const { setMapCornerComponentsHeight, bottomBarHeight } = useContext(AppContext);
 

@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import { FC, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { FC, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -48,7 +48,7 @@ const EditTagsModal: FC<EditTagsModalProps> = ({
 	const [selectedTagIds, setSelectedTagIds] = useState<Set<number>>(new Set());
 	const [createModalVisible, setCreateModalVisible] = useState(false);
 
-	const systemTagLabels = useMemo(() => featureRegistry.getSystemTagLabels(), []);
+	const systemTagLabels = featureRegistry.getSystemTagLabels();
 
 	const buttonProps = useButtonProps({});
 

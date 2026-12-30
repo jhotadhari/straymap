@@ -1,8 +1,9 @@
 /**
  * Internal dependencies
  */
+import type { RootState } from '../../store/store';
 import { initializeFromStorage } from './connectStorage';
-import { selectInitialized, selectIsRecording, selectTrackLineId } from './selectors';
+import { selectInitialized, selectTrackLineId } from './selectors';
 import { onSetDbPath } from './slice';
 import de from './assets/i18n/de.json';
 import en from './assets/i18n/en.json';
@@ -23,10 +24,8 @@ export default {
 		es,
 		pt,
 	},
-	modes: ['trackRecording'],
-	selectActiveModes: (state: any) => (selectIsRecording(state) ? ['trackRecording'] : []),
 	systemTagLabels: ['recorded'],
-	selectSystemLineIds: (state: any) => {
+	selectSystemLineIds: (state: RootState) => {
 		const id = selectTrackLineId(state);
 		return { trackRecording: id ?? null };
 	},

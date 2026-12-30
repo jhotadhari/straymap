@@ -2,7 +2,7 @@
  * Internal dependencies
  */
 import { initializeFromStorage } from './connectStorage';
-import { selectInitialized, selectIsFollowing } from './selectors';
+import { selectInitialized } from './selectors';
 import de from './assets/i18n/de.json';
 import en from './assets/i18n/en.json';
 import es from './assets/i18n/es.json';
@@ -25,8 +25,6 @@ export default {
 		es,
 		pt,
 	},
-	modes: ['lineFollow'],
-	selectActiveModes: (state: any) => (selectIsFollowing(state) ? ['lineFollow'] : []),
 	drawerPanels: [followDrawerItem],
 	dashboardWidgets: [
 		distanceToDestination,

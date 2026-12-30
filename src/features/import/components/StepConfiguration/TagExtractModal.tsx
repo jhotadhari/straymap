@@ -62,7 +62,7 @@ const TagExtractModal: FC<{ visible: boolean; onDismiss: () => void }> = ({
 	const [loadingTags, setLoadingTags] = useState(false);
 	const [createModalVisible, setCreateModalVisible] = useState(false);
 
-	const systemTagLabels = useMemo(() => featureRegistry.getSystemTagLabels(), []);
+	const systemTagLabels = featureRegistry.getSystemTagLabels();
 
 	const refreshAvailableTags = useCallback(async () => {
 		const result = await queryAllTags();

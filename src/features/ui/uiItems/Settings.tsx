@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import React, { FC, Fragment, useMemo } from 'react';
+import React, { FC, Fragment } from 'react';
 import { ScrollView, StyleSheet, ViewStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Divider } from 'react-native-paper';
@@ -18,7 +18,7 @@ const Settings: FC<{ style?: ViewStyle }> = ({ style }) => {
 
 	const dispatch = useAppDispatch();
 
-	const settingsPages = useMemo(() => featureRegistry.getSettingsPages(), []);
+	const settingsPages = featureRegistry.getSettingsPages();
 
 	return (
 		<ScrollView style={style}>
@@ -35,7 +35,7 @@ const Settings: FC<{ style?: ViewStyle }> = ({ style }) => {
 						<ListItem
 							title={t(item.uiItem.label)}
 							icon={item.uiItem?.icon}
-							onPress={() => dispatch(addUiItemKey(item.key))}
+							onPress={() => dispatch(addUiItemKey(item.uiItemKey))}
 						/>
 					</Fragment>
 				);

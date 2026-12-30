@@ -111,7 +111,7 @@ const MapContextMenuOverlay: FC = () => {
 		});
 	}, []);
 
-	const sources = useMemo(() => featureRegistry.getMapContextMenuSources(), []);
+	const sources = featureRegistry.getMapContextMenuSources();
 
 	const matchingSources = useMemo(
 		() => (menu ? sources.filter((source) => source.press === menu.press) : []),
