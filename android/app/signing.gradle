@@ -72,15 +72,17 @@ android.signingConfigs {
 
 if ( !signingKey ) {
     gradle.taskGraph.whenReady { graph ->
+        // React Native adds the build type debugOptimized, which signs like debug.
+        def debugTypes = 'Debug(Optimized)?'
         def signs = { type ->
             graph.allTasks.any {
                 it.project == project && it.name ==~ /(validateSigning|package|sign)${type}(Bundle|AndroidTest)?/
             }
         }
-        if ( signs( 'Release' ) || ( hasKeystore && signs( 'Debug' ) ) ) {
+        if ( signs( 'Release' ) || ( hasKeystore && signs( debugTypes ) ) ) {
             throw new GradleException( "No key to sign this build. ${problem}" )
         }
-        if ( signs( 'Debug' ) ) {
+        if ( signs( debugTypes ) ) {
             logger.warn( "Signing with the debug key: this build can't update an app that was signed with the release key. ${problem}" )
         }
     }

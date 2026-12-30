@@ -204,7 +204,8 @@ See `scripts/AGENTS.md` for an overview. Key scripts:
 3. Without a keystore, debug builds use `debug.keystore` and print a warning, release builds stop.
 
 A build signed with the debug key can't update an app that was signed with the release key. Never uninstall the app to
-switch the key: that deletes its data. Agents run neither `store` nor `get`, which prints the passwords.
+switch the key: that deletes its data. Agents run neither `store` nor `get`, which prints the passwords, and never open
+the keystore.
 
 ### Date/time formatting
 
