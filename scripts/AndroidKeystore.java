@@ -5,7 +5,7 @@ import java.security.UnrecoverableKeyException;
 import java.util.Collections;
 
 /**
- * Helper of android-signing.sh. Exit code 2: wrong password.
+ * Helper of android-signing.sh. Exit code 2: wrong password, or no such key.
  *
  *   java AndroidKeystore.java <keystore> aliases        prints the aliases of all keys, STOREPASS is the password
  *   java AndroidKeystore.java <keystore> open <alias>   also opens this key with KEYPASS
@@ -21,7 +21,7 @@ class AndroidKeystore {
 					if (store.isKeyEntry(alias)) System.out.println(alias);
 				}
 			} else if (store.getKey(args[2], System.getenv("KEYPASS").toCharArray()) == null) {
-				throw new IllegalArgumentException("There is no key " + args[2] + " in " + args[0]);
+				System.exit(2);
 			}
 		} catch (UnrecoverableKeyException e) {
 			System.exit(2);

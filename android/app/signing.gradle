@@ -8,7 +8,7 @@
 // nothing (tests, lint, IDE sync) always work.
 
 def signingScript = rootProject.file( '../scripts/android-signing.sh' )
-def key = null
+def signingKey = null
 def problem = null
 def hasKeystore = true
 
@@ -17,11 +17,11 @@ if ( System.getenv( 'APP_KEYSTORE_PATH' ) ) {
     if ( unset ) {
         problem = "APP_KEYSTORE_PATH is set, but not ${unset.join( ', ' )}."
     } else {
-        key = [
-            System.getenv( 'APP_KEYSTORE_PATH' ),
-            System.getenv( 'APP_KEYSTORE_ALIAS' ),
-            System.getenv( 'APP_KEYSTORE_PASSWORD' ),
-            System.getenv( 'APP_KEY_PASSWORD' ),
+        signingKey = [
+            path: System.getenv( 'APP_KEYSTORE_PATH' ),
+            alias: System.getenv( 'APP_KEYSTORE_ALIAS' ),
+            storePassword: System.getenv( 'APP_KEYSTORE_PASSWORD' ),
+            keyPassword: System.getenv( 'APP_KEY_PASSWORD' ),
         ]
     }
 } else {
@@ -32,7 +32,8 @@ if ( System.getenv( 'APP_KEYSTORE_PATH' ) ) {
         }
         def exitValue = lookup.result.get().exitValue
         if ( exitValue == 0 ) {
-            key = lookup.standardOutput.asText.get().split( '\n' ) as List
+            def (path, alias, storePassword, keyPassword) = lookup.standardOutput.asText.get().split( '\n' ) as List
+            signingKey = [path: path, alias: alias, storePassword: storePassword, keyPassword: keyPassword]
         } else {
             problem = lookup.standardError.asText.get().trim()
             hasKeystore = exitValue != 3
@@ -45,15 +46,15 @@ if ( System.getenv( 'APP_KEYSTORE_PATH' ) ) {
 }
 
 def useKey = { config ->
-    config.storeFile = file( key[0] )
-    config.keyAlias = key[1]
-    config.storePassword = key[2]
-    config.keyPassword = key[3]
+    config.storeFile = file( signingKey.path )
+    config.keyAlias = signingKey.alias
+    config.storePassword = signingKey.storePassword
+    config.keyPassword = signingKey.keyPassword
 }
 
 android.signingConfigs {
     debug {
-        if ( key ) {
+        if ( signingKey ) {
             useKey( delegate )
         } else {
             storeFile file( 'debug.keystore' )
@@ -63,13 +64,13 @@ android.signingConfigs {
         }
     }
     release {
-        if ( key ) {
+        if ( signingKey ) {
             useKey( delegate )
         }
     }
 }
 
-if ( !key ) {
+if ( !signingKey ) {
     gradle.taskGraph.whenReady { graph ->
         def signs = { type ->
             graph.allTasks.any {

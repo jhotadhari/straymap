@@ -30,12 +30,12 @@ lookup() { timeout 60 secret-tool lookup service "$service" entry "$1" 2>/dev/nu
 # From stdin, so that no secret is an argument that other processes could see.
 save() { printf '%s' "$2" | secret-tool store --label="$app Android signing: $1" service "$service" entry "$1"; }
 
-# keystore_tool aliases | open <alias>: see AndroidKeystore.java. Prints nothing about a wrong password (exit code 2),
+# keystore_tool <keystore> aliases | open <alias>: see AndroidKeystore.java. Prints nothing about a wrong password (exit code 2),
 # stops on any other error.
 keystore_tool() {
-	"${JAVA_HOME:+$JAVA_HOME/bin/}java" "$(dirname "${BASH_SOURCE[0]}")/AndroidKeystore.java" "$keystore" "$@"
+	"${JAVA_HOME:+$JAVA_HOME/bin/}java" "$(dirname "${BASH_SOURCE[0]}")/AndroidKeystore.java" "$@"
 	local status=$?
-	((status == 0 || status == 2)) || die "Could not read $keystore"
+	((status == 0 || status == 2)) || die "Could not read $1"
 	return $status
 }
 
@@ -45,32 +45,29 @@ need_java() {
 }
 
 link() {
-	local source
-	[[ -f "$1" ]] || die "No such file: $1"
-	source="$(realpath -s "$1")"
-	[[ "$source" != "$keystore" ]] || return 0
-	[[ ! -e "$keystore" || -L "$keystore" ]] ||
-		die "$keystore is a file already. Move it away first if you want a link there."
-	mkdir -p "$(dirname "$keystore")" && ln -sfn "$source" "$keystore" || die "Could not link $keystore"
-	echo "Linked $keystore -> $source"
+	[[ "$1" != "$keystore" ]] || return 0
+	mkdir -p "$(dirname "$keystore")" && ln -sfn "$1" "$keystore" || die "Could not link $keystore"
+	echo "Linked $keystore -> $1"
 }
 
 store() {
-	local store_password key_password aliases alias_name
+	local file="${1:-$keystore}" store_password key_password aliases alias_name
 	need_keychain
 	need_java
-	[[ -z "${1:-}" ]] || link "$1"
-	[[ -f "$keystore" ]] || die "No keystore at $keystore. Name it: scripts/android-signing.sh store <keystore>"
+	[[ -f "$file" ]] || die "No keystore at $file. Name it: scripts/android-signing.sh store <keystore>"
+	file="$(realpath -s "$file")"
+	[[ "$file" == "$keystore" || ! -e "$keystore" || -L "$keystore" ]] ||
+		die "$keystore is a file already. Move it away first if you want a link there."
 
 	IFS= read -rsp "Password of the keystore (nothing shows while you type): " store_password
 	echo
-	aliases="$(STOREPASS="$store_password" keystore_tool aliases)"
+	aliases="$(STOREPASS="$store_password" keystore_tool "$file" aliases)"
 	case $? in
 		0) ;;
-		2) die "This password does not open $keystore. Nothing was stored." ;;
+		2) die "This password does not open $file. Nothing was stored." ;;
 		*) exit 1 ;;
 	esac
-	[[ -n "$aliases" ]] || die "$keystore contains no key. Nothing was stored."
+	[[ -n "$aliases" ]] || die "$file contains no key. Nothing was stored."
 
 	alias_name="$aliases"
 	if [[ "$aliases" == *$'\n'* ]]; then
@@ -80,13 +77,15 @@ store() {
 	fi
 
 	key_password="$store_password"
-	if ! STOREPASS="$store_password" KEYPASS="$key_password" keystore_tool open "$alias_name"; then
+	if ! STOREPASS="$store_password" KEYPASS="$key_password" keystore_tool "$file" open "$alias_name"; then
 		IFS= read -rsp "The key $alias_name has its own password: " key_password
 		echo
-		STOREPASS="$store_password" KEYPASS="$key_password" keystore_tool open "$alias_name" ||
+		STOREPASS="$store_password" KEYPASS="$key_password" keystore_tool "$file" open "$alias_name" ||
 			die "This password does not open the key $alias_name. Nothing was stored."
 	fi
 
+	# Only now: a typo above must not break a setup that works.
+	link "$file"
 	save alias "$alias_name" && save keystore-password "$store_password" && save key-password "$key_password" ||
 		die "Could not write to the system keychain. Run this again."
 	echo "Stored in the system keychain. Android builds are now signed with the key $alias_name."
@@ -94,6 +93,7 @@ store() {
 
 # Sets alias_name, store_password and key_password.
 load() {
+	[[ ! -L "$keystore" || -e "$keystore" ]] || die "$keystore leads to a file that is not there: $(readlink "$keystore")"
 	[[ -f "$keystore" ]] || die "No keystore at $keystore. To use one: scripts/android-signing.sh store <keystore>" 3
 	need_keychain
 	alias_name="$(lookup alias)" && store_password="$(lookup keystore-password)" &&
@@ -110,8 +110,8 @@ check() {
 	load
 	need_java
 	echo "Keystore: $keystore"
-	STOREPASS="$store_password" KEYPASS="$key_password" keystore_tool open "$alias_name" ||
-		die "The passwords in the system keychain do not open the key $alias_name: run scripts/android-signing.sh store"
+	STOREPASS="$store_password" KEYPASS="$key_password" keystore_tool "$keystore" open "$alias_name" ||
+		die "The system keychain has the alias $alias_name and passwords that do not fit this keystore: run scripts/android-signing.sh store"
 	echo "Passwords: in the system keychain, they open the key $alias_name"
 }
 
