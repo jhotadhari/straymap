@@ -6,6 +6,7 @@ import { ColorRamp } from 'react-native-mapsforge-vtm-ext-path-color-ramp';
 /**
  * Internal dependencies
  */
+import type { RootState } from '../../store/store';
 import { initializeFromStorage } from './connectStorage';
 import { selectInitialized, selectLineRamps } from './selectors';
 import { RampKey } from './slice';
@@ -107,7 +108,7 @@ export default {
 		},
 	],
 	systemTagLabels: ['imported'],
-	selectLineColorRamps: (state: any) => {
+	selectLineColorRamps: (state: RootState) => {
 		// User-assigned per-line ramps (single-line UI only — no bulk
 		// actions, each ramp line costs its own geometry query + native
 		// color-ramp layer). Unknown ramp keys from older/stale persisted

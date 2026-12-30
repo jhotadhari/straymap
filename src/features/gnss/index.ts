@@ -6,6 +6,7 @@ import { createElement } from 'react';
 /**
  * Internal dependencies
  */
+import type { RootState } from '../../store/store';
 import { initializeFromStorage } from './connectStorage';
 import { selectInitialized, selectIsActive } from './selectors';
 import de from './assets/i18n/de.json';
@@ -34,7 +35,7 @@ export default {
 		pt,
 	},
 	modes: ['location'],
-	selectActiveModes: (state: any) => (selectIsActive(state) ? ['location'] : []),
+	selectActiveModes: (state: RootState) => (selectIsActive(state) ? ['location'] : []),
 	uiItems: [
 		{
 			key: 'location',

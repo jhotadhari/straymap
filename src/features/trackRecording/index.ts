@@ -1,6 +1,7 @@
 /**
  * Internal dependencies
  */
+import type { RootState } from '../../store/store';
 import { initializeFromStorage } from './connectStorage';
 import { selectInitialized, selectIsRecording, selectTrackLineId } from './selectors';
 import { onSetDbPath } from './slice';
@@ -24,9 +25,9 @@ export default {
 		pt,
 	},
 	modes: ['trackRecording'],
-	selectActiveModes: (state: any) => (selectIsRecording(state) ? ['trackRecording'] : []),
+	selectActiveModes: (state: RootState) => (selectIsRecording(state) ? ['trackRecording'] : []),
 	systemTagLabels: ['recorded'],
-	selectSystemLineIds: (state: any) => {
+	selectSystemLineIds: (state: RootState) => {
 		const id = selectTrackLineId(state);
 		return { trackRecording: id ?? null };
 	},

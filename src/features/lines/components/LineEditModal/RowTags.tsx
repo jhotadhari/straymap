@@ -34,7 +34,7 @@ const RowTags: FC = () => {
 	const tags = useMemo(() => line?.tags ?? [], [line?.tags]);
 	const lineTagIds = useMemo(() => new Set(tags.map((t) => t.id)), [tags]);
 
-	const systemTagLabels = useMemo(() => featureRegistry.getSystemTagLabels(), []);
+	const systemTagLabels = featureRegistry.getSystemTagLabels();
 
 	// ── edit-tags modal ────────────────────────────────────────────
 

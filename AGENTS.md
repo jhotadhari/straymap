@@ -58,12 +58,17 @@ The `AppFeature` interface (`src/types.ts`) is the contract each feature exposes
 
 | Field(s) | Type | Directory | Rendered |
 |---|---|---|---|
-| `uiItems` + `settingsPageKeys` | `UiItem[]` | `uiItems/` | Navigation stack pages; only those whose key is in `settingsPageKeys` appear as rows in the main Settings list |
+| `uiItems` + `settingsPages` | `UiItem[]`, `SettingsPageDescriber[]` | `uiItems/` | Navigation stack pages; only those a `settingsPages` entry links to with its `uiItemKey` appear as rows in the main Settings list |
 | `settingsControls` | `SettingsControlFragment[]` | (any) | Settings → Controls page |
 | `dashboardWidgets` | `DashboardWidget[]` | `dashboardWidgets/` | Dashboard overlay on map |
 | `drawerPanels` | `DrawerPanel[]` | `drawerPanels/` | Side drawers |
 | `mapComponents` | `MapComponentDescriptor[]` | `mapComponents/` | Inside MapContainer |
 | `appOverlays` | `AppOverlayDescriptor[]` | `appOverlays/` | Sibling overlays above map |
+
+The registry builds each of these lists once and shares it: call `featureRegistry.get*()` without `useMemo`, and never
+change the result. In development builds `registerAll` throws on missing or duplicate keys and on settings pages whose
+`uiItemKey` doesn't exist (`src/features/validateFeatures.ts`). Jest replaces the registry with a stub
+(`jest.setup.js`); a test that needs the real one calls `jest.unmock`.
 
 `AppThunk<T>` (defined in `src/store/store.ts`) is the standard thunk type across the codebase — use it instead of raw `ThunkAction`.
 

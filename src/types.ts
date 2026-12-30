@@ -10,7 +10,7 @@ import type { ColorRamp } from 'react-native-mapsforge-vtm-ext-path-color-ramp';
 /**
  * Internal dependencies
  */
-import { AppThunk } from './store/store';
+import type { AppThunk, RootState } from './store/store';
 import { SettingsPageDescriber, UiItem } from './features/ui/types';
 import { DashboardWidget } from './features/dashboard/types';
 import { DrawerPanel } from './features/drawers/types';
@@ -148,7 +148,7 @@ export interface AppFeature {
 	 * been restored from storage. Used by `useSettingsInitialized` to block
 	 * the app UI until all features report `true`.
 	 */
-	selectInitialized: (state: any) => boolean;
+	selectInitialized: (state: RootState) => boolean;
 
 	/**
 	 * Translations keyed by language code (e.g. `{ en: {...}, de: {...} }`).
@@ -266,7 +266,7 @@ export interface AppFeature {
 	 * For example, the gnss feature returns `['location']` when GNSS is on,
 	 * and `[]` when off. Used to drive mode-dependent UI and behavior.
 	 */
-	selectActiveModes?: (state: any) => AppMode[];
+	selectActiveModes?: (state: RootState) => AppMode[];
 
 	/**
 	 * Selector that returns a Record mapping feature-specific keys to
@@ -278,7 +278,7 @@ export interface AppFeature {
 	 *
 	 * Example: routing → { routing: 42 }, trackRecording → { trackRecording: 7 }
 	 */
-	selectSystemLineIds?: (state: any) => Record<string, number | null>;
+	selectSystemLineIds?: (state: RootState) => Record<string, number | null>;
 
 	/**
 	 * Selector that returns a Record mapping line IDs to the colour ramp
@@ -293,7 +293,7 @@ export interface AppFeature {
 	 *
 	 * Example: routing → { 42: SLOPE_COLOR_RAMP }
 	 */
-	selectLineColorRamps?: (state: any) => Record<number, ColorRamp | null | undefined>;
+	selectLineColorRamps?: (state: RootState) => Record<number, ColorRamp | null | undefined>;
 
 	/**
 	 * Labels of tags that are managed by this feature and should not be

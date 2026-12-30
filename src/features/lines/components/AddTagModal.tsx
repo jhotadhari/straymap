@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import { FC, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { FC, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text, Icon } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -46,7 +46,7 @@ const AddTagModal: FC<AddTagModalProps> = ({
 	const [selectedTagId, setSelectedTagId] = useState<number | null>(null);
 	const [createModalVisible, setCreateModalVisible] = useState(false);
 
-	const systemTagLabels = useMemo(() => featureRegistry.getSystemTagLabels(), []);
+	const systemTagLabels = featureRegistry.getSystemTagLabels();
 
 	const refreshAvailableTags = useCallback(async () => {
 		const result = await queryAllTags();

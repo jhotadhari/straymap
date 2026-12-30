@@ -1,6 +1,7 @@
 /**
  * Internal dependencies
  */
+import type { RootState } from '../../store/store';
 import { initializeFromStorage } from './connectStorage';
 import { selectInitialized } from './selectors';
 import de from './assets/i18n/de.json';
@@ -58,13 +59,13 @@ export default {
 		},
 	],
 	modes: ['routing'],
-	selectActiveModes: (state: any) => (selectIsRouting(state) ? ['routing'] : []),
+	selectActiveModes: (state: RootState) => (selectIsRouting(state) ? ['routing'] : []),
 	systemTagLabels: ['routing'],
-	selectSystemLineIds: (state: any) => {
+	selectSystemLineIds: (state: RootState) => {
 		const id = selectRoutingLineId(state);
 		return { routing: id ?? null };
 	},
-	selectLineColorRamps: (state: any) => {
+	selectLineColorRamps: (state: RootState) => {
 		const id = selectRoutingLineId(state);
 		// The routing line renders itself (live brouter segments) via
 		// LayerPathColorRamp — the declaration here drives the line-list
