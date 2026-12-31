@@ -3,25 +3,28 @@
  * No timers, they don't run while the app is in the background.
  */
 
-/**
- * Internal dependencies
- */
-import { logError } from '../../lib/utils';
-
 let write: (() => Promise<unknown>) | undefined;
 let writing: Promise<void> | undefined;
 
+/** Fails if the latest state could not be written. */
 const drain = async () => {
+	let failure: { error: unknown } | undefined;
 	try {
 		while (write) {
 			const current = write;
 			write = undefined;
-			await current();
+			try {
+				await current();
+				failure = undefined;
+			} catch (error) {
+				failure = { error };
+			}
 		}
-	} catch (err) {
-		logError('downloads/persist', err);
 	} finally {
 		writing = undefined;
+	}
+	if (failure) {
+		throw failure.error;
 	}
 };
 

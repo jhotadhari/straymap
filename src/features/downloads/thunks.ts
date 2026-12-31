@@ -91,6 +91,14 @@ export const cancelDownloads =
 			.catch((err) => logError('downloads', err));
 	};
 
+/** What is queued or running. */
+export const getActiveIds = (): AppThunk<Set<string>> => (_dispatch, getState) =>
+	new Set(
+		selectItems(getState())
+			.filter(({ status }) => status !== 'interrupted' && status !== 'failed')
+			.map(({ job }) => job.id)
+	);
+
 /**
  * Takes out of the queue what turned out to be there. What is running is left
  * to finish.

@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import { useCallback, useContext, useRef, useState } from 'react';
+import { useCallback, useContext, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -48,6 +48,25 @@ const toRequest = (job: DownloadJob): DownloadRequest => ({
 	neededBytes: getNeededBytes(job),
 });
 
+// Outside of the hook: a dialog can be closed and opened again while a start
+// runs, and the Downloads page has its own.
+let isExclusiveStart = false;
+const listeners = new Set<() => void>();
+
+const setExclusiveStart = (value: boolean) => {
+	isExclusiveStart = value;
+	listeners.forEach((listener) => listener());
+};
+
+const subscribe = (listener: () => void) => {
+	listeners.add(listener);
+	return () => {
+		listeners.delete(listener);
+	};
+};
+
+const getIsStarting = () => isExclusiveStart;
+
 /**
  * Starts a download, after asking what has to be asked. `dialog` has to be
  * rendered.
@@ -64,18 +83,16 @@ const useStartDownload = () => {
 
 	const [question, setQuestion] = useState<{ request: DownloadRequest; plan: DownloadPlan }>();
 
-	const [isStarting, setIsStarting] = useState(false);
-	const isStartingRef = useRef(false);
+	const isStarting = useSyncExternalStore(subscribe, getIsStarting);
 
 	const run = useCallback(
 		async (request: DownloadRequest, task: () => Promise<void>) => {
 			const isExclusive = !!request.recheck;
 			if (isExclusive) {
-				if (isStartingRef.current) {
+				if (isExclusiveStart) {
 					return;
 				}
-				isStartingRef.current = true;
-				setIsStarting(true);
+				setExclusiveStart(true);
 			}
 			try {
 				await task();
@@ -84,8 +101,7 @@ const useStartDownload = () => {
 				showError(sprintf(t('errorGeneric'), err?.message ?? String(err)));
 			} finally {
 				if (isExclusive) {
-					isStartingRef.current = false;
-					setIsStarting(false);
+					setExclusiveStart(false);
 				}
 			}
 		},

@@ -32,3 +32,15 @@ describe('saving the queue', () => {
 		expect(isSaved).toBe(true);
 	});
 });
+
+describe('a write that fails', () => {
+	it('is told to who waits, unless a later one worked', async () => {
+		const fail = () => Promise.reject(new Error('full'));
+		save(fail).catch(() => {});
+		await expect(whenSaved()).rejects.toThrow('full');
+
+		save(fail).catch(() => {});
+		save(async () => {});
+		await expect(whenSaved()).resolves.toBeUndefined();
+	});
+});

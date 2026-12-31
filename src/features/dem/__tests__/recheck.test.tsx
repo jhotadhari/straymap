@@ -23,7 +23,10 @@ const mockDispatch = jest.fn();
 jest.mock('../../../nativeModules', () => ({ FsModule: { listFileSizes: jest.fn() } }));
 jest.mock('react-native-paper', () => ({ Text: 'Text' }));
 jest.mock('../../../store/hooks', () => ({ useAppDispatch: () => mockDispatch }));
-jest.mock('../../downloads/thunks', () => ({ dropDownloads: (ids: string[]) => ({ ids }) }));
+jest.mock('../../downloads/thunks', () => ({
+	dropDownloads: (ids: string[]) => ({ ids }),
+	getActiveIds: () => 'activeIds',
+}));
 jest.mock('../../../components/generic/primitives/ButtonHighlight', () => 'ButtonHighlight');
 jest.mock('../../../compose/useButtonProps', () => ({ useButtonProps: () => ({}) }));
 
@@ -66,9 +69,21 @@ describe('recheckTiles', () => {
 	});
 });
 
+describe('tiles that are queued or running at the start', () => {
+	it('are not queued again, also when the listing misses them', async () => {
+		// It finishes while the folder is read.
+		listFileSizes.mockResolvedValue(list());
+
+		const { missing } = await recheckTiles(jobs, VOLUME, new Set([jobs[0]!.id]));
+
+		expect(missing).toEqual([jobs[1]]);
+	});
+});
+
 describe('continuing elevation tiles', () => {
 	it('leaves out and drops what was put there meanwhile', async () => {
 		listFileSizes.mockResolvedValue(list('/media/dem/N47E011.hgt'));
+		mockDispatch.mockImplementation((action) => (action === 'activeIds' ? new Set() : action));
 		const startRequest = jest.fn();
 		let renderer!: ReturnType<typeof create>;
 		act(() => {

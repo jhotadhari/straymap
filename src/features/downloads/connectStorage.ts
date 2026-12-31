@@ -80,7 +80,7 @@ startAppListening({
 				settingsKey,
 				JSON.stringify(pick(listenerApi.getState().downloads, Object.keys(initialSettings)))
 			)
-		);
+		).catch((err) => logError('downloads/connectStorage', err));
 	},
 });
 

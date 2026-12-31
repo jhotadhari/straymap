@@ -38,7 +38,7 @@ import { planForArea, Status } from '../downloads/areaPlan';
 import { holdTileFiles, readTileFiles } from '../tileFiles';
 import { getDemTarget } from '../downloads/target';
 import { recheckTiles } from '../recheck';
-import { dropDownloads } from '../../downloads/thunks';
+import { dropDownloads, getActiveIds } from '../../downloads/thunks';
 import { AreaPlan, Bbox, getNeededBytes, withoutPresent } from '../downloads/tiles';
 
 const MAP_EXTENSIONS = ['map'];
@@ -178,7 +178,11 @@ const DemDownload: FC = () => {
 				neededBytes: getNeededBytes(areaPlan),
 				recheck: async (volume) => {
 					const jobs = areaPlan.missing.tiles.map(getTileJob);
-					const { missing, present } = await recheckTiles(jobs, volume);
+					const { missing, present } = await recheckTiles(
+						jobs,
+						volume,
+						dispatch(getActiveIds())
+					);
 					dispatch(dropDownloads(present.map(({ id }) => id)));
 					// Unless another area was chosen meanwhile.
 					setPlan((current) =>

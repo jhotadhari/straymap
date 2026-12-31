@@ -19,7 +19,7 @@ import { useButtonProps } from '../../../compose/useButtonProps';
 import { useAppDispatch } from '../../../store/hooks';
 import type { DownloadRequest } from '../../downloads/hooks/useStartDownload';
 import { getNeededBytes } from '../downloads/tiles';
-import { cancelDownloads, dropDownloads } from '../../downloads/thunks';
+import { cancelDownloads, dropDownloads, getActiveIds } from '../../downloads/thunks';
 import { recheckTiles } from '../recheck';
 import type { DownloadItem } from '../../downloads/types';
 
@@ -52,7 +52,11 @@ const DemQueue: FC<{
 					missing: { tiles: jobs.map(({ id, size }) => ({ tile: id, size })) },
 				}),
 				recheck: async (volume) => {
-					const { missing, present } = await recheckTiles(jobs, volume);
+					const { missing, present } = await recheckTiles(
+						jobs,
+						volume,
+						dispatch(getActiveIds())
+					);
 					dispatch(dropDownloads(present.map(({ id }) => id)));
 					return missing;
 				},

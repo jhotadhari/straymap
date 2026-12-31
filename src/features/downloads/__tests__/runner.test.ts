@@ -140,6 +140,16 @@ describe('the download queue', () => {
 		expect(t.state().leftovers).toEqual([]);
 	});
 
+	it('keeps the zip when the record could not be written', async () => {
+		const t = setup({}, () => Promise.reject(new Error('full')));
+		t.add(job('a'));
+
+		await t.runner.run();
+
+		expect(t.native.deleteDownload).not.toHaveBeenCalled();
+		expect(t.state().installed.a).toBeDefined();
+	});
+
 	it('does not add a download twice', () => {
 		const t = setup();
 		t.add(job('a'));

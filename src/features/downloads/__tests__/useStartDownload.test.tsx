@@ -82,6 +82,23 @@ describe('useStartDownload', () => {
 		expect(hook.isStarting).toBe(false);
 	});
 
+	it('starts only once also from another page or dialog', async () => {
+		let finish!: (jobs: DownloadJob[]) => void;
+		const recheck = jest.fn(() => new Promise<DownloadJob[]>((resolve) => (finish = resolve)));
+		const first = render();
+		await act(async () => hook.startRequest(request(recheck)));
+		// Closed, and another one opened while the folder is read.
+		act(() => first.unmount());
+		render();
+
+		expect(hook.isStarting).toBe(true);
+		await act(async () => hook.startRequest(request(recheck)));
+		await act(async () => finish([]));
+
+		expect(recheck).toHaveBeenCalledTimes(1);
+		expect(hook.isStarting).toBe(false);
+	});
+
 	it('checks after the question was answered, not before', async () => {
 		(planDownload as jest.Mock).mockResolvedValue({
 			type: 'confirm',
