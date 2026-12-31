@@ -7,7 +7,7 @@
 		"label": "Em 3D",
 		"flat": "Plano",
 		"upright": "Na vertical",
-		"projected": "Projetado no chão"
+		"projected": "Segue o chão"
 	},
 	"target": "Alvo",
 	"target-variant": "Variante de alvo",
@@ -22,7 +22,7 @@
 			"size": "O tamanho do cursor em pixels. O cursor marca o centro do mapa e é usado como ponto de referência para colocar pontos e ler coordenadas.",
 			"color": "A cor do cursor. Escolha uma cor que contraste bem com o fundo do mapa para que o cursor seja sempre fácil de ver.",
 			"preview": "Pré-visualização ao vivo de como o cursor aparecerá no mapa com as configurações atuais de tamanho e cor.",
-			"in3d": "Como o cursor é mostrado no mapa 3D inclinado.\n\nPlano: fica deitado na horizontal, como uma moeda.\n\nNa vertical: fica em pé e tem a mesma aparência que visto de cima.\n\nProjetado no chão: segue a forma do chão, por encostas e cristas. Onde uma montanha o esconde, fica esmaecido."
+			"in3d": "Como o cursor é mostrado no mapa 3D inclinado.\n\nPlano: fica deitado na horizontal, como uma moeda.\n\nNa vertical: fica em pé e tem a mesma aparência que visto de cima.\n\nSegue o chão: adapta-se a encostas e cristas. Onde uma montanha o esconde, fica esmaecido."
 		}
 	}
 }

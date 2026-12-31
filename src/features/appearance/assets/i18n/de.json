@@ -7,7 +7,7 @@
 		"label": "In 3D",
 		"flat": "Flach",
 		"upright": "Aufrecht",
-		"projected": "Auf den Boden projiziert"
+		"projected": "Folgt dem Boden"
 	},
 	"target": "Ziel",
 	"target-variant": "Ziel-Variante",
@@ -22,7 +22,7 @@
 			"size": "Die Größe des Cursors in Pixeln. Der Cursor markiert die Kartenmitte und dient als Referenzpunkt zum Platzieren von Wegpunkten und Ablesen von Koordinaten.",
 			"color": "Die Farbe des Cursors. Wähle eine Farbe, die sich gut vom Kartenhintergrund abhebt, damit der Cursor immer gut sichtbar ist.",
 			"preview": "Live-Vorschau, wie der Cursor mit den aktuellen Größen- und Farbeinstellungen auf der Karte aussieht.",
-			"in3d": "Wie der Cursor in der geneigten 3D-Karte gezeigt wird.\n\nFlach: Er liegt waagerecht, wie eine Münze.\n\nAufrecht: Er steht und sieht aus wie von oben.\n\nAuf den Boden projiziert: Er folgt der Form des Bodens, über Hänge und Grate. Wo ihn ein Berg verdeckt, ist er blass."
+			"in3d": "Wie der Cursor in der geneigten 3D-Karte gezeigt wird.\n\nFlach: Er liegt waagerecht, wie eine Münze.\n\nAufrecht: Er steht und sieht aus wie von oben.\n\nFolgt dem Boden: Er schmiegt sich an Hänge und Grate. Wo ihn ein Berg verdeckt, ist er blass."
 		}
 	}
 }
