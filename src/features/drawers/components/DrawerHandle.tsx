@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import React, { useContext, useMemo } from 'react';
+import React, { useCallback, useContext, useMemo } from 'react';
 import { StyleSheet, View, ViewProps } from 'react-native';
 import { Button, Icon, useTheme } from 'react-native-paper';
 import { ComposedGesture, GestureDetector, GestureType } from 'react-native-gesture-handler';
@@ -10,6 +10,7 @@ import { get } from 'lodash-es';
 /**
  * Internal dependencies
  */
+import ContrastIcon from '../../../components/generic/primitives/ContrastIcon';
 import { featureRegistry } from '../../FeatureRegistry';
 import DrawerContext from '../DrawerContext';
 import { DrawerPanel } from '../types';
@@ -49,13 +50,10 @@ const DrawerHandle = ({
 
 	const isActive = itemKey && itemKey === activeItemKey;
 
-	const color = useMemo(() => {
-		return isActive
-			? theme.colors.onBackground
-			: theme.dark
-				? theme.colors.background
-				: theme.colors.onBackground;
-	}, [isActive, theme]);
+	// Dark lines with a light edge, visible in front of light maps and dark space.
+	const lineColor = theme.dark ? theme.colors.background : theme.colors.onBackground;
+	const edgeColor = theme.dark ? theme.colors.onBackground : theme.colors.background;
+	const color = isActive ? theme.colors.onBackground : lineColor;
 
 	const containerStyle: ViewProps['style'] = useMemo(
 		() => ({
@@ -71,10 +69,7 @@ const DrawerHandle = ({
 	const styleHandle = useMemo(
 		() => [
 			styles.handle,
-			{
-				backgroundColor: isActive ? theme.colors.background : 'transparent',
-				borderColor: theme.dark ? theme.colors.background : theme.colors.onBackground,
-			},
+			{ backgroundColor: isActive ? theme.colors.background : 'transparent' },
 			'left' === side && styles.handleLeft,
 			'right' === side && styles.handleRight,
 		],
@@ -85,37 +80,86 @@ const DrawerHandle = ({
 		]
 	);
 
+	const outlineNode = useMemo(() => {
+		const styleSide = [
+			'left' === side && styles.handleLeft,
+			'right' === side && styles.handleRight,
+		];
+		return (
+			<>
+				{!isActive && (
+					<View
+						pointerEvents="none"
+						style={[
+							styles.edge,
+							{ borderColor: edgeColor },
+							styleSide,
+						]}
+					/>
+				)}
+				<View
+					pointerEvents="none"
+					style={[
+						styles.line,
+						{ borderColor: lineColor },
+						styleSide,
+					]}
+				/>
+			</>
+		);
+	}, [
+		isActive,
+		side,
+		edgeColor,
+		lineColor,
+	]);
+
+	const renderIcon = useCallback(
+		(iconColor: string, isEdge: boolean) => (
+			<View style={styles.iconComponentWrapper}>
+				{IconComponent && (
+					<IconComponent
+						color={iconColor}
+						size={DRAWER_ICON_SIZE}
+						{...(isEdge && { isEdge })}
+					/>
+				)}
+				{iconSource && (
+					<Icon
+						source={iconSource}
+						size={DRAWER_ICON_SIZE}
+						color={iconColor}
+					/>
+				)}
+			</View>
+		),
+		[IconComponent, iconSource]
+	);
+
 	const handlesNode = useMemo(() => {
 		return (
 			<View style={styleHandle}>
+				{outlineNode}
 				<Button
 					compact={true}
 					{...{
 						...(onPress && { onPress }),
 					}}
 				>
-					{IconComponent && (
-						<View style={styles.iconComponentWrapper}>
-							<IconComponent
-								color={color}
-								size={DRAWER_ICON_SIZE}
-							/>
-						</View>
-					)}
-					{iconSource && (
-						<Icon
-							source={iconSource}
-							size={DRAWER_ICON_SIZE}
-							color={color}
-						/>
-					)}
+					<ContrastIcon
+						renderIcon={renderIcon}
+						color={color}
+						edgeColor={isActive ? undefined : edgeColor}
+					/>
 				</Button>
 			</View>
 		);
 	}, [
-		IconComponent,
-		iconSource,
+		renderIcon,
+		outlineNode,
+		isActive,
 		color,
+		edgeColor,
 		styleHandle,
 		onPress,
 	]);
@@ -139,9 +183,21 @@ const styles = StyleSheet.create({
 	handle: {
 		width: DRAWER_HANDLE_SIZE,
 		height: DRAWER_HANDLE_SIZE,
-		borderWidth: 1,
 		justifyContent: 'center',
 		alignItems: 'center',
+	},
+	line: {
+		...StyleSheet.absoluteFill,
+		borderWidth: 1,
+	},
+	// One pixel more on each side of the line
+	edge: {
+		position: 'absolute',
+		top: -1,
+		right: -1,
+		bottom: -1,
+		left: -1,
+		borderWidth: 3,
 	},
 	handleLeft: {
 		borderTopRightRadius: '50%',

@@ -9,7 +9,6 @@ import es from './assets/i18n/es.json';
 import pt from './assets/i18n/pt.json';
 import View3dController from './mapComponents/View3dController';
 import CompassButton from './mapCornerComponents/CompassButton';
-import SettingsView3d from './uiItems/SettingsView3d';
 
 export default {
 	selectInitialized,
@@ -20,21 +19,6 @@ export default {
 		es,
 		pt,
 	},
-	uiItems: [
-		{
-			key: 'view3d',
-			label: 'view3d.title',
-			icon: 'video-3d',
-			Component: SettingsView3d,
-		},
-	],
-	settingsPages: [
-		{
-			key: 'view3d',
-			uiItemKey: 'view3d',
-			priority: 2200,
-		},
-	],
 	mapComponents: [
 		{
 			key: 'view3dController',

@@ -2,6 +2,7 @@
  * External dependencies
  */
 import { isAnyOf } from '@reduxjs/toolkit';
+import { AppState } from 'react-native';
 import DefaultPreference from 'react-native-default-preference';
 import { get, isEqual, set } from 'lodash-es';
 
@@ -10,71 +11,93 @@ import { get, isEqual, set } from 'lodash-es';
  */
 import {
 	initialSettings,
-	setGlobe,
+	PROJECTIONS,
 	setHeightMultiplier,
 	setInitialized,
-	setIsActive,
-	setIsEnabled,
-	setRotateIn2d,
+	setIsRotationEnabled,
+	setIsTerrainEnabled,
+	setIsTiltEnabled,
+	setProjection,
+	suspend,
 	View3dSettings,
 	View3dState,
 } from './slice';
 import { startAppListening } from '../../store/listenerMiddleware';
-import { selectInitialized } from './selectors';
+import { selectInitialized, selectIsGlobeShown, selectIsTerrainShown } from './selectors';
 import { AppStore } from '../../store/store';
 import { logError } from '../../lib/utils';
 
 const settingsKey = 'view3dSettings';
 
 /**
- * Set while the app starts in 3D and removed when that went well. If it is
- * still there at the next start, the app didn't survive, and starts in 2D.
+ * Set while the app starts with terrain or globe, and removed when that went
+ * well. If it is still there at the next start, the app didn't survive, and
+ * starts without them.
  */
 const startingKey = 'view3dStarting';
 
-/** The map was drawn in 3D for this long: the start went well. */
+/** The map was drawn for this long: the start went well. */
 export const START_OK_MS = 10000;
-
-const activate = async (store: AppStore) => {
-	const isStartFailed = (await DefaultPreference.get(startingKey)) === 'true';
-	if (isStartFailed) {
-		await DefaultPreference.clear(startingKey);
-		return;
-	}
-	// Has to be on disk before the map is created.
-	await DefaultPreference.set(startingKey, 'true');
-	store.dispatch(setIsActive(true));
-};
 
 export const confirmStart = () =>
 	DefaultPreference.clear(startingKey).catch((err) => logError('view3d/connectStorage', err));
+
+const guardStart = async (store: AppStore) => {
+	const isStartFailed = (await DefaultPreference.get(startingKey)) === 'true';
+	if (isStartFailed) {
+		store.dispatch(suspend());
+		await DefaultPreference.clear(startingKey);
+		return;
+	}
+	const state = store.getState();
+	if (selectIsTerrainShown(state) || selectIsGlobeShown(state)) {
+		// Has to be on disk before the map is created.
+		await DefaultPreference.set(startingKey, 'true');
+		// Left before the start was over: Android may end the app now, which is
+		// no failure.
+		AppState.addEventListener('change', (appState) => {
+			if (appState === 'background') {
+				confirmStart();
+			}
+		});
+	}
+};
+
+const restoreSettings = async (store: AppStore) => {
+	const settingsStr = await DefaultPreference.get(settingsKey);
+	if (!settingsStr) {
+		return;
+	}
+	const settings = JSON.parse(settingsStr) as Partial<View3dSettings>;
+	if (settings.projection && PROJECTIONS.includes(settings.projection)) {
+		store.dispatch(setProjection(settings.projection));
+	}
+	if (typeof settings.isTiltEnabled === 'boolean') {
+		store.dispatch(setIsTiltEnabled(settings.isTiltEnabled));
+	}
+	if (typeof settings.isRotationEnabled === 'boolean') {
+		store.dispatch(setIsRotationEnabled(settings.isRotationEnabled));
+	}
+	if (typeof settings.isTerrainEnabled === 'boolean') {
+		store.dispatch(setIsTerrainEnabled(settings.isTerrainEnabled));
+	}
+	if (typeof settings.heightMultiplier === 'number') {
+		store.dispatch(setHeightMultiplier(settings.heightMultiplier));
+	}
+};
 
 export const initializeFromStorage = async (store: AppStore): Promise<boolean> => {
 	if (selectInitialized(store.getState())) {
 		return true;
 	}
-	try {
-		const settingsStr = await DefaultPreference.get(settingsKey);
-		if (settingsStr) {
-			const settings = JSON.parse(settingsStr) as Partial<View3dSettings>;
-			if (typeof settings.rotateIn2d === 'boolean') {
-				store.dispatch(setRotateIn2d(settings.rotateIn2d));
-			}
-			if (typeof settings.globe === 'boolean') {
-				store.dispatch(setGlobe(settings.globe));
-			}
-			if (typeof settings.heightMultiplier === 'number') {
-				store.dispatch(setHeightMultiplier(settings.heightMultiplier));
-			}
-			if (typeof settings.isEnabled === 'boolean') {
-				store.dispatch(setIsEnabled(settings.isEnabled));
-			}
-			if (settings.isEnabled) {
-				await activate(store);
-			}
+	// One after the other: also when the settings can't be read, the start is
+	// guarded, as terrain and globe are on by default.
+	for (const step of [restoreSettings, guardStart]) {
+		try {
+			await step(store);
+		} catch (err) {
+			logError('view3d/connectStorage', err);
 		}
-	} catch (err) {
-		logError('view3d/connectStorage', err);
 	}
 	store.dispatch(setInitialized(true));
 	return true;
@@ -95,7 +118,13 @@ export const saveToStorage = (state: View3dState) => {
 };
 
 startAppListening({
-	matcher: isAnyOf(setIsEnabled, setRotateIn2d, setGlobe, setHeightMultiplier),
+	matcher: isAnyOf(
+		setProjection,
+		setIsTiltEnabled,
+		setIsRotationEnabled,
+		setIsTerrainEnabled,
+		setHeightMultiplier
+	),
 	effect: async (_action, listenerApi) => {
 		try {
 			await saveToStorage(listenerApi.getState().view3d);

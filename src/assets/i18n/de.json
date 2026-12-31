@@ -21,7 +21,6 @@
 	"bottom": "Unten",
 	"top": "Oben",
 	"addNew": "Hinzufügen",
-	"dem": "Digitales Höhenmodel",
 	"systemSetting": "Systemeinstellung",
 	"decimalPlace_one": "Dezimalstelle",
 	"decimalPlace_other": "Dezimalstellen",
@@ -81,7 +80,7 @@
 			"body": "Ein regulärer Ausdruck (Regex) ist ein Muster, das Zeichenketten beschreibt. Z.B. findet \"^Mount\" alle Titel, die mit \"Mount\" beginnen. Auf regexr.com kannst du Muster lernen und testen."
 		},
 		"maps": {
-			"demDir": "Verzeichnis mit digitalen Höhenmodell-Dateien (.hgt) für Schattierung und Höhenanzeige. Die Dateien müssen manuell heruntergeladen werden — danach ist keine Internetverbindung erforderlich.",
+			"demDir": "Verzeichnis mit digitalen Höhenmodell-Dateien (.hgt) für Schattierung, Höhenanzeige und 3D-Gelände. Die Dateien müssen manuell heruntergeladen werden — danach ist keine Internetverbindung erforderlich.",
 			"demOnly3Sec": "Zurzeit werden nur Höhenmodelle mit einer Auflösung von 3 Bogensekunden unterstützt."
 		},
 		"link": {

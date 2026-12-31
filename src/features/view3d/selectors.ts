@@ -5,18 +5,22 @@ import { RootState } from '../../store/store';
 
 export const selectInitialized = (state: RootState) => state.view3d.initialized;
 
-export const selectIsEnabled = (state: RootState) => state.view3d.isEnabled;
+export const selectProjection = (state: RootState) => state.view3d.projection;
 
-export const selectIsActive = (state: RootState) => state.view3d.isActive;
+export const selectIsTiltEnabled = (state: RootState) => state.view3d.isTiltEnabled;
 
-export const selectIsTerrainShown = (state: RootState) => state.view3d.isTerrainShown;
+export const selectIsRotationEnabled = (state: RootState) => state.view3d.isRotationEnabled;
 
-export const selectRotateIn2d = (state: RootState) => state.view3d.rotateIn2d;
-
-export const selectGlobe = (state: RootState) => state.view3d.globe;
+export const selectIsTerrainEnabled = (state: RootState) => state.view3d.isTerrainEnabled;
 
 export const selectHeightMultiplier = (state: RootState) => state.view3d.heightMultiplier;
 
-/** Whether the map can be turned with two fingers. */
-export const selectIsRotationEnabled = (state: RootState) =>
-	state.view3d.isActive || state.view3d.rotateIn2d;
+export const selectIsSuspended = (state: RootState) => state.view3d.isSuspended;
+
+/** Whether the terrain is really drawn, not only switched on. */
+export const selectIsTerrainShown = (state: RootState) =>
+	state.view3d.isTerrainEnabled && !state.view3d.isSuspended;
+
+/** Whether the map really becomes a globe when zoomed out. */
+export const selectIsGlobeShown = (state: RootState) =>
+	state.view3d.projection === 'globe' && !state.view3d.isSuspended;

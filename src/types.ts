@@ -29,7 +29,7 @@ export interface SliceSettingsBase {
 export type InitialPosition = {
 	center: Position;
 	zoomLevel: number;
-	/** Only used in 3D mode. */
+	/** Only used while the map can be tilted. */
 	tilt?: number;
 	/** Only used where the map can be turned. */
 	bearing?: number;

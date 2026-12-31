@@ -6,12 +6,12 @@ inside `MapContainer` via `BaseMap` (a `mapComponent` with priority 100).
 
 ## Extension points
 
-| Point                       | Value                                                                                                |
-| --------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `uiItems` / `settingsPages` | `'maps'` — full-screen settings page with layers, profiles, global mapsforge settings, cache manager |
-| `drawerPanels`              | `mapsDrawerItem` — side-drawer accordion with layers + profiles                                      |
-| `mapComponents`             | `BaseMap` — iterates layers and delegates to type-specific renderers                                 |
-| `mapCornerComponents`       | `MapLayersAttribution` — map-corner attribution overlay                                              |
+| Point                       | Value                                                                                                                                                               |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `uiItems` / `settingsPages` | `'maps'` — full-screen settings page for everything about the map: layers, profiles, view (`view3d` controls, elevation files, cursor, scales), caches, drawer side |
+| `drawerPanels`              | `mapsDrawerItem` — side-drawer accordion with layers + profiles                                                                                                     |
+| `mapComponents`             | `BaseMap` — iterates layers and delegates to type-specific renderers                                                                                                |
+| `mapCornerComponents`       | `MapLayersAttribution` — map-corner attribution overlay                                                                                                             |
 
 ## Redux state (`slice.ts`)
 
@@ -47,7 +47,7 @@ BaseMapState extends SliceSettingsBase, BaseMapSettings {
 | `setHgtDirPath(path?)`                       | Sets global DEM directory                                                                                            |
 | `setMapsforgeGeneral({...})`                 | Sets line/text/symbol scales                                                                                         |
 | `setRenderStylesCache({...})`                | Caches render style options/defaults per theme                                                                       |
-| `setLayerInfos({...})`                       | Stores runtime layer metadata (attribution, description, comment, createdBy)                                         |
+| `setLayerInfos({...})`                       | Stores runtime layer metadata (attribution, description, comment, createdBy, bbox, zoomMin)                          |
 
 ### Key thunks
 
@@ -183,11 +183,13 @@ under memory pressure (`wm_destroy_activity … low-mem`).
 
 ### Other controls
 
-| Control                       | Purpose                                                                                                                                                                                           |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LabelRowControl.tsx`         | Debounced (300ms) text input for renaming layers/profiles. Uses refs so debounce always writes the latest value.                                                                                  |
-| `MapsforgeGeneralControl.tsx` | Modal with line/text/symbol scale sliders plus background cache pruning (toggle + timeout). Uses local state snapshots — commits to Redux only on dismiss to avoid map re-creation on keystrokes. |
-| `CacheManager.tsx`            | Accordion listing all cache directories with sizes, layer associations, and delete buttons.                                                                                                       |
+| Control                       | Purpose                                                                                                          |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `LabelRowControl.tsx`         | Debounced (300ms) text input for renaming layers/profiles. Uses refs so debounce always writes the latest value. |
+| `MapScalesControl.tsx`        | Modal with line/text/symbol scales and text packing. Saves through `useMapsforgeGeneralDraft`.                   |
+| `BackgroundMemoryControl.tsx` | Modal with background cache pruning (toggle + timeout). Saves through `useMapsforgeGeneralDraft`.                |
+| `HgtControl.tsx`              | Row for the global elevation files, with a warning icon while none are set.                                      |
+| `CacheManager.tsx`            | Accordion listing all cache directories with sizes, layer associations, and delete buttons.                      |
 
 ## Gotchas
 
@@ -199,6 +201,7 @@ under memory pressure (`wm_destroy_activity … low-mem`).
 
 - **Hillshading labels use i18n interpolation** — `getLayerLabel` returns `{ key: 'baseMap.demLabel.shading', params: { label: 'media' } }` for hillshading layers (or `'...shadingGlobal'` when using the global DEM). Callers must pass the result through `t(key, params)`. Source-existence checks use `hasLayerSource()` — never `getLayerLabel().
 
-- **`MapsforgeGeneralControl` uses local snapshots** — never dispatches to Redux on keystroke because Redux state changes trigger map re-initialization. The modal captures a snapshot on open and commits only on dismiss (and only if changed).
+- **`useMapsforgeGeneralDraft`** — the dialogs for the general mapsforge settings never dispatch on a keystroke, because each change of the store creates the map again. They edit a local copy and save it on dismiss, only if something changed.
+- **`worldMap.ts`** — `hasWorldMap()` says whether a layer covers the whole world when zoomed out: true, false, or undefined if it can't be known (custom URLs, files without an area). `WorldMapHint` only shows for false.
 
 - **Cache directory resolution** — `'internal'` resolves to the app's internal cache dir via `selectAppDirs.internalCacheDir`. Any other value is used as-is. `/` falls back to the platform cache dir. This logic is in `resolveCacheDirBase()`.
