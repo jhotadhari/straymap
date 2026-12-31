@@ -23,10 +23,13 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class FsModuleTest {
+
+	private static final long TIMEOUT_MS = 5000;
 
 	/**
 	 * Test-only subclass that replaces JNI-backed WritableNativeMap/Array with
@@ -132,7 +135,7 @@ public class FsModuleTest {
 		filter.sdkAtLeastO = true;
 		List<File> handled = new ArrayList<>();
 
-		module.walk(dir, filter, false,
+		module.walk(dir, filter, false, true, Integer.MAX_VALUE, 0,
 			new FsModule.FileHandler() {
 				@Override
 				void handle(File file) {
@@ -155,7 +158,7 @@ public class FsModuleTest {
 		filter.sdkAtLeastO = true;
 		List<File> handled = new ArrayList<>();
 
-		module.walk(dir, filter, false,
+		module.walk(dir, filter, false, true, Integer.MAX_VALUE, 0,
 			new FsModule.FileHandler() {
 				@Override
 				void handle(File file) {
@@ -177,7 +180,7 @@ public class FsModuleTest {
 		filter.sdkAtLeastO = true;
 		List<File> handled = new ArrayList<>();
 
-		module.walk(dir, filter, false,
+		module.walk(dir, filter, false, true, Integer.MAX_VALUE, 0,
 			new FsModule.FileHandler() {
 				@Override
 				void handle(File file) {
@@ -201,7 +204,7 @@ public class FsModuleTest {
 		filter.sdkAtLeastO = true;
 		List<File> handled = new ArrayList<>();
 
-		module.walk(dir, filter, true,
+		module.walk(dir, filter, true, true, Integer.MAX_VALUE, 0,
 			new FsModule.FileHandler() {
 				@Override
 				void handle(File file) {
@@ -229,7 +232,7 @@ public class FsModuleTest {
 		filter.sdkAtLeastO = true;
 		List<File> handled = new ArrayList<>();
 
-		module.walk(dir, filter, true,
+		module.walk(dir, filter, true, true, Integer.MAX_VALUE, 0,
 			new FsModule.FileHandler() {
 				@Override
 				void handle(File file) {
@@ -258,7 +261,7 @@ public class FsModuleTest {
 		filter.sdkAtLeastO = true;
 		List<File> handled = new ArrayList<>();
 
-		module.walk(dir, filter, true,
+		module.walk(dir, filter, true, true, Integer.MAX_VALUE, 0,
 			new FsModule.FileHandler() {
 				@Override
 				void handle(File file) {
@@ -283,7 +286,7 @@ public class FsModuleTest {
 		filter.sdkAtLeastO = true;
 		List<File> handled = new ArrayList<>();
 
-		module.walk(dir, filter, false,
+		module.walk(dir, filter, false, true, Integer.MAX_VALUE, 0,
 			new FsModule.FileHandler() {
 				@Override
 				void handle(File file) {
@@ -304,7 +307,7 @@ public class FsModuleTest {
 		filter.sdkAtLeastO = true;
 		List<File> handled = new ArrayList<>();
 
-		module.walk(file, filter, false,
+		module.walk(file, filter, false, true, Integer.MAX_VALUE, 0,
 			new FsModule.FileHandler() {
 				@Override
 				void handle(File f) {
@@ -328,7 +331,7 @@ public class FsModuleTest {
 		filter.sdkAtLeastO = true;
 		List<File> handled = new ArrayList<>();
 
-		module.walk(dir, filter, true,
+		module.walk(dir, filter, true, true, Integer.MAX_VALUE, 0,
 			new FsModule.FileHandler() {
 				@Override
 				void handle(File f) {
@@ -359,7 +362,7 @@ public class FsModuleTest {
 		filter.sdkAtLeastO = true;
 		List<File> handled = new ArrayList<>();
 
-		module.walk(dir, filter, true,
+		module.walk(dir, filter, true, true, Integer.MAX_VALUE, 0,
 			new FsModule.FileHandler() {
 				@Override
 				void handle(File f) {
@@ -384,10 +387,10 @@ public class FsModuleTest {
 		File file1 = new File(dir, "file1.txt");
 		assertTrue(file1.createNewFile());
 
-		module.getInfo(dir.getAbsolutePath(), JavaOnlyArray.of("txt"), false, mockPromise);
+		module.getInfo(dir.getAbsolutePath(), JavaOnlyArray.of("txt"), false, true, null, mockPromise);
 
 		ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
-		verify(mockPromise).resolve(captor.capture());
+		verify(mockPromise, timeout(TIMEOUT_MS)).resolve(captor.capture());
 
 		assertTrue("Resolved value should be a WritableMap", captor.getValue() instanceof WritableMap);
 		WritableMap response = (WritableMap) captor.getValue();
@@ -408,10 +411,10 @@ public class FsModuleTest {
 		File file2 = new File(dir, "beta.txt");
 		assertTrue(file2.createNewFile());
 
-		module.getInfo(dir.getAbsolutePath(), JavaOnlyArray.of("txt"), false, mockPromise);
+		module.getInfo(dir.getAbsolutePath(), JavaOnlyArray.of("txt"), false, true, null, mockPromise);
 
 		ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
-		verify(mockPromise).resolve(captor.capture());
+		verify(mockPromise, timeout(TIMEOUT_MS)).resolve(captor.capture());
 
 		assertTrue(captor.getValue() instanceof WritableMap);
 		WritableMap response = (WritableMap) captor.getValue();
@@ -445,10 +448,10 @@ public class FsModuleTest {
 
 		// null extensions -> MatchExtensionsPredicate with empty filter -> no
 		// matches, but the call should complete without throwing.
-		module.getInfo(dir.getAbsolutePath(), null, false, mockPromise);
+		module.getInfo(dir.getAbsolutePath(), null, false, true, null, mockPromise);
 
 		ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
-		verify(mockPromise).resolve(captor.capture());
+		verify(mockPromise, timeout(TIMEOUT_MS)).resolve(captor.capture());
 
 		assertTrue(captor.getValue() instanceof WritableMap);
 		WritableMap response = (WritableMap) captor.getValue();
@@ -470,22 +473,18 @@ public class FsModuleTest {
 		File nestedFile = new File(subdir, "nested.txt");
 		assertTrue(nestedFile.createNewFile());
 
-		module.getInfo(dir.getAbsolutePath(), JavaOnlyArray.of("txt"), true, mockPromise);
+		module.getInfo(dir.getAbsolutePath(), JavaOnlyArray.of("txt"), true, true, null, mockPromise);
 
 		ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
-		verify(mockPromise).resolve(captor.capture());
+		verify(mockPromise, timeout(TIMEOUT_MS)).resolve(captor.capture());
 
 		assertTrue(captor.getValue() instanceof WritableMap);
 		WritableMap response = (WritableMap) captor.getValue();
 		ReadableArray children = response.getArray("navChildren");
 		assertNotNull(children);
 
-		// Both files should be found (walk descends because .txt files do NOT match
-		// the fully-qualified extension check — actually "txt" becomes ".txt"
-		// in MatchExtensionsPredicate, so both .txt files DO match at their
-		// respective levels).
-		// top.txt matches at level 0, stopping descent. nested.txt is NOT reached.
-		// So only 1 child.
+		// With stopOnFirstMatch the match of top.txt ends the descent, so
+		// nested.txt is not reached.
 		assertEquals(1, children.size());
 
 		// Depth of the top-level file should be 0
@@ -507,10 +506,10 @@ public class FsModuleTest {
 		File nestedFile = new File(subdir, "nested.txt");
 		assertTrue(nestedFile.createNewFile());
 
-		module.getInfo(dir.getAbsolutePath(), JavaOnlyArray.of("txt"), false, mockPromise);
+		module.getInfo(dir.getAbsolutePath(), JavaOnlyArray.of("txt"), false, true, null, mockPromise);
 
 		ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
-		verify(mockPromise).resolve(captor.capture());
+		verify(mockPromise, timeout(TIMEOUT_MS)).resolve(captor.capture());
 
 		assertTrue(captor.getValue() instanceof WritableMap);
 		WritableMap response = (WritableMap) captor.getValue();
@@ -531,11 +530,11 @@ public class FsModuleTest {
 
 		// Passing null as navDir causes new File(null) to throw NullPointerException,
 		// exercising the catch block that calls promise.reject.
-		module.getInfo(null, JavaOnlyArray.of("txt"), false, mockPromise);
+		module.getInfo(null, JavaOnlyArray.of("txt"), false, true, null, mockPromise);
 
 		ArgumentCaptor<String> rejectCode = ArgumentCaptor.forClass(String.class);
 		ArgumentCaptor<Throwable> rejectReason = ArgumentCaptor.forClass(Throwable.class);
-		verify(mockPromise).reject(rejectCode.capture(), rejectReason.capture());
+		verify(mockPromise, timeout(TIMEOUT_MS)).reject(rejectCode.capture(), rejectReason.capture());
 
 		assertEquals("Error", rejectCode.getValue());
 		assertNotNull("Reject reason should be non-null", rejectReason.getValue());
