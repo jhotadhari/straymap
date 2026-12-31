@@ -46,6 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Battery: the app no longer wakes up with every refresh of the screen while it
+  is in the background.
 - Settings: a folder with elevation files that is missing for a while, for
   example on a memory card, is no longer forgotten when its setting is opened.
 - Cursor: the map can be dragged and pressed right at the cursor. Before, its
