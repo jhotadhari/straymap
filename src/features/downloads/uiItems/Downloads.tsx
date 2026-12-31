@@ -1,0 +1,97 @@
+/**
+ * External dependencies
+ */
+import { FC } from 'react';
+import { ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
+import { Text } from 'react-native-paper';
+import { useTranslation } from 'react-i18next';
+import { sprintf } from 'sprintf-js';
+
+/**
+ * Internal dependencies
+ */
+import SettingsSectionHeader from '../../../components/generic/primitives/SettingsSectionHeader';
+import RadioListItem from '../../../components/generic/wrapper/RadioListItem';
+import { useAppDispatch, useAppSelector } from '../../../store/hooks';
+import MapDownloadButtons from '../../baseMap/components/downloads/MapDownloadButtons';
+import { selectAppDirs } from '../../dirs/selectors';
+import DownloadStatus from '../components/DownloadStatus';
+import useStartDownload from '../hooks/useStartDownload';
+import { selectInstalled, selectItems, selectVolume } from '../selectors';
+import { setVolume } from '../slice';
+import { formatBytes, getVolumes, isSdCard } from '../storage';
+
+const Downloads: FC<{ style?: ViewStyle }> = ({ style }) => {
+	const { t } = useTranslation();
+	const dispatch = useAppDispatch();
+	const items = useAppSelector(selectItems);
+	const installed = useAppSelector(selectInstalled);
+	const volume = useAppSelector(selectVolume);
+	const volumes = getVolumes(useAppSelector(selectAppDirs));
+	const { start, dialog } = useStartDownload();
+
+	return (
+		<ScrollView
+			style={style}
+			contentContainerStyle={styles.content}
+		>
+			{dialog}
+
+			<MapDownloadButtons />
+
+			<SettingsSectionHeader title={t('downloads.queue')} />
+			{!items.length && <Text>{t('downloads.queueEmpty')}</Text>}
+			{items.map((item) => (
+				<View
+					key={item.job.id}
+					style={styles.entry}
+				>
+					<Text>{item.job.title}</Text>
+					<DownloadStatus
+						item={item}
+						start={start}
+					/>
+				</View>
+			))}
+
+			<SettingsSectionHeader title={t('downloads.installed')} />
+			{!Object.keys(installed).length && <Text>{t('downloads.installedEmpty')}</Text>}
+			{Object.values(installed).map(({ job }) => (
+				<Text key={job.id}>
+					{sprintf(
+						'%s · %s · %s',
+						job.title,
+						formatBytes(job.size),
+						job.date.slice(0, 10)
+					)}
+				</Text>
+			))}
+
+			{volumes.length > 1 && (
+				<>
+					<SettingsSectionHeader title={t('downloads.storage')} />
+					{volumes.map((option) => (
+						<RadioListItem
+							key={option}
+							opt={{
+								key: option,
+								label: t(isSdCard(option) ? 'downloads.sdCard' : 'internal'),
+							}}
+							onPress={() => dispatch(setVolume(option))}
+							labelExtractor={({ label }) => label}
+							descExtractor={() => option}
+							status={option === volume ? 'checked' : 'unchecked'}
+						/>
+					))}
+				</>
+			)}
+		</ScrollView>
+	);
+};
+
+const styles = StyleSheet.create({
+	content: { paddingHorizontal: 23, paddingBottom: 32, gap: 8 },
+	entry: { gap: 4, marginBottom: 8 },
+});
+
+export default Downloads;

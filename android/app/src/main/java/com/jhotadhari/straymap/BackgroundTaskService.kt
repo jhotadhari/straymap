@@ -100,7 +100,7 @@ class BackgroundTaskService : Service() {
                 "Background tasks",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Shows when a long-running task is active (import, track recording)"
+                description = "Shows when a long-running task is active (import, track recording, downloads)"
             }
             val manager = getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)

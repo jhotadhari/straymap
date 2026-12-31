@@ -11,6 +11,7 @@ import { sprintf } from 'sprintf-js';
 import ButtonHighlight from '../../../../../components/generic/primitives/ButtonHighlight';
 import HintLink from '../../../../../components/generic/primitives/HintLink';
 import ThemeDownloadLinks from '../../ThemeDownloadLinks';
+import MapDownloadButtons from '../../downloads/MapDownloadButtons';
 import { useButtonProps } from '../../../../../compose/useButtonProps';
 
 /**
@@ -29,6 +30,7 @@ import { getDirInfoCacheId } from '../../../../dirs/utils';
 import { removeDirInfoCacheEntry } from '../../../../dirs/slice';
 
 const extensions = ['xml'];
+const DOWNLOAD_LISTS: ['theme'] = ['theme'];
 
 const renderLoadingIndicator = () => <LoadingIndicator />;
 
@@ -156,25 +158,29 @@ const ThemeControl: FC<{
 	}
 
 	return (
-		<FileSourceRowControl
-			AlternativeButton={isFetchingTheme ? renderLoadingIndicator : undefined}
-			label={t('baseMap.theme')}
-			header={t('baseMap.selectTheme')}
-			initialOptionsByPath={initialOptionsByPath}
-			value={profileTemp?.theme}
-			onSelect={handleSelect}
-			After={
-				<ResetCacheButton
-					renderStylesCache={renderStylesCache}
-					isFetchingTheme={isFetchingTheme}
-				/>
-			}
-			extensions={extensions}
-			dirs={appDirs.mapstyles}
-			Info={<ThemeInfo />}
-			filesHeading={sprintf(t('filesIn'), '(.xml)')}
-			noFilesHeading={sprintf(t('noFilesIn'), '(.xml)')}
-		/>
+		<View>
+			<FileSourceRowControl
+				AlternativeButton={isFetchingTheme ? renderLoadingIndicator : undefined}
+				label={t('baseMap.theme')}
+				header={t('baseMap.selectTheme')}
+				initialOptionsByPath={initialOptionsByPath}
+				value={profileTemp?.theme}
+				onSelect={handleSelect}
+				After={
+					<ResetCacheButton
+						renderStylesCache={renderStylesCache}
+						isFetchingTheme={isFetchingTheme}
+					/>
+				}
+				extensions={extensions}
+				dirs={appDirs.mapstyles}
+				Info={<ThemeInfo />}
+				filesHeading={sprintf(t('filesIn'), '(.xml)')}
+				noFilesHeading={sprintf(t('noFilesIn'), '(.xml)')}
+			/>
+
+			<MapDownloadButtons lists={DOWNLOAD_LISTS} />
+		</View>
 	);
 };
 

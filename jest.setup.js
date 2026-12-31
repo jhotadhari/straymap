@@ -387,6 +387,20 @@ jest.mock('./src/specs/NativeBackgroundTaskModule', () => ({
 	},
 }));
 
+// DownloadModule — TurboModule spec not registered in Jest
+jest.mock('./src/specs/NativeDownloadModule', () => ({
+	__esModule: true,
+	default: {
+		download: jest.fn().mockResolvedValue(true),
+		unpack: jest.fn().mockResolvedValue([]),
+		cancel: jest.fn(),
+		getProgress: jest.fn().mockResolvedValue(null),
+		deleteDownload: jest.fn().mockResolvedValue(true),
+		getUsableSpace: jest.fn().mockResolvedValue(1e12),
+		isNetworkMetered: jest.fn().mockResolvedValue(false),
+	},
+}));
+
 // listenerMiddleware — no mock needed; the real module works because
 // its Dev-mode listener is gated by globalThis.shouldLog.dispatchAction (false).
 

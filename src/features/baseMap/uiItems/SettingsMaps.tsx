@@ -17,9 +17,13 @@ import BackgroundMemoryControl from '../components/controls/BackgroundMemoryCont
 import MapScalesControl from '../components/controls/MapScalesControl';
 import MapsDrawerPanelSideControl from '../components/controls/MapsDrawerPanelSideControl';
 import CacheManager from '../components/controls/CacheManager';
+import ListItem from '../../../components/generic/wrapper/ListItem';
+import { useAppDispatch } from '../../../store/hooks';
+import { addUiItemKey } from '../../ui/slice';
 
 const SettingsMaps: FC<{ style?: ViewStyle }> = ({ style }) => {
 	const { t } = useTranslation();
+	const dispatch = useAppDispatch();
 	const [scrollEnabled, setScrollEnabled] = useState(true);
 
 	return (
@@ -56,6 +60,11 @@ const SettingsMaps: FC<{ style?: ViewStyle }> = ({ style }) => {
 			<SettingsSectionHeader
 				title={t('baseMap.sections.memory')}
 				style={styles.header}
+			/>
+			<ListItem
+				title={t('downloads.title')}
+				icon="download"
+				onPress={() => dispatch(addUiItemKey('downloads'))}
 			/>
 			<CacheManager />
 			<BackgroundMemoryControl />

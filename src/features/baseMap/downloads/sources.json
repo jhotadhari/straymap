@@ -1,0 +1,1484 @@
+{
+	"server": "https://ftp.gwdg.de/pub/misc/openstreetmap/openandromaps/",
+	"folders": {
+		"europe": [
+			{
+				"name": "Alps-East.zip",
+				"date": "2026-12-03T06:16",
+				"size": 1496127379
+			},
+			{
+				"name": "Alps-West.zip",
+				"date": "2026-12-02T03:56",
+				"size": 1528270249
+			},
+			{
+				"name": "Alps.zip",
+				"date": "2026-12-02T16:20",
+				"size": 2956822334
+			},
+			{
+				"name": "Andorra.zip",
+				"date": "2026-12-02T05:59",
+				"size": 28196776
+			},
+			{
+				"name": "Austria.zip",
+				"date": "2026-12-02T15:43",
+				"size": 1224758058
+			},
+			{
+				"name": "Azores.zip",
+				"date": "2026-12-02T06:14",
+				"size": 19461883
+			},
+			{
+				"name": "Balkan.zip",
+				"date": "2026-12-03T00:54",
+				"size": 1202110920
+			},
+			{
+				"name": "BalticStates.zip",
+				"date": "2026-12-02T10:14",
+				"size": 478724607
+			},
+			{
+				"name": "Belarus.zip",
+				"date": "2026-12-03T11:27",
+				"size": 455736988
+			},
+			{
+				"name": "Belgium.zip",
+				"date": "2026-12-02T13:26",
+				"size": 655449218
+			},
+			{
+				"name": "Bulgaria.zip",
+				"date": "2026-12-02T16:10",
+				"size": 256055194
+			},
+			{
+				"name": "CanaryIslands.zip",
+				"date": "2026-12-02T16:25",
+				"size": 60807969
+			},
+			{
+				"name": "Corse.zip",
+				"date": "2026-12-02T16:59",
+				"size": 63675400
+			},
+			{
+				"name": "Cyprus.zip",
+				"date": "2026-12-02T17:28",
+				"size": 44712072
+			},
+			{
+				"name": "Czech-Republic.zip",
+				"date": "2026-12-03T02:23",
+				"size": 740195917
+			},
+			{
+				"name": "Denmark.zip",
+				"date": "2026-12-03T07:43",
+				"size": 454986694
+			},
+			{
+				"name": "Estonia.zip",
+				"date": "2026-12-02T11:56",
+				"size": 122212394
+			},
+			{
+				"name": "FaroeIslands.zip",
+				"date": "2026-12-03T08:04",
+				"size": 12856433
+			},
+			{
+				"name": "Finland.zip",
+				"date": "2026-12-03T10:39",
+				"size": 1145913482
+			},
+			{
+				"name": "France-North.zip",
+				"date": "2026-12-02T18:00",
+				"size": 1786277343
+			},
+			{
+				"name": "France-South.zip",
+				"date": "2026-12-03T14:54",
+				"size": 2032008533
+			},
+			{
+				"name": "Great-Britain.zip",
+				"date": "2026-12-03T16:56",
+				"size": 1741905939
+			},
+			{
+				"name": "Greece.zip",
+				"date": "2026-12-03T21:36",
+				"size": 456383843
+			},
+			{
+				"name": "Greenland-Discobay.zip",
+				"date": "2026-12-03T09:27",
+				"size": 349993388
+			},
+			{
+				"name": "Greenland-Nuuk.zip",
+				"date": "2026-12-02T12:50",
+				"size": 144002553
+			},
+			{
+				"name": "Greenland-South.zip",
+				"date": "2026-12-02T14:09",
+				"size": 326845562
+			},
+			{
+				"name": "Hungary.zip",
+				"date": "2026-12-02T07:59",
+				"size": 424402406
+			},
+			{
+				"name": "Iceland.zip",
+				"date": "2026-12-03T11:49",
+				"size": 245877763
+			},
+			{
+				"name": "Ireland.zip",
+				"date": "2026-12-02T16:50",
+				"size": 338030655
+			},
+			{
+				"name": "Italy-North.zip",
+				"date": "2026-12-04T07:12",
+				"size": 1461332989
+			},
+			{
+				"name": "Italy-South.zip",
+				"date": "2026-12-03T22:28",
+				"size": 982055985
+			},
+			{
+				"name": "Latvia.zip",
+				"date": "2026-12-03T13:25",
+				"size": 161071906
+			},
+			{
+				"name": "Lithuania.zip",
+				"date": "2026-12-03T15:33",
+				"size": 248059199
+			},
+			{
+				"name": "Luxembourg.zip",
+				"date": "2026-12-03T16:12",
+				"size": 68852265
+			},
+			{
+				"name": "Madeira.zip",
+				"date": "2026-12-03T16:27",
+				"size": 12300278
+			},
+			{
+				"name": "Mallorca-Ibiza.zip",
+				"date": "2026-12-03T16:58",
+				"size": 36295633
+			},
+			{
+				"name": "Malta.zip",
+				"date": "2026-12-03T17:12",
+				"size": 9217337
+			},
+			{
+				"name": "Netherlands.zip",
+				"date": "2026-12-02T19:43",
+				"size": 891680490
+			},
+			{
+				"name": "Norway-Lofoten.zip",
+				"date": "2026-12-04T08:28",
+				"size": 137796675
+			},
+			{
+				"name": "Norway.zip",
+				"date": "2026-12-02T15:53",
+				"size": 1859032431
+			},
+			{
+				"name": "Poland.zip",
+				"date": "2026-12-04T04:07",
+				"size": 1777723384
+			},
+			{
+				"name": "Portugal.zip",
+				"date": "2026-12-03T21:05",
+				"size": 583803742
+			},
+			{
+				"name": "Pyrenees.zip",
+				"date": "2026-12-04T05:26",
+				"size": 1082154618
+			},
+			{
+				"name": "Romania.zip",
+				"date": "2026-12-02T22:40",
+				"size": 916059353
+			},
+			{
+				"name": "Sardegna.zip",
+				"date": "2026-12-03T22:16",
+				"size": 113891705
+			},
+			{
+				"name": "Scandinavia-NorthEast.zip",
+				"date": "2026-12-04T05:44",
+				"size": 2023447905
+			},
+			{
+				"name": "Scandinavia-SouthWest.zip",
+				"date": "2026-12-03T22:54",
+				"size": 2307621939
+			},
+			{
+				"name": "Sicilia.zip",
+				"date": "2026-12-03T23:30",
+				"size": 199801298
+			},
+			{
+				"name": "Slovakia.zip",
+				"date": "2026-12-03T15:19",
+				"size": 380478322
+			},
+			{
+				"name": "Slovenia.zip",
+				"date": "2026-12-03T20:05",
+				"size": 517369960
+			},
+			{
+				"name": "Spain-Portugal.zip",
+				"date": "2026-12-03T15:03",
+				"size": 1751626482
+			},
+			{
+				"name": "Svalbard.zip",
+				"date": "2026-12-03T21:59",
+				"size": 215559604
+			},
+			{
+				"name": "Sweden.zip",
+				"date": "2026-12-04T06:54",
+				"size": 1377513576
+			},
+			{
+				"name": "Switzerland.zip",
+				"date": "2026-12-04T05:43",
+				"size": 817535172
+			},
+			{
+				"name": "Turkey.zip",
+				"date": "2026-12-04T12:22",
+				"size": 1216492621
+			},
+			{
+				"name": "UK-Ascension.zip",
+				"date": "2026-12-04T06:08",
+				"size": 245569
+			},
+			{
+				"name": "UK-IsleOfMan.zip",
+				"date": "2026-12-04T06:13",
+				"size": 4536936
+			},
+			{
+				"name": "UK-LakeDistrict.zip",
+				"date": "2026-12-04T06:25",
+				"size": 53371812
+			},
+			{
+				"name": "UK-SaintHelena.zip",
+				"date": "2026-12-04T06:35",
+				"size": 576710
+			},
+			{
+				"name": "UK-Scotland.zip",
+				"date": "2026-12-04T09:14",
+				"size": 577419881
+			},
+			{
+				"name": "UK-Shetlands.zip",
+				"date": "2026-12-04T08:21",
+				"size": 34071661
+			},
+			{
+				"name": "UK-Wales.zip",
+				"date": "2026-12-04T09:31",
+				"size": 219352502
+			},
+			{
+				"name": "Ukraine.zip",
+				"date": "2026-12-04T13:04",
+				"size": 1243509323
+			}
+		],
+		"germany": [
+			{
+				"name": "Baden-Wuerttemberg.zip",
+				"date": "2026-12-01T16:09",
+				"size": 782874650
+			},
+			{
+				"name": "Bayern.zip",
+				"date": "2026-12-01T15:47",
+				"size": 806372368
+			},
+			{
+				"name": "Berlin.zip",
+				"date": "2026-12-01T08:38",
+				"size": 60883342
+			},
+			{
+				"name": "Brandenburg.zip",
+				"date": "2026-12-01T10:12",
+				"size": 231795357
+			},
+			{
+				"name": "Germany-Mid.zip",
+				"date": "2026-12-02T02:19",
+				"size": 1635730571
+			},
+			{
+				"name": "Germany-North.zip",
+				"date": "2026-12-02T04:39",
+				"size": 1900667249
+			},
+			{
+				"name": "Germany-South.zip",
+				"date": "2026-12-02T00:57",
+				"size": 1541611892
+			},
+			{
+				"name": "Hamburg.zip",
+				"date": "2026-12-01T09:00",
+				"size": 44091723
+			},
+			{
+				"name": "Hessen.zip",
+				"date": "2026-12-01T12:18",
+				"size": 327025493
+			},
+			{
+				"name": "Mecklenburg-Vorpommern.zip",
+				"date": "2026-12-01T14:07",
+				"size": 155009854
+			},
+			{
+				"name": "Niedersachsen.zip",
+				"date": "2026-12-01T15:58",
+				"size": 531582562
+			},
+			{
+				"name": "Nordrhein-Westfalen.zip",
+				"date": "2026-12-01T21:42",
+				"size": 654203540
+			},
+			{
+				"name": "Rheinland-Pfalz.zip",
+				"date": "2026-12-01T20:54",
+				"size": 378731360
+			},
+			{
+				"name": "Ruegen.zip",
+				"date": "2026-12-02T00:06",
+				"size": 8737112
+			},
+			{
+				"name": "Saarland.zip",
+				"date": "2026-12-01T18:59",
+				"size": 238466582
+			},
+			{
+				"name": "Sachsen-Anhalt.zip",
+				"date": "2026-12-01T21:16",
+				"size": 197908620
+			},
+			{
+				"name": "Sachsen.zip",
+				"date": "2026-12-01T23:49",
+				"size": 243497707
+			},
+			{
+				"name": "Schleswig-Holstein.zip",
+				"date": "2026-12-01T23:49",
+				"size": 151297519
+			},
+			{
+				"name": "Thueringen.zip",
+				"date": "2026-12-01T19:44",
+				"size": 319549233
+			}
+		],
+		"asia": [
+			{
+				"name": "Afghanistan.zip",
+				"date": "2026-10-05T22:53",
+				"size": 917110467
+			},
+			{
+				"name": "Arab-Peninsular.zip",
+				"date": "2026-10-06T01:14",
+				"size": 1231319403
+			},
+			{
+				"name": "Bhutan.zip",
+				"date": "2026-10-05T20:48",
+				"size": 123385039
+			},
+			{
+				"name": "Georgia.zip",
+				"date": "2026-10-05T23:08",
+				"size": 500408290
+			},
+			{
+				"name": "India-North-East.zip",
+				"date": "2026-10-06T03:16",
+				"size": 1298170551
+			},
+			{
+				"name": "India-North-West.zip",
+				"date": "2026-10-06T09:18",
+				"size": 1110907116
+			},
+			{
+				"name": "India-South.zip",
+				"date": "2026-10-06T10:43",
+				"size": 789619170
+			},
+			{
+				"name": "Iran.zip",
+				"date": "2026-10-06T00:19",
+				"size": 1058355534
+			},
+			{
+				"name": "Iraq.zip",
+				"date": "2026-10-06T02:44",
+				"size": 218925021
+			},
+			{
+				"name": "Israel-Syria.zip",
+				"date": "2026-10-05T23:54",
+				"size": 454227718
+			},
+			{
+				"name": "Japan.zip",
+				"date": "2026-10-06T10:38",
+				"size": 1623562182
+			},
+			{
+				"name": "Kazakhstan.zip",
+				"date": "2026-10-06T04:49",
+				"size": 870727395
+			},
+			{
+				"name": "Korea-South.zip",
+				"date": "2026-10-06T03:08",
+				"size": 368640538
+			},
+			{
+				"name": "Kyrgyzstan.zip",
+				"date": "2026-10-06T01:19",
+				"size": 511129511
+			},
+			{
+				"name": "Malaysia-Indonesia-East.zip",
+				"date": "2026-10-06T09:08",
+				"size": 767877581
+			},
+			{
+				"name": "Malaysia-Indonesia-West.zip",
+				"date": "2026-10-06T13:08",
+				"size": 1870260312
+			},
+			{
+				"name": "Maldives.zip",
+				"date": "2026-10-06T01:40",
+				"size": 2598090
+			},
+			{
+				"name": "Mongolia.zip",
+				"date": "2026-10-06T08:37",
+				"size": 813877019
+			},
+			{
+				"name": "Myanmar.zip",
+				"date": "2026-10-06T05:01",
+				"size": 897952358
+			},
+			{
+				"name": "Nepal.zip",
+				"date": "2026-10-06T06:30",
+				"size": 621311545
+			},
+			{
+				"name": "Pakistan.zip",
+				"date": "2026-10-06T03:39",
+				"size": 1044519714
+			},
+			{
+				"name": "Philippines.zip",
+				"date": "2026-10-06T09:12",
+				"size": 575507830
+			},
+			{
+				"name": "SriLanka.zip",
+				"date": "2026-10-06T04:42",
+				"size": 129455026
+			},
+			{
+				"name": "Taiwan.zip",
+				"date": "2026-10-06T14:25",
+				"size": 161067513
+			},
+			{
+				"name": "Tajikistan.zip",
+				"date": "2026-10-06T10:38",
+				"size": 443521469
+			},
+			{
+				"name": "Thailand.zip",
+				"date": "2026-10-06T12:00",
+				"size": 1448982328
+			},
+			{
+				"name": "Turkmenistan.zip",
+				"date": "2026-10-06T09:43",
+				"size": 201722182
+			},
+			{
+				"name": "Uzbekistan.zip",
+				"date": "2026-10-06T11:28",
+				"size": 362314059
+			}
+		],
+		"china": [
+			{
+				"name": "Ch-Beijing-Hebei-Shangdong.zip",
+				"date": "2026-10-04T19:00",
+				"size": 379459071
+			},
+			{
+				"name": "Ch-Guangdong-Hainan.zip",
+				"date": "2026-10-04T23:02",
+				"size": 430388083
+			},
+			{
+				"name": "Ch-Guangxi-Hainan.zip",
+				"date": "2026-10-04T19:22",
+				"size": 534337621
+			},
+			{
+				"name": "Ch-Guizhou-Hunan.zip",
+				"date": "2026-10-04T21:11",
+				"size": 729030055
+			},
+			{
+				"name": "Ch-Heilongjiang-Jilin-Liaoning.zip",
+				"date": "2026-10-04T23:12",
+				"size": 724064654
+			},
+			{
+				"name": "Ch-Henan-Hubei.zip",
+				"date": "2026-10-04T19:13",
+				"size": 422876173
+			},
+			{
+				"name": "Ch-HongKong-Macau.zip",
+				"date": "2026-10-04T19:32",
+				"size": 48258026
+			},
+			{
+				"name": "Ch-Jiangsu-Anhui-Zhejiang.zip",
+				"date": "2026-10-04T19:44",
+				"size": 434369466
+			},
+			{
+				"name": "Ch-Jiangxi-Fujian.zip",
+				"date": "2026-10-04T23:04",
+				"size": 654674851
+			},
+			{
+				"name": "Ch-Mongolia-East.zip",
+				"date": "2026-10-04T20:54",
+				"size": 317506066
+			},
+			{
+				"name": "Ch-Mongolia-West.zip",
+				"date": "2026-10-04T21:45",
+				"size": 235573149
+			},
+			{
+				"name": "Ch-Qinghai-Gansu-Ningxia.zip",
+				"date": "2026-10-04T20:08",
+				"size": 1120059053
+			},
+			{
+				"name": "Ch-Shaanxi-Shanxi.zip",
+				"date": "2026-10-04T22:33",
+				"size": 652717194
+			},
+			{
+				"name": "Ch-Sichuan-Chongqing.zip",
+				"date": "2026-10-04T20:21",
+				"size": 1234577850
+			},
+			{
+				"name": "Ch-Taiwan.zip",
+				"date": "2026-10-04T23:00",
+				"size": 161065637
+			},
+			{
+				"name": "Ch-Tibet.zip",
+				"date": "2026-10-04T20:20",
+				"size": 1329435069
+			},
+			{
+				"name": "Ch-Xinjiang.zip",
+				"date": "2026-10-04T23:03",
+				"size": 1087206299
+			},
+			{
+				"name": "Ch-Yunnan.zip",
+				"date": "2026-10-04T22:56",
+				"size": 954041306
+			}
+		],
+		"russia": [
+			{
+				"name": "Caucasia.zip",
+				"date": "2026-10-09T16:35",
+				"size": 758068582
+			},
+			{
+				"name": "Central.zip",
+				"date": "2026-10-09T19:31",
+				"size": 898644806
+			},
+			{
+				"name": "Chukotka.zip",
+				"date": "2026-10-09T21:52",
+				"size": 492281402
+			},
+			{
+				"name": "Far-East-North.zip",
+				"date": "2026-10-09T17:23",
+				"size": 1064772716
+			},
+			{
+				"name": "Far-East-South-1.zip",
+				"date": "2026-10-09T18:25",
+				"size": 1290469402
+			},
+			{
+				"name": "Far-East-South-2.zip",
+				"date": "2026-10-09T21:30",
+				"size": 1090804494
+			},
+			{
+				"name": "Franz-Josefs-Land.zip",
+				"date": "2026-10-09T18:00",
+				"size": 15585902
+			},
+			{
+				"name": "MOCKBA.zip",
+				"date": "2026-10-09T19:29",
+				"size": 65832147
+			},
+			{
+				"name": "North-West-1.zip",
+				"date": "2026-10-09T21:26",
+				"size": 589968256
+			},
+			{
+				"name": "North-West-2.zip",
+				"date": "2026-10-09T22:28",
+				"size": 297245497
+			},
+			{
+				"name": "North-West-3.zip",
+				"date": "2026-10-09T14:16",
+				"size": 223352784
+			},
+			{
+				"name": "Siberia-North.zip",
+				"date": "2026-10-10T00:45",
+				"size": 378839321
+			},
+			{
+				"name": "Siberia-South.zip",
+				"date": "2026-10-09T22:18",
+				"size": 2136037883
+			},
+			{
+				"name": "Ural-North.zip",
+				"date": "2026-10-09T17:11",
+				"size": 165836580
+			},
+			{
+				"name": "Ural-South.zip",
+				"date": "2026-10-09T14:19",
+				"size": 434977732
+			},
+			{
+				"name": "Volga.zip",
+				"date": "2026-10-09T22:59",
+				"size": 974752253
+			}
+		],
+		"africa": [
+			{
+				"name": "Algeria.zip",
+				"date": "2026-10-05T07:40",
+				"size": 672470445
+			},
+			{
+				"name": "Angola.zip",
+				"date": "2026-10-05T05:50",
+				"size": 378168856
+			},
+			{
+				"name": "Botswana.zip",
+				"date": "2026-10-05T09:15",
+				"size": 122254904
+			},
+			{
+				"name": "BurkinaFaso.zip",
+				"date": "2026-10-05T10:31",
+				"size": 169280816
+			},
+			{
+				"name": "Cameroon.zip",
+				"date": "2026-10-05T06:50",
+				"size": 462100350
+			},
+			{
+				"name": "CapeVerde.zip",
+				"date": "2026-10-05T07:04",
+				"size": 11074632
+			},
+			{
+				"name": "CentralAfricanRep.zip",
+				"date": "2026-10-05T12:21",
+				"size": 290232672
+			},
+			{
+				"name": "Chad.zip",
+				"date": "2026-10-05T05:51",
+				"size": 432224295
+			},
+			{
+				"name": "Congo-Gabon.zip",
+				"date": "2026-10-05T09:01",
+				"size": 360192726
+			},
+			{
+				"name": "Cote-d-Ivoire.zip",
+				"date": "2026-10-05T04:49",
+				"size": 179443556
+			},
+			{
+				"name": "DR-Congo.zip",
+				"date": "2026-10-05T10:18",
+				"size": 1191017538
+			},
+			{
+				"name": "Egypt.zip",
+				"date": "2026-10-05T21:36",
+				"size": 457564032
+			},
+			{
+				"name": "EthiopiaSomalia.zip",
+				"date": "2026-10-05T10:06",
+				"size": 945180678
+			},
+			{
+				"name": "Ghana-Togo-Benin.zip",
+				"date": "2026-10-05T06:06",
+				"size": 356790801
+			},
+			{
+				"name": "Kenya.zip",
+				"date": "2026-10-05T09:44",
+				"size": 534381834
+			},
+			{
+				"name": "LaReunion.zip",
+				"date": "2026-10-05T05:06",
+				"size": 19032637
+			},
+			{
+				"name": "Libya.zip",
+				"date": "2026-10-05T14:12",
+				"size": 409307509
+			},
+			{
+				"name": "Madagascar.zip",
+				"date": "2026-10-05T12:44",
+				"size": 785971831
+			},
+			{
+				"name": "Malawi.zip",
+				"date": "2026-10-05T12:08",
+				"size": 259634480
+			},
+			{
+				"name": "Mali.zip",
+				"date": "2026-10-05T14:14",
+				"size": 367848591
+			},
+			{
+				"name": "Mauritania.zip",
+				"date": "2026-10-05T14:39",
+				"size": 274155219
+			},
+			{
+				"name": "Mauritius.zip",
+				"date": "2026-10-05T12:59",
+				"size": 6539144
+			},
+			{
+				"name": "Morocco.zip",
+				"date": "2026-10-05T15:45",
+				"size": 361927483
+			},
+			{
+				"name": "Mozambique.zip",
+				"date": "2026-10-05T08:36",
+				"size": 550801084
+			},
+			{
+				"name": "Namibia.zip",
+				"date": "2026-10-05T08:27",
+				"size": 195254009
+			},
+			{
+				"name": "Niger.zip",
+				"date": "2026-10-05T15:01",
+				"size": 367564941
+			},
+			{
+				"name": "Nigeria.zip",
+				"date": "2026-10-05T18:17",
+				"size": 827936929
+			},
+			{
+				"name": "Seychelles.zip",
+				"date": "2026-10-05T10:05",
+				"size": 26244035
+			},
+			{
+				"name": "SouthAfrica.zip",
+				"date": "2026-10-05T09:07",
+				"size": 761449099
+			},
+			{
+				"name": "Sudan.zip",
+				"date": "2026-10-05T12:41",
+				"size": 758407985
+			},
+			{
+				"name": "Tanzania.zip",
+				"date": "2026-10-05T15:12",
+				"size": 976723864
+			},
+			{
+				"name": "Tunisia.zip",
+				"date": "2026-10-05T11:30",
+				"size": 146000011
+			},
+			{
+				"name": "Uganda.zip",
+				"date": "2026-10-05T18:40",
+				"size": 727216123
+			},
+			{
+				"name": "WestAfrica.zip",
+				"date": "2026-10-05T12:34",
+				"size": 399848627
+			},
+			{
+				"name": "Zambia.zip",
+				"date": "2026-10-05T16:22",
+				"size": 502202756
+			},
+			{
+				"name": "Zimbabwe.zip",
+				"date": "2026-10-05T15:09",
+				"size": 266425263
+			}
+		],
+		"usa": [
+			{
+				"name": "Alaska.zip",
+				"date": "2026-10-07T14:33",
+				"size": 1379815858
+			},
+			{
+				"name": "Arizona-NewMexico.zip",
+				"date": "2026-10-07T10:21",
+				"size": 710745769
+			},
+			{
+				"name": "California.zip",
+				"date": "2026-10-07T15:31",
+				"size": 1245619705
+			},
+			{
+				"name": "Carolina-Georgia.zip",
+				"date": "2026-10-07T22:02",
+				"size": 870033685
+			},
+			{
+				"name": "Colorado.zip",
+				"date": "2026-10-07T19:47",
+				"size": 499233152
+			},
+			{
+				"name": "Dakota.zip",
+				"date": "2026-10-07T08:11",
+				"size": 212142696
+			},
+			{
+				"name": "Florida.zip",
+				"date": "2026-10-07T11:06",
+				"size": 544771255
+			},
+			{
+				"name": "Hawaii-incl-small-isles.zip",
+				"date": "2026-10-07T08:42",
+				"size": 33109231
+			},
+			{
+				"name": "Hawaii.zip",
+				"date": "2026-10-07T08:27",
+				"size": 29404307
+			},
+			{
+				"name": "Idaho.zip",
+				"date": "2026-10-07T10:54",
+				"size": 492937568
+			},
+			{
+				"name": "Illinois-Missouri.zip",
+				"date": "2026-10-07T10:28",
+				"size": 565985331
+			},
+			{
+				"name": "Indiana-Ohio-Kentucky.zip",
+				"date": "2026-10-07T18:04",
+				"size": 1085525223
+			},
+			{
+				"name": "Maine.zip",
+				"date": "2026-10-07T12:45",
+				"size": 152424393
+			},
+			{
+				"name": "Minnesota-Iowa.zip",
+				"date": "2026-10-07T15:18",
+				"size": 488165544
+			},
+			{
+				"name": "Montana.zip",
+				"date": "2026-10-07T08:04",
+				"size": 445534425
+			},
+			{
+				"name": "Nebraska-Kansas-Oklah.zip",
+				"date": "2026-10-07T11:17",
+				"size": 441278571
+			},
+			{
+				"name": "Nevada.zip",
+				"date": "2026-10-07T12:59",
+				"size": 352705093
+			},
+			{
+				"name": "NewYork-plus-east.zip",
+				"date": "2026-10-07T20:50",
+				"size": 970940338
+			},
+			{
+				"name": "Oregon.zip",
+				"date": "2026-10-07T15:57",
+				"size": 503591566
+			},
+			{
+				"name": "Pensylv-NewJersey.zip",
+				"date": "2026-10-07T22:34",
+				"size": 548325373
+			},
+			{
+				"name": "South-Mid.zip",
+				"date": "2026-10-07T20:37",
+				"size": 829776106
+			},
+			{
+				"name": "Texas.zip",
+				"date": "2026-10-07T18:08",
+				"size": 652679221
+			},
+			{
+				"name": "Utah.zip",
+				"date": "2026-10-07T22:45",
+				"size": 380410255
+			},
+			{
+				"name": "Virg-Maryl-Dela.zip",
+				"date": "2026-10-08T00:32",
+				"size": 757358312
+			},
+			{
+				"name": "Washington.zip",
+				"date": "2026-10-07T20:40",
+				"size": 704270196
+			},
+			{
+				"name": "Wisconsin-Michigan.zip",
+				"date": "2026-10-07T22:08",
+				"size": 825786200
+			},
+			{
+				"name": "Wyoming.zip",
+				"date": "2026-10-07T19:45",
+				"size": 281216453
+			},
+			{
+				"name": "Yellowstone-NP.zip",
+				"date": "2026-10-07T20:33",
+				"size": 153739939
+			}
+		],
+		"canada": [
+			{
+				"name": "Alberta.zip",
+				"date": "2026-10-09T03:32",
+				"size": 799392586
+			},
+			{
+				"name": "British-Columbia-North.zip",
+				"date": "2026-10-09T06:38",
+				"size": 1214051859
+			},
+			{
+				"name": "British-Columbia-South.zip",
+				"date": "2026-10-09T07:17",
+				"size": 1687709929
+			},
+			{
+				"name": "HudsonBay.zip",
+				"date": "2026-10-09T01:06",
+				"size": 549375534
+			},
+			{
+				"name": "Manitoba.zip",
+				"date": "2026-10-09T08:53",
+				"size": 257976509
+			},
+			{
+				"name": "NW-Territories.zip",
+				"date": "2026-10-09T22:39",
+				"size": 975503306
+			},
+			{
+				"name": "NewBrunswick-NovaScotia.zip",
+				"date": "2026-10-09T08:57",
+				"size": 274438435
+			},
+			{
+				"name": "Newfoundland.zip",
+				"date": "2026-10-09T07:21",
+				"size": 140650736
+			},
+			{
+				"name": "Ontario.zip",
+				"date": "2026-10-09T21:28",
+				"size": 1250972342
+			},
+			{
+				"name": "Quebec-North.zip",
+				"date": "2026-10-09T05:21",
+				"size": 963477220
+			},
+			{
+				"name": "Quebec-South.zip",
+				"date": "2026-10-09T05:09",
+				"size": 1110448007
+			},
+			{
+				"name": "Saskatchewan.zip",
+				"date": "2026-10-09T09:47",
+				"size": 233450240
+			},
+			{
+				"name": "Vancouver.zip",
+				"date": "2026-10-09T10:27",
+				"size": 713891269
+			},
+			{
+				"name": "Yukon.zip",
+				"date": "2026-10-09T09:51",
+				"size": 870940879
+			}
+		],
+		"southamerica": [
+			{
+				"name": "Belize.zip",
+				"date": "2026-10-08T05:07",
+				"size": 53752654
+			},
+			{
+				"name": "Bermuda.zip",
+				"date": "2026-10-08T05:09",
+				"size": 1400230
+			},
+			{
+				"name": "Bolivia.zip",
+				"date": "2026-10-08T08:09",
+				"size": 741538840
+			},
+			{
+				"name": "Brasil-Amazonas.zip",
+				"date": "2026-10-08T13:58",
+				"size": 1129122853
+			},
+			{
+				"name": "Brasil-Coast-North.zip",
+				"date": "2026-10-08T12:03",
+				"size": 1171442776
+			},
+			{
+				"name": "Brasil-Coast-South.zip",
+				"date": "2026-10-08T16:40",
+				"size": 1830966437
+			},
+			{
+				"name": "Brasil-Pantanal.zip",
+				"date": "2026-10-08T07:11",
+				"size": 405223943
+			},
+			{
+				"name": "CaribbeanSea.zip",
+				"date": "2026-10-08T10:30",
+				"size": 692526354
+			},
+			{
+				"name": "Chile-Argentina-North.zip",
+				"date": "2026-10-08T11:33",
+				"size": 1143667887
+			},
+			{
+				"name": "Chile-Argentina-South.zip",
+				"date": "2026-10-08T13:53",
+				"size": 1136494686
+			},
+			{
+				"name": "Colombia.zip",
+				"date": "2026-10-08T09:34",
+				"size": 852786796
+			},
+			{
+				"name": "CostaRica.zip",
+				"date": "2026-10-08T10:59",
+				"size": 90410419
+			},
+			{
+				"name": "Cuba.zip",
+				"date": "2026-10-08T11:20",
+				"size": 67251329
+			},
+			{
+				"name": "Easter-Island.zip",
+				"date": "2026-10-08T11:32",
+				"size": 584280
+			},
+			{
+				"name": "Ecuador.zip",
+				"date": "2026-10-08T13:42",
+				"size": 349124758
+			},
+			{
+				"name": "ElSalvador.zip",
+				"date": "2026-10-08T14:15",
+				"size": 125470823
+			},
+			{
+				"name": "Galapagos.zip",
+				"date": "2026-10-08T14:12",
+				"size": 4468500
+			},
+			{
+				"name": "Guatemala.zip",
+				"date": "2026-10-08T13:32",
+				"size": 465636771
+			},
+			{
+				"name": "Guyana-Suriname.zip",
+				"date": "2026-10-08T14:37",
+				"size": 259710630
+			},
+			{
+				"name": "Honduras.zip",
+				"date": "2026-10-08T12:37",
+				"size": 320559195
+			},
+			{
+				"name": "Ile-de-Clipperton.zip",
+				"date": "2026-10-08T12:47",
+				"size": 23385
+			},
+			{
+				"name": "Mexico.zip",
+				"date": "2026-10-08T17:19",
+				"size": 1540730270
+			},
+			{
+				"name": "Middle-America.zip",
+				"date": "2026-10-08T15:57",
+				"size": 705840774
+			},
+			{
+				"name": "Nicaragua.zip",
+				"date": "2026-10-08T08:02",
+				"size": 173758000
+			},
+			{
+				"name": "Panama.zip",
+				"date": "2026-10-08T08:37",
+				"size": 138871908
+			},
+			{
+				"name": "Paraguay.zip",
+				"date": "2026-10-08T16:02",
+				"size": 269144824
+			},
+			{
+				"name": "Peru-Ecuador.zip",
+				"date": "2026-10-08T13:57",
+				"size": 1357873812
+			},
+			{
+				"name": "South-Georgia.zip",
+				"date": "2026-10-08T14:17",
+				"size": 11120194
+			},
+			{
+				"name": "Uruguay.zip",
+				"date": "2026-10-08T15:20",
+				"size": 168513094
+			},
+			{
+				"name": "Venezuela.zip",
+				"date": "2026-10-08T19:48",
+				"size": 591033518
+			}
+		],
+		"oceania": [
+			{
+				"name": "Australia-NSW-VIC.zip",
+				"date": "2026-10-06T18:40",
+				"size": 586140775
+			},
+			{
+				"name": "Australia-NT.zip",
+				"date": "2026-10-06T15:51",
+				"size": 144912803
+			},
+			{
+				"name": "Australia-QLD.zip",
+				"date": "2026-10-06T20:49",
+				"size": 394310463
+			},
+			{
+				"name": "Australia-South.zip",
+				"date": "2026-10-06T16:31",
+				"size": 157317116
+			},
+			{
+				"name": "Australia-Tasmania.zip",
+				"date": "2026-10-06T17:12",
+				"size": 200574065
+			},
+			{
+				"name": "Australia-WestNorth.zip",
+				"date": "2026-10-06T16:58",
+				"size": 193882552
+			},
+			{
+				"name": "Australia-WestSouth.zip",
+				"date": "2026-10-06T16:33",
+				"size": 154485070
+			},
+			{
+				"name": "ChathamIslands.zip",
+				"date": "2026-10-06T18:55",
+				"size": 1077824
+			},
+			{
+				"name": "Guam.zip",
+				"date": "2026-10-06T19:00",
+				"size": 3317180
+			},
+			{
+				"name": "Micronesia.zip",
+				"date": "2026-10-06T19:10",
+				"size": 38627748
+			},
+			{
+				"name": "NewZealand.zip",
+				"date": "2026-10-06T21:26",
+				"size": 494309777
+			},
+			{
+				"name": "Papua-New-Guinea.zip",
+				"date": "2026-10-06T18:14",
+				"size": 374045296
+			},
+			{
+				"name": "Polynesian-Isles.zip",
+				"date": "2026-10-06T20:51",
+				"size": 39581341
+			},
+			{
+				"name": "Samoa.zip",
+				"date": "2026-10-06T16:02",
+				"size": 4352420
+			},
+			{
+				"name": "SeaEastOfAustralia.zip",
+				"date": "2026-10-06T16:22",
+				"size": 100948290
+			}
+		],
+		"world": [
+			{
+				"name": "OAM-W1-7-AF8-11-J80.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 1400594432
+			},
+			{
+				"name": "OAM-W1-7-AP8-11-J80.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 1479151616
+			},
+			{
+				"name": "OAM-W1-7-AS8-11-J80.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 4323790848
+			},
+			{
+				"name": "OAM-W1-7-D-Alps8-13-J70.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 3335680000
+			},
+			{
+				"name": "OAM-W1-7-D8-13-J70.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 1763164160
+			},
+			{
+				"name": "OAM-W1-7-EP8-12-J80.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 5352292352
+			},
+			{
+				"name": "OAM-W1-7-EPMENA8-11-J80.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 3568889856
+			},
+			{
+				"name": "OAM-W1-7-NA8-11-J80.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 3333214208
+			},
+			{
+				"name": "OAM-W1-7-SA8-11-J80.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 1645993984
+			},
+			{
+				"name": "OAM-W1-8-AF9-12-J80.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 4536324096
+			},
+			{
+				"name": "OAM-W1-8-AP9-12-J80.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 5036851200
+			},
+			{
+				"name": "OAM-W1-8-AS-SE9-12-J80.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 5826158592
+			},
+			{
+				"name": "OAM-W1-8-AS-SW9-12-J80.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 5880922112
+			},
+			{
+				"name": "OAM-W1-8-EPlarge9-12-J80.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 8306151424
+			},
+			{
+				"name": "OAM-W1-8-EPmid9-13-J70.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 17016233984
+			},
+			{
+				"name": "OAM-W1-8-NA9-12-J80.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 8069275648
+			},
+			{
+				"name": "OAM-W1-8-NA9-13-J70.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 13039357952
+			},
+			{
+				"name": "OAM-W1-8-SA9-12-J80.mbtiles",
+				"date": "2026-09-01T13:26",
+				"size": 5440475136
+			},
+			{
+				"name": "OAM-World-1-10-J80.zip",
+				"date": "2026-09-01T13:32",
+				"size": 3025588241
+			},
+			{
+				"name": "OAM-World-1-11-J80.zip",
+				"date": "2026-09-01T13:35",
+				"size": 8214595852
+			},
+			{
+				"name": "OAM-World-1-8-J80.zip",
+				"date": "2026-09-01T13:31",
+				"size": 327196527
+			},
+			{
+				"name": "OAM-World-1-8-min-J80.zip",
+				"date": "2026-09-01T13:31",
+				"size": 266749905
+			},
+			{
+				"name": "OAM-World-1-9-J80.zip",
+				"date": "2026-09-01T13:31",
+				"size": 935889596
+			}
+		],
+		"theme": [
+			{
+				"name": "Elevate.zip",
+				"date": "2026-08-08T12:37",
+				"size": 544064
+			}
+		]
+	}
+}

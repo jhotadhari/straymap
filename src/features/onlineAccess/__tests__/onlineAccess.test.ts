@@ -101,6 +101,22 @@ describe('findUndeclaredUrls', () => {
 	});
 });
 
+describe('download sources', () => {
+	const featuresWithSources = fs
+		.readdirSync(featuresDir)
+		.filter((dir) => fs.existsSync(path.join(featuresDir, dir, 'downloads/sources.json')));
+
+	it('include those of baseMap', () => {
+		expect(featuresWithSources).toContain('baseMap');
+	});
+
+	it.each(featuresWithSources)('of %s only use servers that it declares', (dir) => {
+		const { server } = require(path.join(featuresDir, dir, 'downloads/sources.json'));
+
+		expect(findUndeclaredUrls([server], features[dir]!.onlineAccess ?? [])).toEqual([]);
+	});
+});
+
 describe('privacy table', () => {
 	const t = (key: string) => (key === 'purpose' ? 'a | b' : key);
 

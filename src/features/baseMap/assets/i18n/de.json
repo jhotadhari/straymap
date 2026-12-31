@@ -164,6 +164,48 @@
 		"rasterTiles": {
 			"purpose": "Online-Kartenebene (Rasterkacheln)",
 			"sends": "Kartenausschnitt und Zoomstufe, die du ansiehst"
+		},
+		"mapDownloads": {
+			"purpose": "Listen und Downloads von Karten und dem Elevate-Theme",
+			"sends": "welche Liste du öffnest und welche Datei du herunterlädst"
+		}
+	},
+	"downloads": {
+		"search": "Suchen",
+		"licence": "Lizenz",
+		"donate": "An OpenAndroMaps spenden",
+		"done": "%s ist heruntergeladen.",
+		"askLayer": "Als Ebene hinzufügen?",
+		"askProfile": "Ein Profil damit anlegen?",
+		"yes": "Ja",
+		"no": "Nein",
+		"group": {
+			"europe": "Europa",
+			"germany": "Deutschland",
+			"asia": "Asien und Naher Osten",
+			"china": "China",
+			"russia": "Russland",
+			"africa": "Afrika",
+			"usa": "USA",
+			"canada": "Kanada",
+			"southamerica": "Süd- und Mittelamerika",
+			"oceania": "Australien, Neuseeland, Ozeanien",
+			"world": "Übersichtskarten"
+		},
+		"button": {
+			"maps": "Karte herunterladen",
+			"world": "Weltkarte herunterladen",
+			"theme": "Elevate-Theme herunterladen"
+		},
+		"state": {
+			"notInstalled": "nicht installiert",
+			"downloading": "wird heruntergeladen",
+			"installed": "installiert",
+			"newer": "neuere Version"
+		},
+		"attribution": {
+			"oam": "Karten und Theme von OpenAndroMaps (CC BY-NC-ND 4.0). Kartendaten © OpenStreetMap-Mitwirkende.",
+			"world": "Weltkarten von Michael Bechtold (CC BY-SA)."
 		}
 	}
 }

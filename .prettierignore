@@ -23,4 +23,4 @@
 !transformer/**/*
 
 # exclude CLAUDE.md files.
-**/CLAUDE.md
+**/CLAUDE.md**/__fixtures__/

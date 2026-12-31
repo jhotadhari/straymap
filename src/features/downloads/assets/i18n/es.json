@@ -1,0 +1,31 @@
+{
+	"title": "Descargas",
+	"queue": "Descargas en curso",
+	"queueEmpty": "No hay descargas en curso.",
+	"installed": "Instalado",
+	"installedEmpty": "Todavía no se ha descargado nada.",
+	"storage": "Almacenamiento",
+	"sdCard": "Tarjeta SD",
+	"chooseStorage": "¿Dónde se guardan las descargas?",
+	"storageFree": "%s: %s libres",
+	"metered": "Usas una conexión de uso medido, por ejemplo datos móviles. La descarga ocupa %s.",
+	"spaceShort": "Queda poco espacio: se necesitan unos %s y hay %s libres.",
+	"downloadAnyway": "Descargar de todos modos",
+	"blocked": "Las descargas no empiezan porque «No conectarse nunca» está activado.",
+	"continue": "Continuar",
+	"status": {
+		"queued": "En espera",
+		"downloading": "Descargando",
+		"unpacking": "Descomprimiendo",
+		"interrupted": "Interrumpida",
+		"failed": "Fallida"
+	},
+	"error": {
+		"NETWORK": "Se cortó la conexión.",
+		"HTTP": "El servidor no envió el archivo.",
+		"NO_SPACE": "No hay espacio suficiente.",
+		"BROKEN_ZIP": "El archivo descargado está dañado.",
+		"UNSAFE_ENTRY": "El archivo descargado tiene entradas inseguras.",
+		"FILE": "No se pudo escribir el archivo."
+	}
+}

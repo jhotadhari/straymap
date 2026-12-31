@@ -164,6 +164,48 @@
 		"rasterTiles": {
 			"purpose": "Online map layer (raster tiles)",
 			"sends": "the map area and zoom level you look at"
+		},
+		"mapDownloads": {
+			"purpose": "Lists and downloads of maps and the Elevate theme",
+			"sends": "which list you open and which file you download"
+		}
+	},
+	"downloads": {
+		"search": "Search",
+		"licence": "Licence",
+		"donate": "Donate to OpenAndroMaps",
+		"done": "%s is downloaded.",
+		"askLayer": "Add it as a layer?",
+		"askProfile": "Create a profile with it?",
+		"yes": "Yes",
+		"no": "No",
+		"group": {
+			"europe": "Europe",
+			"germany": "Germany",
+			"asia": "Asia and Middle East",
+			"china": "China",
+			"russia": "Russia",
+			"africa": "Africa",
+			"usa": "USA",
+			"canada": "Canada",
+			"southamerica": "South and Middle America",
+			"oceania": "Australia, New Zealand, Oceania",
+			"world": "General Maps"
+		},
+		"button": {
+			"maps": "Download a map",
+			"world": "Download a world map",
+			"theme": "Download the Elevate theme"
+		},
+		"state": {
+			"notInstalled": "not installed",
+			"downloading": "downloading",
+			"installed": "installed",
+			"newer": "newer version"
+		},
+		"attribution": {
+			"oam": "Maps and theme by OpenAndroMaps (CC BY-NC-ND 4.0). Map data © OpenStreetMap contributors.",
+			"world": "World maps by Michael Bechtold (CC BY-SA)."
 		}
 	}
 }

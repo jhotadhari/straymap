@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 /**
  * Internal dependencies
  */
+import MapDownloadButtons from '../../components/downloads/MapDownloadButtons';
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
 import { setLayerTemp } from '../../slice';
 import ModalWrapper from '../../../../components/generic/wrapper/ModalWrapper';
@@ -19,6 +20,8 @@ import { selectSideForKey } from '../../../drawers/selectors';
 import { setUiItemKeys } from '../../../ui/slice';
 import { getNewLayer } from '../../utils';
 import InfoLabelRow from '../../../../components/generic/infoWrapper/InfoLabelRow';
+
+const LISTS: ['maps'] = ['maps'];
 
 const NoLayersHintModal: FC<{ layersLength: number }> = ({ layersLength }) => {
 	const dispatch = useAppDispatch();
@@ -65,6 +68,7 @@ const NoLayersHintModal: FC<{ layersLength: number }> = ({ layersLength }) => {
 				>
 					{t('baseMap.noLayersHintBody')}
 				</ButtonHighlight>
+				<MapDownloadButtons lists={LISTS} />
 			</View>
 
 			<InfoLabelRow

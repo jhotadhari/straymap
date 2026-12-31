@@ -21,6 +21,7 @@
     "typecheck": "tsc",
     "sortI18n": "node scripts/sortI18n/index.js",
     "onlineAccessTable": "node scripts/onlineAccessTable/index.js",
+    "downloadSources": "node scripts/downloadSources/index.js",
     "buildIcons": "node scripts/buildIcons/index.js",
     "organizeImports": "node scripts/organizeImports/index.js",
     "test": "jest",

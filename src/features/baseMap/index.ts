@@ -11,6 +11,7 @@ import SettingsMaps from './uiItems/SettingsMaps';
 import BaseMap from './mapComponents/BaseMap/index';
 import MapLayersAttribution from './mapComponents/MapLayersAttribution';
 import onlineAccess from './onlineAccess';
+import CompletedDownloadPrompt from './components/downloads/CompletedDownloadPrompt';
 import mapsDrawerItem from './drawerPanels/maps';
 import BaseMapIcon from './components/BaseMapIcon';
 
@@ -38,6 +39,13 @@ export default {
 			key: 'baseMap',
 			Component: BaseMap,
 			priority: 100,
+		},
+	],
+	appOverlays: [
+		{
+			key: 'completedDownload',
+			Component: CompletedDownloadPrompt,
+			priority: 500,
 		},
 	],
 	mapCornerComponents: [

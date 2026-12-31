@@ -8,6 +8,7 @@ import dashboard from './dashboard';
 import dbLoader from './dbLoader';
 import dirs from './dirs';
 import drawers from './drawers';
+import downloads from './downloads';
 import bottomDrawer from './bottomDrawer';
 import chart from './chart';
 import general from './general';
@@ -33,6 +34,7 @@ const features = {
 	dbLoader,
 	dirs,
 	drawers,
+	downloads,
 	bottomDrawer,
 	chart,
 	general,

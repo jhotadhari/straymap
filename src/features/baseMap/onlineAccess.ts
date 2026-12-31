@@ -11,6 +11,13 @@ const onlineAccess: OnlineAccessEntry[] = [
 		when: 'whileOn',
 		sends: 'baseMap.onlineAccess.rasterTiles.sends',
 	},
+	{
+		key: 'mapDownloads',
+		purpose: 'baseMap.onlineAccess.mapDownloads.purpose',
+		server: 'ftp.gwdg.de',
+		when: 'tap',
+		sends: 'baseMap.onlineAccess.mapDownloads.sends',
+	},
 ];
 
 export default onlineAccess;

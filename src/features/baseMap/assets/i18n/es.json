@@ -164,6 +164,48 @@
 		"rasterTiles": {
 			"purpose": "Capa de mapa en línea (teselas ráster)",
 			"sends": "la zona del mapa y el nivel de zoom que miras"
+		},
+		"mapDownloads": {
+			"purpose": "Listas y descargas de mapas y del tema Elevate",
+			"sends": "qué lista abres y qué archivo descargas"
+		}
+	},
+	"downloads": {
+		"search": "Buscar",
+		"licence": "Licencia",
+		"donate": "Donar a OpenAndroMaps",
+		"done": "%s se ha descargado.",
+		"askLayer": "¿Añadirlo como capa?",
+		"askProfile": "¿Crear un perfil con él?",
+		"yes": "Sí",
+		"no": "No",
+		"group": {
+			"europe": "Europa",
+			"germany": "Alemania",
+			"asia": "Asia y Oriente Medio",
+			"china": "China",
+			"russia": "Rusia",
+			"africa": "África",
+			"usa": "EE. UU.",
+			"canada": "Canadá",
+			"southamerica": "Sudamérica y Centroamérica",
+			"oceania": "Australia, Nueva Zelanda, Oceanía",
+			"world": "Mapas generales"
+		},
+		"button": {
+			"maps": "Descargar un mapa",
+			"world": "Descargar un mapa del mundo",
+			"theme": "Descargar el tema Elevate"
+		},
+		"state": {
+			"notInstalled": "no instalado",
+			"downloading": "descargando",
+			"installed": "instalado",
+			"newer": "versión más nueva"
+		},
+		"attribution": {
+			"oam": "Mapas y tema de OpenAndroMaps (CC BY-NC-ND 4.0). Datos del mapa © colaboradores de OpenStreetMap.",
+			"world": "Mapas del mundo de Michael Bechtold (CC BY-SA)."
 		}
 	}
 }

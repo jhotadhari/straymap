@@ -1,0 +1,202 @@
+/**
+ * The queue of downloads, with the real reducer and faked native code.
+ */
+
+/**
+ * Internal dependencies
+ */
+import reducer, { enqueue, finishItem, removeItem, restore, updateItem } from '../slice';
+import { createRunner, RunnerNative } from '../runner';
+import type { DownloadJob } from '../types';
+
+const VOLUME = '/storage/emulated/0/media';
+
+const job = (id: string, kind: DownloadJob['kind'] = 'zip'): DownloadJob => ({
+	id,
+	title: id,
+	url: `https://example.org/${id}.zip`,
+	kind,
+	folder: 'mapfiles',
+	date: '2026-12-02T05:59',
+	size: 10,
+	category: 'map',
+});
+
+const setup = (native: Partial<RunnerNative> = {}) => {
+	let state = reducer(undefined, { type: 'init' });
+	let isBlocked = false;
+	const calls: string[] = [];
+	const fake: RunnerNative = {
+		download: jest.fn(async (id) => calls.push(`download ${id}`)),
+		unpack: jest.fn(async (id) => {
+			calls.push(`unpack ${id}`);
+			return [`${VOLUME}/mapfiles/${id}.map`];
+		}),
+		cancel: jest.fn(),
+		deleteDownload: jest.fn(async () => true),
+		...native,
+	};
+	const end = jest.fn(async () => {});
+	const runner = createRunner({
+		native: fake,
+		getItems: () => state.items,
+		isBlocked: () => isBlocked,
+		update: (changes) => (state = reducer(state, updateItem(changes))),
+		remove: (id) => (state = reducer(state, removeItem(id))),
+		finish: (record) => (state = reducer(state, finishItem(record))),
+		startTask: async () => ({ taskId: 1, end }),
+	});
+	return {
+		runner,
+		native: fake,
+		calls,
+		end,
+		add: (j: DownloadJob) => (state = reducer(state, enqueue({ job: j, volume: VOLUME }))),
+		block: () => (isBlocked = true),
+		state: () => state,
+	};
+};
+
+/** A native call that waits until the test settles it. */
+const pending = <T>() => {
+	let resolve!: (value: T) => void;
+	let reject!: (reason: unknown) => void;
+	const promise = new Promise<T>((res, rej) => {
+		resolve = res;
+		reject = rej;
+	});
+	return { promise, resolve, reject };
+};
+
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+describe('the download queue', () => {
+	it('downloads and unpacks one after the other', async () => {
+		const t = setup();
+		t.add(job('a'));
+		t.add(job('b', 'file'));
+
+		await t.runner.run();
+
+		expect(t.calls).toEqual([
+			'download a',
+			'unpack a',
+			'download b',
+		]);
+		expect(t.state().items).toEqual([]);
+		expect(t.state().completed).toEqual(['a', 'b']);
+		expect(t.state().installed.a?.paths).toEqual([`${VOLUME}/mapfiles/a.map`]);
+		expect(t.native.deleteDownload).toHaveBeenCalledTimes(1);
+		expect(t.end).toHaveBeenCalledTimes(2);
+	});
+
+	it('does not add a download twice', () => {
+		const t = setup();
+		t.add(job('a'));
+		t.add(job('a'));
+
+		expect(t.state().items).toHaveLength(1);
+	});
+
+	it('keeps a broken download to be continued', async () => {
+		const download = jest.fn().mockRejectedValueOnce({ code: 'NETWORK' });
+		const t = setup({ download });
+		t.add(job('a'));
+
+		await t.runner.run();
+
+		expect(t.state().items[0]).toMatchObject({ status: 'interrupted', error: 'NETWORK' });
+		expect(t.native.deleteDownload).not.toHaveBeenCalled();
+
+		download.mockResolvedValue(true);
+		t.add(job('a'));
+		await t.runner.run();
+
+		expect(t.state().installed.a).toBeDefined();
+	});
+
+	it('only unpacks again when the download was complete', async () => {
+		const unpack = jest.fn().mockRejectedValueOnce({ code: 'NO_SPACE' });
+		const t = setup({ unpack });
+		t.add(job('a'));
+
+		await t.runner.run();
+
+		expect(t.state().items[0]).toMatchObject({
+			status: 'failed',
+			error: 'NO_SPACE',
+			isDownloaded: true,
+		});
+	});
+
+	it('deletes a broken zip', async () => {
+		const t = setup({ unpack: jest.fn().mockRejectedValue({ code: 'BROKEN_ZIP' }) });
+		t.add(job('a'));
+
+		await t.runner.run();
+
+		expect(t.native.deleteDownload).toHaveBeenCalled();
+		expect(t.state().items[0]).toMatchObject({ status: 'failed', isDownloaded: false });
+	});
+
+	it('deletes what a cancelled download has', async () => {
+		const call = pending<unknown>();
+		const t = setup({ download: jest.fn(() => call.promise) });
+		t.add(job('a'));
+		const running = t.runner.run();
+		await tick();
+
+		await t.runner.cancel('a');
+		expect(t.native.cancel).toHaveBeenCalledWith('a');
+		call.reject({ code: 'CANCELLED' });
+		await running;
+
+		expect(t.state().items).toEqual([]);
+		expect(t.state().installed).toEqual({});
+		expect(t.native.deleteDownload).toHaveBeenCalled();
+	});
+
+	it('interrupts everything, keeping what is there', async () => {
+		const call = pending<unknown>();
+		const t = setup({ download: jest.fn(() => call.promise) });
+		t.add(job('a'));
+		t.add(job('b'));
+		const running = t.runner.run();
+		await tick();
+
+		t.block();
+		t.runner.interrupt();
+		call.reject({ code: 'CANCELLED' });
+		await running;
+
+		expect(t.state().items.map(({ status }) => status)).toEqual([
+			'interrupted',
+			'interrupted',
+		]);
+		expect(t.native.deleteDownload).not.toHaveBeenCalled();
+	});
+
+	it('starts nothing while blocked', async () => {
+		const t = setup();
+		t.add(job('a'));
+		t.block();
+
+		await t.runner.run();
+
+		expect(t.native.download).not.toHaveBeenCalled();
+	});
+
+	it('does not go on by itself after a start of the app', () => {
+		const state = reducer(
+			undefined,
+			restore({
+				items: [
+					{ job: job('a'), volume: VOLUME, status: 'downloading' },
+					{ job: job('b'), volume: VOLUME, status: 'failed' },
+				],
+			})
+		);
+
+		expect(state.items.map(({ status }) => status)).toEqual(['interrupted', 'failed']);
+	});
+});

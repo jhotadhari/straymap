@@ -191,6 +191,13 @@ under memory pressure (`wm_destroy_activity … low-mem`).
 | `HgtControl.tsx`              | Row for the global elevation files, with a warning icon while none are set.                                      |
 | `CacheManager.tsx`            | Accordion listing all cache directories with sizes, layer associations, and delete buttons.                      |
 
+## Downloads (`downloads/`, `components/downloads/`)
+
+Maps, world maps and the Elevate theme of OpenAndroMaps. `files.ts` says which files of the server are offered (also
+used by `yarn downloadSources`, which writes `sources.json`). Size and date are read again when a list is opened.
+The files are offered unchanged, with author, licence and donation link. `apply.ts` adds a layer or profile afterwards
+without replacing a choice of the user.
+
 ## Gotchas
 
 - **`selectLayerTemp` cast to `LayerConfig`** — the selector fills defaults and returns the result as `LayerConfig` via `as LayerConfig` because `fillLayerConfigOptionsWithDefaults` returns a generic options type that the compiler can't prove is the full `LayerConfig`. This is safe — all required fields are present.
