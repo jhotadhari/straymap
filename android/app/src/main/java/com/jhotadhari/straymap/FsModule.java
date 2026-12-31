@@ -21,6 +21,7 @@ import org.apache.commons.io.FileUtils;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.FileVisitOption;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,6 +30,7 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -246,7 +248,8 @@ public class FsModule extends NativeFsModuleSpec {
 	protected void walkSizes( File start, MatchExtensionsPredicate filter, WritableArray paths, WritableArray sizes ) throws IOException {
 		if ( !isAtLeastO() || !start.isDirectory() ) return;
 		Path root = start.toPath();
-		Files.walkFileTree( root, new SimpleFileVisitor<Path>() {
+		// Linked folders are read, too, as getInfo does; a loop ends in visitFileFailed.
+		Files.walkFileTree( root, EnumSet.of( FileVisitOption.FOLLOW_LINKS ), Integer.MAX_VALUE, new SimpleFileVisitor<Path>() {
 			private boolean isHidden( Path path ) {
 				return !path.equals( root ) && path.getFileName().toString().startsWith( "." );
 			}

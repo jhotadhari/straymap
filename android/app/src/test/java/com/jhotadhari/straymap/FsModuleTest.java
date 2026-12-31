@@ -578,6 +578,21 @@ public class FsModuleTest {
 		verify(count).resolve(2);
 	}
 
+	@Test
+	public void listFileSizes_readsLinkedFolders() throws Exception {
+		File other = tempFolder.newFolder("other");
+		assertTrue(new File(other, "a.hgt").createNewFile());
+		File dir = tempFolder.newFolder("sizes");
+		java.nio.file.Files.createSymbolicLink(new File(dir, "link").toPath(), other.toPath());
+		Promise promise = mock(Promise.class);
+
+		createModule().listFileSizes(dir.getAbsolutePath(), JavaOnlyArray.of("hgt"), promise);
+
+		ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
+		verify(promise, timeout(TIMEOUT_MS)).resolve(captor.capture());
+		assertEquals(1, ((ReadableMap) captor.getValue()).getArray("paths").size());
+	}
+
 	// ---------------------------------------------------------------------------
 	// deleteDir
 	// ---------------------------------------------------------------------------

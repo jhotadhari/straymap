@@ -196,12 +196,9 @@ const DemDownload: FC = () => {
 			</View>
 
 			{neverGoOnline && <Text>{t('downloads.blocked')}</Text>}
+			{/* The folder that is searched for tiles. */}
 			<OwnFilesHint
-				folder={
-					hgtDirPath?.startsWith('/')
-						? hgtDirPath
-						: getFolder(volumes, 'dem', chosenVolume)
-				}
+				folder={target.dirs[0] ?? getFolder(volumes, 'dem')}
 				text="dem.ownFiles"
 			/>
 			{target.isChosenUnusable && <Text>{t('dem.chosenUnusable')}</Text>}
