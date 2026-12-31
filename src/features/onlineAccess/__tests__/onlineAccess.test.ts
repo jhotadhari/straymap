@@ -21,7 +21,8 @@ import { get, mapValues } from 'lodash-es';
 import features from '../../index';
 import { FeatureRegistry } from '../../FeatureRegistry';
 import { buildPrivacyTable, replacePrivacyTable } from '../privacyTable';
-import { findUndeclaredUrls } from '../utils';
+import { findUndeclaredUrls, getRedirectHosts } from '../utils';
+import { getEntries, shippedFiles } from '../../baseMap/downloads/catalog';
 import type { OnlineAccessEntry } from '../types';
 
 const root = path.resolve(__dirname, '../../../..');
@@ -114,6 +115,39 @@ describe('download sources', () => {
 		const { server } = require(path.join(featuresDir, dir, 'downloads/sources.json'));
 
 		expect(findUndeclaredUrls([server], features[dir]!.onlineAccess ?? [])).toEqual([]);
+	});
+});
+
+describe('download files', () => {
+	it.each([
+		'maps',
+		'world',
+		'theme',
+	] as const)('of the %s list are all on declared servers', (list) => {
+		const urls = getEntries(list, shippedFiles).map(({ job }) => job.url);
+
+		expect(urls.length).toBeGreaterThan(0);
+		expect(findUndeclaredUrls(urls, features.baseMap!.onlineAccess ?? [])).toEqual([]);
+	});
+});
+
+describe('redirects', () => {
+	const declared = [{ ...entry('example.org'), redirectsTo: ['files.example.net'] }, entry(null)];
+
+	it('are allowed to what the entry of the server declares', () => {
+		expect(getRedirectHosts('https://example.org/a.zip', declared)).toEqual([
+			'files.example.net',
+		]);
+	});
+
+	it('are not allowed for other servers', () => {
+		expect(getRedirectHosts('https://other.org/a.zip', declared)).toEqual([]);
+	});
+
+	it('are in the privacy table', () => {
+		const table = buildPrivacyTable(declared, (key) => key);
+
+		expect(table).toContain('`example.org` (onlineAccess.passesOnTo `files.example.net`)');
 	});
 });
 

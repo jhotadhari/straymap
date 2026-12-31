@@ -17,3 +17,11 @@ export const findUndeclaredUrls = (
 		return !host || !servers.has(host);
 	});
 };
+
+/** The other hosts that the server of an address is declared to pass it on to. */
+export const getRedirectHosts = (url: string, entries: readonly OnlineAccessEntry[]): string[] => {
+	const host = /^https:\/\/([^/?#]+)/.exec(url)?.[1];
+	return entries.flatMap(({ server, redirectsTo }) =>
+		server === host ? (redirectsTo ?? []) : []
+	);
+};

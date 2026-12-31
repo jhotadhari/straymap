@@ -21,6 +21,7 @@ import {
 	shippedFiles,
 } from '../downloads/catalog';
 import { FOLDERS, selectFiles } from '../downloads/files';
+import { THEMES } from '../downloads/themes';
 
 const listing = fs.readFileSync(
 	path.join(__dirname, '../../downloads/__fixtures__/listing.html'),
@@ -134,6 +135,45 @@ describe('a map with the Elevate theme', () => {
 
 	it('is just the map without the tick', () => {
 		expect(ids(getMapRequest(map, undefined, 'notInstalled').jobs)).toEqual([map.id]);
+	});
+});
+
+describe('the theme list', () => {
+	const other = {
+		name: 'Other',
+		mainFile: 'Other.xml',
+		author: 'Someone',
+		licence: 'CC BY-NC-SA 4.0',
+		licenceUrl: 'https://example.org/licence',
+		linkUrl: 'https://example.org/project',
+		file: { url: 'https://example.org/releases/Other.zip', size: 5, date: '2027-01-01T00:00' },
+	};
+	const entries = getEntries('theme', shippedFiles, [...THEMES, other]);
+
+	it('holds themes from different servers', () => {
+		expect(entries.map(({ job }) => job.title)).toEqual(['Elevate', 'Other']);
+		expect(entries[1]).toMatchObject({
+			installedName: 'Other.xml',
+			job: {
+				id: 'themes/Other',
+				url: other.file.url,
+				folder: 'mapstyles',
+				category: 'theme',
+				mainFile: 'Other.xml',
+			},
+		});
+	});
+
+	it('has author, licence and link for each', () => {
+		expect(entries.map(({ theme }) => theme?.author)).toEqual([
+			'Tobias Kühn, OpenAndroMaps',
+			'Someone',
+		]);
+		for (const { theme } of entries) {
+			expect(theme?.licence).toBeTruthy();
+			expect(theme?.licenceUrl).toMatch(/^https:/);
+			expect(theme?.linkUrl).toMatch(/^https:/);
+		}
 	});
 });
 

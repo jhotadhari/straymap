@@ -52,6 +52,7 @@ const setup = (native: Partial<RunnerNative> = {}) => {
 		remove: (ids) => (state = reducer(state, removeItems(ids))),
 		interruptItems: (ids, error) => (state = reducer(state, interruptItems({ ids, error }))),
 		finish: (record) => (state = reducer(state, finishItem(record))),
+		getRedirectHosts: (url) => [`files.of.${url.split('/')[2]}`],
 		startTask: async () => ({ taskId: 1, setTitle: async () => {}, end }),
 	});
 	return {
@@ -97,6 +98,21 @@ describe('the download queue', () => {
 		expect(t.native.deleteDownload).toHaveBeenCalledTimes(1);
 		// One notification for the whole queue.
 		expect(t.end).toHaveBeenCalledTimes(1);
+	});
+
+	it('tells which other hosts may answer', async () => {
+		const t = setup();
+		t.add(job('a'));
+
+		await t.runner.run();
+
+		expect(t.native.download).toHaveBeenCalledWith(
+			'a',
+			'https://example.org/a.zip',
+			expect.any(String),
+			1,
+			['files.of.example.org']
+		);
 	});
 
 	it('does not add a download twice', () => {

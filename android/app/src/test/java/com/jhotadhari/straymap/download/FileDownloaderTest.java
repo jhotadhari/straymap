@@ -13,6 +13,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Collections;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -246,6 +247,17 @@ public class FileDownloaderTest {
 				.header("Location", "http://localhost:" + server.port() + "/other"));
 		assertEquals(DownloadException.Code.HTTP, failure());
 		assertEquals(1, server.requests.size());
+	}
+
+	@Test
+	public void followsRedirectToDeclaredHost() throws Exception {
+		server.setHandler(request -> request.path.equals("/file")
+				? new TestHttpServer.Response(302)
+						.header("Location", "http://localhost:" + server.port() + "/other")
+				: serve(request, data, "\"a\""));
+		new FileDownloader(dir -> usable, Collections.singleton("localhost"))
+				.download(server.url("/file"), target, (done, total) -> {}, new AtomicBoolean());
+		assertArrayEquals(data, read(target));
 	}
 
 	@Test

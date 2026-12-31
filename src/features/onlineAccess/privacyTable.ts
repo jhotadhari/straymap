@@ -26,10 +26,13 @@ export const buildPrivacyTable = (entries: readonly OnlineAccessEntry[], t: Tran
 			'What is sent',
 		]),
 		'|---|---|---|---|',
-		...entries.map(({ purpose, server, when, sends }) =>
+		...entries.map(({ purpose, server, redirectsTo, when, sends }) =>
 			row([
 				t(purpose),
-				server === null ? t('onlineAccess.serverYours') : `\`${server}\``,
+				(server === null ? t('onlineAccess.serverYours') : `\`${server}\``) +
+					(redirectsTo?.length
+						? ` (${t('onlineAccess.passesOnTo')} ${redirectsTo.map((host) => `\`${host}\``).join(', ')})`
+						: ''),
 				t(`onlineAccess.when.${when}`),
 				`${t('onlineAccess.ipAddress')}, ${t(sends)}`,
 			])

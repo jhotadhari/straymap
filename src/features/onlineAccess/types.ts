@@ -12,6 +12,8 @@ export interface OnlineAccessEntry {
 	purpose: string;
 	/** Host name, or null when the user chooses the server. */
 	server: string | null;
+	/** Other hosts that the server may pass a download on to. */
+	redirectsTo?: string[];
 	/** Only after a tap, or again and again while something is switched on. */
 	when: 'tap' | 'whileOn';
 	/** i18n key: what is sent besides the IP address. */
