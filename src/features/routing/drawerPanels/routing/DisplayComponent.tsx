@@ -12,7 +12,7 @@ import { DRAWER_HANDLE_SIZE, DRAWER_ICON_SIZE, itemStyles } from '../../../drawe
 import DrawerPanelHeading from '../../../drawers/components/DrawerPanelHeading';
 import PointsList from '../../components/PointsList';
 import DrawerTopBar from '../../components/DrawerTopBar/DrawerTopBar';
-import useToggleRouting from '../../components/DrawerTopBar/useToggleRouting';
+import useStopRoutingModal from '../../hooks/useStopRoutingModal';
 import DrawerContext from '../../../drawers/DrawerContext';
 import { useAppSelector } from '../../../../store/hooks';
 import { selectBrouterAvailable, selectIsRouting } from '../../selectors';
@@ -24,9 +24,7 @@ const DisplayComponent: FC = () => {
 	const brouterAvailable = useAppSelector(selectBrouterAvailable);
 	const isRouting = useAppSelector(selectIsRouting);
 
-	const { isToggling, handleToggleRouting } = useToggleRouting({
-		routeId: isRouting || undefined,
-	});
+	const { isToggling, handleStopPress, modalNode } = useStopRoutingModal();
 
 	const style = useMemo(
 		() => [
@@ -56,7 +54,7 @@ const DisplayComponent: FC = () => {
 				<DrawerPanelHeading
 					title={t('routing.routePlanning')}
 					actionIcon={isRouting ? 'close' : undefined}
-					onActionPress={isRouting ? handleToggleRouting : undefined}
+					onActionPress={isRouting ? handleStopPress : undefined}
 					actionAccessibilityLabel={t('routing.stopRouting')}
 					actionDisabled={isToggling}
 					style={styles.heading}
@@ -66,6 +64,8 @@ const DisplayComponent: FC = () => {
 			<DrawerTopBar />
 
 			<PointsList />
+
+			{modalNode}
 		</View>
 	);
 };

@@ -39,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Stopping route planning asks what to do with the route: keep it on the map,
+  keep it but remove it from the map, or delete it forever. A route with fewer
+  than two waypoints is deleted without asking.
 - Settings: the page "Maps" has everything about the map, with headings. The
   cursor and the elevation files moved there from "General". "Mapsforge General
   Settings" is now "Size of lines, text and symbols" and "Memory in the
@@ -48,6 +51,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Route planning: stopping it no longer deletes the route's line when only the
+  first two waypoints are at the same spot.
 - Battery: the app no longer wakes up with every refresh of the screen while it
   is in the background.
 - Settings: a folder with elevation files that is missing for a while, for

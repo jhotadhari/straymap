@@ -45,8 +45,8 @@ When the user adds waypoints and `processRouting` runs, it calls
 3. Sets `route.line_id = newLine.id` via `updateRoute`
 
 A route can exist with zero points — the `fetchRoutes` fallback handles this
-(see below). Routes and points are **persistent** — stopping routing does not
-delete them. They remain in the DB and can be re-loaded later.
+(see below). Stopping route planning asks what to do with the route (see
+"Stopping route planning"). Kept routes can be re-loaded later.
 
 ## Redux state (`routing/slice.ts`)
 
@@ -69,11 +69,12 @@ switch/stop.
 
 ### Key thunks
 
-| Thunk                                   | What it does                                                                  |
-| --------------------------------------- | ----------------------------------------------------------------------------- |
-| `setIsRouting(routeId \| false)`        | Sets `isRouting`. Listener auto-triggers `processRouting` when truthy.        |
-| `setRoutingLineId(lineId)`              | Action creator. Sets `routingLineId`. Persisted to storage.                   |
-| `processRouting(queryClient, options?)` | Fetches points, computes segments via brouter, creates/updates line geometry. |
+| Thunk                                    | What it does                                                                  |
+| ---------------------------------------- | ----------------------------------------------------------------------------- |
+| `setIsRouting(routeId \| false)`         | Sets `isRouting`. Listener auto-triggers `processRouting` when truthy.        |
+| `stopRouting(choice)` (`stopRouting.ts`) | Stops route planning; `keep`, `removeFromMap` or `delete`.                    |
+| `setRoutingLineId(lineId)`               | Action creator. Sets `routingLineId`. Persisted to storage.                   |
+| `processRouting(queryClient, options?)`  | Fetches points, computes segments via brouter, creates/updates line geometry. |
 
 ### `processRouting` flow
 
@@ -263,9 +264,7 @@ User edits route profile  → RouteProfileModal
   → getChangedSegmentIds with newRouteProfile
   → deleteSegments + setLastProfile + processRouting
 
-User stops routing        → dispatch(setIsRouting(false))
-  → route + points PERSIST in DB  (DO NOT DELETE — see note below)
-  → user can re-load later via RowRouting button
+User stops routing        → see "Stopping route planning"
 
 User deletes line         → FK ON DELETE SET NULL → route.line_id = NULL
   → route is orphaned but still exists
@@ -276,35 +275,60 @@ Bulk delete lines         → useDeleteLines calls deleteLines(ids)
   → routes with line_id in deleted set become orphaned
 ```
 
-### Persistence guarantee
+### Stopping route planning
 
-Routes and points are **never automatically deleted**. The `deleteRoute`
-function exists in `db/actionsRoute.ts` but is **not called** by any active
-code path (it's available for future admin/cleanup functionality). The
-`useToggleRouting` hook previously called it — this was a bug, fixed by
-commit `00e770d`.
+The X of the drawer panel (`useStopRoutingModal`) opens `StopRoutingModal`.
+Closing it continues routing. `stopRouting(choice)` does the rest:
+
+| Choice          | Route and waypoints | Line                  |
+| --------------- | ------------------- | --------------------- |
+| `keep`          | stay                | stays on the map      |
+| `removeFromMap` | stay                | stays, but deselected |
+| `delete`        | deleted             | deleted               |
+
+With fewer than 2 waypoints there is no modal, the route is deleted: without a
+line it couldn't be opened again.
+
+`keep` before the line exists (first calculation still running) notes the
+route in `routesAwaitingLine`; `processRouting` then selects the new line.
+
+Other ways of stopping (the bulk action "Remove from map", deleting the line,
+switching the database) keep the route.
+
+`delete` is the only path which deletes a route, and only when the user chose
+it. Never delete routes automatically otherwise.
+
+`delete` passes `skipLineCleanup` to `setIsRouting`, so the background cleanup
+of that thunk doesn't work on the same line. What refers to the deleted line is
+dropped by `cleanupDeletedLines` (`lines/utils`), as for other line deletions.
+
+**Deleting while BRouter calculates**: a running `processRouting` still reaches
+`updateLineFromSegments`. It does nothing when the route is gone, and both it
+and the deletion hold `withRouteLock(routeId)` (`routeLock.ts`), so no line is
+created which no route refers to.
 
 ## Key components and hooks
 
-| Component/Hook                 | File                                                                 | Role                                                                                                                                             |
-| ------------------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `useToggleRouting`             | `components/DrawerTopBar/useToggleRouting.ts`                        | Start/stop routing toggle; creates route with profile from lastProfiles; starting keeps the drawer open, stopping collapses it (`expand(false)`) |
-| `useActions`                   | `components/DrawerTopBar/useActions/index.ts`                        | Composes routing action hooks                                                                                                                    |
-| `useActionAppendPoint`         | `components/DrawerTopBar/useActions/useActionAppendPoint.ts`         | Add waypoint (inheritMode: 'route') at current map center                                                                                        |
-| `useActionDeleteLastPoint`     | `components/DrawerTopBar/useActions/useActionDeleteLastPoint.ts`     | Remove last waypoint                                                                                                                             |
-| `useActionHitState`            | `components/DrawerTopBar/useActions/useActionHitState.ts`            | Live hit-testing of map center vs rendered segments/waypoints (see Gesture-workaround actions)                                                   |
-| `useActionCutSegment`          | `components/DrawerTopBar/useActions/useActionCutSegment.ts`          | Insert waypoint at snapped on-segment position, immediately start moving it                                                                      |
-| `useActionMovePoint`           | `components/DrawerTopBar/useActions/useActionMovePoint.ts`           | Move the center-nearest waypoint; becomes "Discard moving" while active                                                                          |
-| `useActionDropPoint`           | `components/DrawerTopBar/useActions/useActionDropPoint.ts`           | Persist the moved waypoint at the map center and reprocess segments                                                                              |
-| `useActionDeletePointAtCenter` | `components/DrawerTopBar/useActions/useActionDeletePointAtCenter.ts` | Delete the center-nearest waypoint (keeps ≥ 2)                                                                                                   |
-| `useActionSetLineWidth`        | `components/DrawerTopBar/useActions/useActionSetLineWidth.ts`        | "Set line width" — swaps the burger popover to the preset-width `LineWidthControl` menu (last action, after a divider)                           |
-| `RoutingActionsButton`         | `components/RoutingActionsButton.tsx`                                | Custom popover menu with routing actions + "Set line width" (divider + `LineWidthControl` swap)                                                  |
-| `RowRouting`                   | `../lines/components/LineEditModal/RowRouting.tsx`                   | Load/activate a line's route from LineEditModal                                                                                                  |
-| `useRoute`                     | `hooks/useRoute.ts`                                                  | Fetch active route from Redux + React Query                                                                                                      |
-| `EditPointModal`               | `components/EditPointModal.tsx`                                      | Edit point profile/inheritMode; snapshotting on first 'own' switch                                                                               |
-| `RouteProfileModal`            | `components/RouteProfileModal.tsx`                                   | Edit route-level profile with point usage stats                                                                                                  |
-| `RoutingProfileInfo`           | `components/RoutingProfileInfo.tsx`                                  | Read-only profile display (resolved profile + inheritMode label)                                                                                 |
-| `ProfileEditControls`          | `components/ProfileEditControls.tsx`                                 | Reusable profile editing UI shared by both modals                                                                                                |
+| Component/Hook                 | File                                                                 | Role                                                                                                                                                                          |
+| ------------------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useToggleRouting`             | `components/DrawerTopBar/useToggleRouting.ts`                        | Start/stop routing toggle; creates route with profile from lastProfiles; starting keeps the drawer open, stopping collapses it (`expand(false)`); `handleStopRouting(choice)` |
+| `useStopRoutingModal`          | `hooks/useStopRoutingModal.tsx`                                      | The X of the drawer panel: asks, or deletes a route with fewer than 2 waypoints                                                                                               |
+| `useActions`                   | `components/DrawerTopBar/useActions/index.ts`                        | Composes routing action hooks                                                                                                                                                 |
+| `useActionAppendPoint`         | `components/DrawerTopBar/useActions/useActionAppendPoint.ts`         | Add waypoint (inheritMode: 'route') at current map center                                                                                                                     |
+| `useActionDeleteLastPoint`     | `components/DrawerTopBar/useActions/useActionDeleteLastPoint.ts`     | Remove last waypoint                                                                                                                                                          |
+| `useActionHitState`            | `components/DrawerTopBar/useActions/useActionHitState.ts`            | Live hit-testing of map center vs rendered segments/waypoints (see Gesture-workaround actions)                                                                                |
+| `useActionCutSegment`          | `components/DrawerTopBar/useActions/useActionCutSegment.ts`          | Insert waypoint at snapped on-segment position, immediately start moving it                                                                                                   |
+| `useActionMovePoint`           | `components/DrawerTopBar/useActions/useActionMovePoint.ts`           | Move the center-nearest waypoint; becomes "Discard moving" while active                                                                                                       |
+| `useActionDropPoint`           | `components/DrawerTopBar/useActions/useActionDropPoint.ts`           | Persist the moved waypoint at the map center and reprocess segments                                                                                                           |
+| `useActionDeletePointAtCenter` | `components/DrawerTopBar/useActions/useActionDeletePointAtCenter.ts` | Delete the center-nearest waypoint (keeps ≥ 2)                                                                                                                                |
+| `useActionSetLineWidth`        | `components/DrawerTopBar/useActions/useActionSetLineWidth.ts`        | "Set line width" — swaps the burger popover to the preset-width `LineWidthControl` menu (last action, after a divider)                                                        |
+| `RoutingActionsButton`         | `components/RoutingActionsButton.tsx`                                | Custom popover menu with routing actions + "Set line width" (divider + `LineWidthControl` swap)                                                                               |
+| `RowRouting`                   | `../lines/components/LineEditModal/RowRouting.tsx`                   | Load/activate a line's route from LineEditModal                                                                                                                               |
+| `useRoute`                     | `hooks/useRoute.ts`                                                  | Fetch active route from Redux + React Query                                                                                                                                   |
+| `EditPointModal`               | `components/EditPointModal.tsx`                                      | Edit point profile/inheritMode; snapshotting on first 'own' switch                                                                                                            |
+| `RouteProfileModal`            | `components/RouteProfileModal.tsx`                                   | Edit route-level profile with point usage stats                                                                                                                               |
+| `RoutingProfileInfo`           | `components/RoutingProfileInfo.tsx`                                  | Read-only profile display (resolved profile + inheritMode label)                                                                                                              |
+| `ProfileEditControls`          | `components/ProfileEditControls.tsx`                                 | Reusable profile editing UI shared by both modals                                                                                                                             |
 
 ## Colour ramp
 
@@ -364,8 +388,8 @@ The routing drawer has no true drag gestures — actions are driven by the
 
 ## Gotchas
 
-- **Routes are persistent**: stopping routing only clears `isRouting` in Redux.
-  The route and its points stay in the DB. Re-load via `dispatch(setIsRouting(routeId))`
+- **Stopping keeps the route** unless the user chose "Delete forever" (or it
+  had fewer than 2 waypoints). Re-load via `dispatch(setIsRouting(routeId))`
   or the `RowRouting` button in `LineEditModal`.
 
 - **`route.profile` is always required** (NOT NULL in schema). When a route is
