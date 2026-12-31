@@ -206,6 +206,7 @@
 		"attribution": {
 			"oam": "Mapas e tema do OpenAndroMaps (CC BY-NC-ND 4.0). Dados do mapa © colaboradores do OpenStreetMap.",
 			"world": "Mapas-múndi de Michael Bechtold (CC BY-SA)."
-		}
+		},
+		"withTheme": "com o tema Elevate (%s)"
 	}
 }

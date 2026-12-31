@@ -15,6 +15,7 @@ import RadioListItem from '../../../components/generic/wrapper/RadioListItem';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import DemDownloadButton from '../../dem/components/DemDownloadButton';
 import DemQueue from '../../dem/components/DemQueue';
+import useInstalledTiles from '../../dem/useInstalledTiles';
 import MapDownloadButtons from '../../baseMap/components/downloads/MapDownloadButtons';
 import { selectAppDirs } from '../../dirs/selectors';
 import DownloadStatus from '../components/DownloadStatus';
@@ -31,6 +32,7 @@ const Downloads: FC<{ style?: ViewStyle }> = ({ style }) => {
 	const installed = Object.values(useAppSelector(selectInstalled)).filter(
 		({ job }) => job.category !== 'dem'
 	);
+	const tiles = useInstalledTiles();
 	const volume = useAppSelector(selectVolume);
 	const volumes = getVolumes(useAppSelector(selectAppDirs));
 	const { start, startRequest, dialog } = useStartDownload();
@@ -67,7 +69,10 @@ const Downloads: FC<{ style?: ViewStyle }> = ({ style }) => {
 			))}
 
 			<SettingsSectionHeader title={t('downloads.installed')} />
-			{!installed.length && <Text>{t('downloads.installedEmpty')}</Text>}
+			{!installed.length && !tiles.count && <Text>{t('downloads.installedEmpty')}</Text>}
+			{tiles.count > 0 && (
+				<Text>{sprintf(t('dem.installed'), tiles.count, formatBytes(tiles.bytes))}</Text>
+			)}
 			{installed.map(({ job }) => (
 				<Text key={job.id}>
 					{sprintf(

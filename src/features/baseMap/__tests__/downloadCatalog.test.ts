@@ -13,6 +13,7 @@ import path from 'path';
  */
 import {
 	fetchFiles,
+	getMapRequest,
 	getEntries,
 	getEntryState,
 	searchEntries,
@@ -105,5 +106,32 @@ describe('the download list', () => {
 
 		await expect(fetchFiles('maps', fetchText)).resolves.toEqual(shippedFiles);
 		expect(fetchText).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe('a map with the Elevate theme', () => {
+	const map = andorra().job;
+	const [theme] = getEntries('theme', shippedFiles);
+	const ids = (jobs: { id: string }[]) => jobs.map(({ id }) => id);
+
+	it('downloads the theme first, and counts both', () => {
+		const request = getMapRequest(map, theme, 'notInstalled');
+
+		expect(ids(request.jobs)).toEqual([theme!.job.id, map.id]);
+		expect(request.title).toBe(map.title);
+		expect(request.size).toBe(map.size + theme!.job.size);
+		expect(request.neededBytes).toBeGreaterThan(map.size + theme!.job.size);
+	});
+
+	it.each([
+		'installed',
+		'downloading',
+		'newer',
+	] as const)('leaves out a theme that is %s', (state) => {
+		expect(ids(getMapRequest(map, theme, state).jobs)).toEqual([map.id]);
+	});
+
+	it('is just the map without the tick', () => {
+		expect(ids(getMapRequest(map, undefined, 'notInstalled').jobs)).toEqual([map.id]);
 	});
 });

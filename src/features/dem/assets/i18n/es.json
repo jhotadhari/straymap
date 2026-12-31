@@ -17,5 +17,8 @@
 		"purpose": "Descargas de datos de altura",
 		"sends": "qué teselas de altura descargas, lo que muestra la zona"
 	},
-	"queue": "Archivos de altura: faltan %d teselas, %d de ellas detenidas"
+	"queue": "Archivos de altura: faltan %d teselas, %d de ellas detenidas",
+	"tooLargeVisible": "Demasiado grande. Acércate o elige un mapa.",
+	"tooLargeMaps": "Demasiado grande. Elige un mapa más pequeño o una zona.",
+	"installed": "Archivos de altura: %d teselas, %s"
 }

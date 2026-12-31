@@ -17,5 +17,8 @@
 		"purpose": "Downloads de dados de altitude",
 		"sends": "quais blocos de altitude você baixa, o que mostra a área"
 	},
-	"queue": "Arquivos de elevação: faltam %d blocos, %d deles parados"
+	"queue": "Arquivos de elevação: faltam %d blocos, %d deles parados",
+	"tooLargeVisible": "Grande demais. Aproxime o mapa ou escolha um mapa.",
+	"tooLargeMaps": "Grande demais. Escolha um mapa menor ou uma área.",
+	"installed": "Arquivos de elevação: %d blocos, %s"
 }

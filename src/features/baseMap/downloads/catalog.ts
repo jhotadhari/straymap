@@ -6,6 +6,8 @@
  * Internal dependencies
  */
 import { parseListing, ListingFile } from '../../downloads/listing';
+import type { DownloadRequest } from '../../downloads/hooks/useStartDownload';
+import { getNeededBytes } from '../../downloads/storage';
 import type { DownloadItem, DownloadJob, InstalledRecord } from '../../downloads/types';
 import { FOLDERS, ListKey, selectFiles } from './files';
 import sources from './sources.json';
@@ -87,6 +89,24 @@ export const getEntryState = (
 	return existingPaths.some((path) => path.endsWith(`/${installedName}`))
 		? 'installed'
 		: 'notInstalled';
+};
+
+/**
+ * A map, with the theme if wanted and not there yet. The theme comes first: it
+ * is small.
+ */
+export const getMapRequest = (
+	map: DownloadJob,
+	theme: CatalogEntry | undefined,
+	themeState: EntryState
+): DownloadRequest => {
+	const jobs = theme && themeState === 'notInstalled' ? [theme.job, map] : [map];
+	return {
+		jobs,
+		title: map.title,
+		size: jobs.reduce((sum, { size }) => sum + size, 0),
+		neededBytes: jobs.reduce((sum, job) => sum + getNeededBytes(job), 0),
+	};
 };
 
 /**

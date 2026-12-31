@@ -17,5 +17,8 @@
 		"purpose": "Downloads von Höhendaten",
 		"sends": "welche Höhenkacheln du herunterlädst, was das Gebiet zeigt"
 	},
-	"queue": "Höhendateien: noch %d Kacheln, davon %d angehalten"
+	"queue": "Höhendateien: noch %d Kacheln, davon %d angehalten",
+	"tooLargeVisible": "Zu groß. Zoome hinein oder wähle eine Karte.",
+	"tooLargeMaps": "Zu groß. Wähle eine kleinere Karte oder einen Ausschnitt.",
+	"installed": "Höhendateien: %d Kacheln, %s"
 }

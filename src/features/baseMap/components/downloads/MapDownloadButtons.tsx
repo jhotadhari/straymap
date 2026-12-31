@@ -21,7 +21,10 @@ const ALL_LISTS: ListKey[] = [
 ];
 
 /** A button per list, which opens it. */
-const MapDownloadButtons: FC<{ lists?: ListKey[] }> = ({ lists = ALL_LISTS }) => {
+const MapDownloadButtons: FC<{ lists?: ListKey[]; withTheme?: boolean }> = ({
+	lists = ALL_LISTS,
+	withTheme,
+}) => {
 	const { t } = useTranslation();
 	const buttonProps = useButtonProps({});
 	const [openList, setOpenList] = useState<ListKey>();
@@ -45,7 +48,10 @@ const MapDownloadButtons: FC<{ lists?: ListKey[] }> = ({ lists = ALL_LISTS }) =>
 					onDismiss={() => setOpenList(undefined)}
 					headerLabel={t(`baseMap.downloads.button.${openList}`)}
 				>
-					<MapDownloadList list={openList} />
+					<MapDownloadList
+						list={openList}
+						withTheme={withTheme && openList === 'maps'}
+					/>
 				</ModalWrapper>
 			)}
 		</View>

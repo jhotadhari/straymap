@@ -9,17 +9,14 @@ import { FC, useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
-import { sprintf } from 'sprintf-js';
 import { computeViewportBbox } from 'react-native-mapsforge-vtm';
 
 /**
  * Internal dependencies
  */
-import ButtonHighlight from '../../../components/generic/primitives/ButtonHighlight';
 import HintLink from '../../../components/generic/primitives/HintLink';
 import RadioListItem from '../../../components/generic/wrapper/RadioListItem';
 import LoadingIndicator from '../../../components/generic/primitives/LoadingIndicator';
-import { useButtonProps } from '../../../compose/useButtonProps';
 import { MapContext } from '../../../Context';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { FsModule } from '../../../nativeModules';
@@ -28,12 +25,13 @@ import { selectHgtDirPath } from '../../baseMap/selectors';
 import useDirsInfo from '../../dirs/hooks/useDirsInfo';
 import { selectAppDirs } from '../../dirs/selectors';
 import useStartDownload from '../../downloads/hooks/useStartDownload';
-import { formatBytes, getVolumes, isSdCard } from '../../downloads/storage';
+import { getVolumes, isSdCard } from '../../downloads/storage';
 import { selectVolume } from '../../downloads/selectors';
 import { setVolume } from '../../downloads/slice';
 import { selectNeverGoOnline } from '../../onlineAccess/selectors';
 import { getTileJob, getTileSizes } from '../downloads/catalog';
 import { canReadMapBounds, getMapBounds } from '../downloads/mapBounds';
+import DemPlanSummary from './DemPlanSummary';
 import { getDemTarget } from '../downloads/target';
 import {
 	AreaPlan,
@@ -51,7 +49,6 @@ type Choice = 'map' | 'allMaps' | 'visible';
 
 const DemDownload: FC = () => {
 	const { t } = useTranslation();
-	const buttonProps = useButtonProps({});
 	const dispatch = useAppDispatch();
 	const appDirs = useAppSelector(selectAppDirs);
 	const hgtDirPath = useAppSelector(selectHgtDirPath);
@@ -238,31 +235,11 @@ const DemDownload: FC = () => {
 			{plan === 'loading' && <LoadingIndicator />}
 			{plan === 'noArea' && <Text>{t('dem.noArea')}</Text>}
 			{plan && typeof plan === 'object' && (
-				<View style={styles.content}>
-					<Text>
-						{sprintf(
-							t('dem.present'),
-							plan.present.tiles.length,
-							formatBytes(plan.present.bytes)
-						)}
-					</Text>
-					<Text>
-						{sprintf(
-							t('dem.missing'),
-							plan.missing.tiles.length,
-							formatBytes(plan.missing.bytes)
-						)}
-					</Text>
-					{plan.missing.tiles.length > 0 && (
-						<ButtonHighlight
-							{...buttonProps}
-							icon="download"
-							onPress={download}
-						>
-							{t('dem.download')}
-						</ButtonHighlight>
-					)}
-				</View>
+				<DemPlanSummary
+					plan={plan}
+					isVisibleArea={choice === 'visible'}
+					onDownload={download}
+				/>
 			)}
 		</View>
 	);

@@ -8,8 +8,11 @@ import {
 	getTileName,
 	getTiles,
 	getTilesOfAreas,
+	isTooLarge,
+	MAX_TILES,
 	parseTileList,
 	planArea,
+	summarizeTiles,
 	UNPACKED_TILE_BYTES,
 } from '../downloads/tiles';
 
@@ -117,6 +120,36 @@ describe('elevation tiles', () => {
 			bytes: 2000 * 1024,
 		});
 		expect(getNeededBytes(plan)).toBe(UNPACKED_TILE_BYTES + 2000 * 1024);
+	});
+});
+
+describe('one download of elevation tiles', () => {
+	const plan = (count: number, present = 0) => ({
+		present: { tiles: Array(present).fill('N00E000'), bytes: 0 },
+		missing: { tiles: Array(count).fill({ tile: 'N00E000', size: 1 }), bytes: count },
+	});
+
+	it('is limited to 500 missing tiles', () => {
+		expect(MAX_TILES).toBe(500);
+		expect(isTooLarge(plan(500))).toBe(false);
+		expect(isTooLarge(plan(501))).toBe(true);
+	});
+
+	it('does not count the tiles that are there', () => {
+		expect(isTooLarge(plan(500, 1000))).toBe(false);
+	});
+});
+
+describe('the installed tiles', () => {
+	it('are counted once each, with the size of all files', () => {
+		expect(
+			summarizeTiles([
+				{ name: '/a/dem/N47E011.hgt', size: 10 },
+				{ name: '/b/dem/N47E012.hgt.zip', size: 5 },
+				{ name: '/a/dem/Alps.zip', size: 100 },
+			])
+		).toEqual({ count: 2, bytes: 15 });
+		expect(summarizeTiles([])).toEqual({ count: 0, bytes: 0 });
 	});
 });
 

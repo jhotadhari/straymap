@@ -39,16 +39,20 @@ export const getTiles = ([
 
 export const getTilesOfAreas = (areas: Bbox[]): string[] => [...new Set(areas.flatMap(getTiles))];
 
+const getTileOfPath = (path: string) =>
+	/(?:^|\/)([ns]\d{2}[ew]\d{3})\.hgt(\.zip)?$/i.exec(path)?.[1]?.toUpperCase();
+
 /** The tiles that the files of a folder have. */
-export const getPresentTiles = (paths: string[]): Set<string> => {
-	const tiles = new Set<string>();
-	for (const path of paths) {
-		const match = /(?:^|\/)([ns]\d{2}[ew]\d{3})\.hgt(\.zip)?$/i.exec(path);
-		if (match) {
-			tiles.add(match[1]!.toUpperCase());
-		}
-	}
-	return tiles;
+export const getPresentTiles = (paths: string[]): Set<string> =>
+	new Set(paths.map(getTileOfPath).filter((tile): tile is string => !!tile));
+
+/** How many tiles the files have, and how much space the tile files take. */
+export const summarizeTiles = (files: { name: string; size?: number }[]) => {
+	const tileFiles = files.filter(({ name }) => getTileOfPath(name));
+	return {
+		count: getPresentTiles(tileFiles.map(({ name }) => name)).size,
+		bytes: tileFiles.reduce((sum, { size }) => sum + (size ?? 0), 0),
+	};
 };
 
 /** The shipped list: per latitude, `E000:963,E001:866` (longitude and KiB). */
@@ -93,3 +97,8 @@ export const planArea = (
 export const getNeededBytes = ({ missing }: { missing: Pick<AreaPlan['missing'], 'tiles'> }) =>
 	missing.tiles.length * UNPACKED_TILE_BYTES +
 	missing.tiles.reduce((max, { size }) => Math.max(max, size), 0);
+
+/** The most tiles that one download can have. */
+export const MAX_TILES = 500;
+
+export const isTooLarge = ({ missing }: AreaPlan) => missing.tiles.length > MAX_TILES;

@@ -20,6 +20,7 @@ import { useAppSelector } from '../../../../store/hooks';
 import useDirsInfo from '../../../dirs/hooks/useDirsInfo';
 import { selectAppDirs } from '../../../dirs/selectors';
 import DownloadStatus from '../../../downloads/components/DownloadStatus';
+import type { DownloadJob } from '../../../downloads/types';
 import useStartDownload from '../../../downloads/hooks/useStartDownload';
 import { selectInstalled, selectItems } from '../../../downloads/selectors';
 import { formatBytes, getVolumes } from '../../../downloads/storage';
@@ -29,6 +30,7 @@ import {
 	fetchFiles,
 	getEntries,
 	getEntryState,
+	getMapRequest,
 	searchEntries,
 	shippedFiles,
 } from '../../downloads/catalog';
@@ -69,7 +71,11 @@ const Attribution: FC<{ list: ListKey }> = ({ list }) => {
 	);
 };
 
-const MapDownloadList: FC<{ list: ListKey }> = ({ list }) => {
+const MapDownloadList: FC<{
+	list: ListKey;
+	/** Maps bring the Elevate theme along, if it isn't there yet. */
+	withTheme?: boolean;
+}> = ({ list, withTheme = false }) => {
 	const { t } = useTranslation();
 	const theme = useTheme();
 
@@ -77,7 +83,7 @@ const MapDownloadList: FC<{ list: ListKey }> = ({ list }) => {
 	const items = useAppSelector(selectItems);
 	const installed = useAppSelector(selectInstalled);
 	const neverGoOnline = useAppSelector(selectNeverGoOnline);
-	const { start, dialog } = useStartDownload();
+	const { start, startRequest, dialog } = useStartDownload();
 
 	const [search, setSearch] = useState('');
 	const [files, setFiles] = useState(shippedFiles);
@@ -86,12 +92,26 @@ const MapDownloadList: FC<{ list: ListKey }> = ({ list }) => {
 	useEffect(() => {
 		let isOpen = true;
 		if (!neverGoOnline) {
-			fetchFiles(list, fetchText).then((fetched) => isOpen && setFiles(fetched));
+			(async () => {
+				let fetched = await fetchFiles(list, fetchText);
+				// For its date, which tells later whether there is a newer one.
+				if (withTheme) {
+					const { theme: themeFiles } = await fetchFiles('theme', fetchText);
+					fetched = { ...fetched, theme: themeFiles! };
+				}
+				if (isOpen) {
+					setFiles(fetched);
+				}
+			})();
 		}
 		return () => {
 			isOpen = false;
 		};
-	}, [list, neverGoOnline]);
+	}, [
+		list,
+		withTheme,
+		neverGoOnline,
+	]);
 
 	const { dirsInfo, refresh } = useDirsInfo({
 		navDirs: (list === 'theme' ? appDirs.mapstyles : appDirs.mapfiles) ?? NO_DIRS,
@@ -100,6 +120,13 @@ const MapDownloadList: FC<{ list: ListKey }> = ({ list }) => {
 	});
 	useEffect(() => refresh(), [refresh]);
 
+	const { dirsInfo: styleDirs, refresh: refreshStyles } = useDirsInfo({
+		navDirs: (withTheme ? appDirs.mapstyles : undefined) ?? NO_DIRS,
+		extensions: THEME_EXTENSIONS,
+		recursive: true,
+	});
+	useEffect(() => refreshStyles(), [refreshStyles]);
+
 	const existingPaths = useMemo(
 		() =>
 			Object.values(dirsInfo ?? {}).flatMap(
@@ -107,6 +134,25 @@ const MapDownloadList: FC<{ list: ListKey }> = ({ list }) => {
 			),
 		[dirsInfo]
 	);
+
+	const themeEntry = useMemo(
+		() => (withTheme ? getEntries('theme', files)[0] : undefined),
+		[withTheme, files]
+	);
+	const startMap = (job: DownloadJob, volume?: string) => {
+		if (!themeEntry) {
+			start(job, volume);
+			return;
+		}
+		const themeState = getEntryState(themeEntry, {
+			item: items.find((other) => other.job.id === themeEntry.job.id),
+			record: installed[themeEntry.job.id],
+			existingPaths: Object.values(styleDirs ?? {}).flatMap(
+				(info) => info.navChildren?.map(({ name }) => name) ?? []
+			),
+		});
+		startRequest(getMapRequest(job, themeEntry, themeState), volume);
+	};
 
 	const entries = useMemo(() => getEntries(list, files), [list, files]);
 	const found = useMemo(() => searchEntries(entries, search), [entries, search]);
@@ -131,7 +177,7 @@ const MapDownloadList: FC<{ list: ListKey }> = ({ list }) => {
 				<TouchableHighlight
 					underlayColor={theme.colors.elevation.level3}
 					disabled={state === 'installed' || state === 'downloading'}
-					onPress={() => start(job, volume)}
+					onPress={() => startMap(job, volume)}
 					accessibilityRole="button"
 				>
 					<View>
