@@ -37,6 +37,12 @@ export const resolveVolume = (volumes: string[], chosen?: string): string | unde
 	return chosen && volumes.includes(chosen) ? chosen : undefined;
 };
 
+/** Where the user can put files of their own. */
+export const getFolder = (volumes: string[], folder: DownloadJob['folder'], chosen?: string) => {
+	const volume = resolveVolume(volumes, chosen) ?? volumes[0];
+	return volume ? `${volume}/${folder}` : undefined;
+};
+
 /** Unpacked maps are about that much larger than their zip. */
 const UNPACKED_FACTOR = 1.4;
 

@@ -22,8 +22,9 @@ import { selectAppDirs } from '../../../dirs/selectors';
 import DownloadStatus from '../../../downloads/components/DownloadStatus';
 import type { DownloadJob } from '../../../downloads/types';
 import useStartDownload from '../../../downloads/hooks/useStartDownload';
-import { selectInstalled, selectItems } from '../../../downloads/selectors';
-import { formatBytes, getVolumes } from '../../../downloads/storage';
+import { selectInstalled, selectItems, selectVolume } from '../../../downloads/selectors';
+import OwnFilesHint from '../../../downloads/components/OwnFilesHint';
+import { formatBytes, getFolder, getVolumes } from '../../../downloads/storage';
 import { selectNeverGoOnline } from '../../../onlineAccess/selectors';
 import {
 	CatalogEntry,
@@ -104,6 +105,7 @@ const MapDownloadList: FC<{
 	const items = useAppSelector(selectItems);
 	const installed = useAppSelector(selectInstalled);
 	const neverGoOnline = useAppSelector(selectNeverGoOnline);
+	const chosenVolume = useAppSelector(selectVolume);
 	const { start, startRequest, dialog } = useStartDownload();
 
 	const [search, setSearch] = useState('');
@@ -239,6 +241,14 @@ const MapDownloadList: FC<{
 			{dialog}
 			{list !== 'theme' && <Attribution list={list} />}
 			{neverGoOnline && <Text>{t('downloads.blocked')}</Text>}
+			<OwnFilesHint
+				folder={getFolder(
+					getVolumes(appDirs),
+					list === 'theme' ? 'mapstyles' : 'mapfiles',
+					chosenVolume
+				)}
+				text="downloads.ownFiles"
+			/>
 
 			{list === 'maps' && (
 				<TextInput

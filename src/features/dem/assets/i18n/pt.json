@@ -20,5 +20,6 @@
 	"queue": "Arquivos de elevação: faltam %d blocos, %d deles parados",
 	"tooLargeVisible": "Grande demais. Aproxime o mapa ou escolha um mapa.",
 	"tooLargeMaps": "Grande demais. Escolha um mapa menor ou uma área.",
-	"installed": "Arquivos de elevação: %d blocos, %s"
+	"installed": "Arquivos de elevação: %d blocos, %s",
+	"ownFiles": "Você também pode obter arquivos de elevação em outro lugar: baixe-os você mesmo e mova-os para esta pasta. Arquivos terminados em .hgt são encontrados, também em subpastas."
 }

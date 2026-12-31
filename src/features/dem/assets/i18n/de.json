@@ -20,5 +20,6 @@
 	"queue": "Höhendateien: noch %d Kacheln, davon %d angehalten",
 	"tooLargeVisible": "Zu groß. Zoome hinein oder wähle eine Karte.",
 	"tooLargeMaps": "Zu groß. Wähle eine kleinere Karte oder einen Ausschnitt.",
-	"installed": "Höhendateien: %d Kacheln, %s"
+	"installed": "Höhendateien: %d Kacheln, %s",
+	"ownFiles": "Du kannst Höhendateien auch anderswo holen: Lade sie selbst herunter und verschiebe sie in diesen Ordner. Dateien mit der Endung .hgt werden gefunden, auch in Unterordnern."
 }

@@ -27,5 +27,6 @@
 		"BROKEN_ZIP": "The downloaded file is broken.",
 		"UNSAFE_ENTRY": "The downloaded file has unsafe entries.",
 		"FILE": "The file could not be written."
-	}
+	},
+	"ownFiles": "You can also get these files anywhere else: download them yourself and move them into this folder:"
 }

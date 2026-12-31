@@ -27,5 +27,6 @@
 		"BROKEN_ZIP": "Die heruntergeladene Datei ist beschädigt.",
 		"UNSAFE_ENTRY": "Die heruntergeladene Datei hat unsichere Einträge.",
 		"FILE": "Die Datei konnte nicht geschrieben werden."
-	}
+	},
+	"ownFiles": "Du kannst diese Dateien auch anderswo holen: Lade sie selbst herunter und verschiebe sie in diesen Ordner:"
 }

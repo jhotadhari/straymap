@@ -25,7 +25,8 @@ import { selectHgtDirPath } from '../../baseMap/selectors';
 import useDirsInfo from '../../dirs/hooks/useDirsInfo';
 import { selectAppDirs } from '../../dirs/selectors';
 import useStartDownload from '../../downloads/hooks/useStartDownload';
-import { getVolumes, isSdCard } from '../../downloads/storage';
+import OwnFilesHint from '../../downloads/components/OwnFilesHint';
+import { getFolder, getVolumes, isSdCard } from '../../downloads/storage';
 import { selectVolume } from '../../downloads/selectors';
 import { setVolume } from '../../downloads/slice';
 import { selectNeverGoOnline } from '../../onlineAccess/selectors';
@@ -185,6 +186,14 @@ const DemDownload: FC = () => {
 			</View>
 
 			{neverGoOnline && <Text>{t('downloads.blocked')}</Text>}
+			<OwnFilesHint
+				folder={
+					hgtDirPath?.startsWith('/')
+						? hgtDirPath
+						: getFolder(volumes, 'dem', chosenVolume)
+				}
+				text="dem.ownFiles"
+			/>
 			{target.isChosenUnusable && <Text>{t('dem.chosenUnusable')}</Text>}
 
 			{!target.volume && (

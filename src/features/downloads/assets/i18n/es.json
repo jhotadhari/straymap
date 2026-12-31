@@ -27,5 +27,6 @@
 		"BROKEN_ZIP": "El archivo descargado está dañado.",
 		"UNSAFE_ENTRY": "El archivo descargado tiene entradas inseguras.",
 		"FILE": "No se pudo escribir el archivo."
-	}
+	},
+	"ownFiles": "También puedes conseguir estos archivos en otro sitio: descárgalos tú mismo y muévelos a esta carpeta:"
 }

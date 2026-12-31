@@ -20,5 +20,6 @@
 	"queue": "Elevation files: %d tiles left, %d of them stopped",
 	"tooLargeVisible": "Too large. Zoom in or choose a map.",
 	"tooLargeMaps": "Too large. Choose a smaller map or an area.",
-	"installed": "Elevation files: %d tiles, %s"
+	"installed": "Elevation files: %d tiles, %s",
+	"ownFiles": "You can also get elevation files anywhere else: download them yourself and move them into this folder. Files ending in .hgt are found, also in subfolders."
 }

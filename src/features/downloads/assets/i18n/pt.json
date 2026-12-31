@@ -27,5 +27,6 @@
 		"BROKEN_ZIP": "O arquivo baixado está corrompido.",
 		"UNSAFE_ENTRY": "O arquivo baixado tem entradas inseguras.",
 		"FILE": "Não foi possível gravar o arquivo."
-	}
+	},
+	"ownFiles": "Você também pode obter esses arquivos em outro lugar: baixe-os você mesmo e mova-os para esta pasta:"
 }
