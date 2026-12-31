@@ -33,6 +33,16 @@ export interface View3dState extends SliceSettingsBase, View3dSettings {
 	 * next start.
 	 */
 	isSuspended: boolean;
+	/**
+	 * Runtime only, never saved: what is used instead of the settings until the
+	 * next start. Set by the commands of test builds.
+	 */
+	sessionOverrides: Partial<
+		Pick<
+			View3dSettings,
+			'projection' | 'isTiltEnabled' | 'isRotationEnabled' | 'isTerrainEnabled'
+		>
+	>;
 }
 
 export const HEIGHT_MULTIPLIER_MIN = 1;
@@ -53,6 +63,7 @@ const initialState: View3dState = {
 	initialized: false,
 	...initialSettings,
 	isSuspended: false,
+	sessionOverrides: {},
 };
 
 export const view3dSlice = createSlice({
@@ -80,6 +91,9 @@ export const view3dSlice = createSlice({
 				state.heightMultiplier = Math.round(action.payload * 10) / 10;
 			}
 		},
+		setSessionOverrides: (state, action: PayloadAction<View3dState['sessionOverrides']>) => {
+			state.sessionOverrides = action.payload;
+		},
 		suspend: (state) => {
 			state.isSuspended = true;
 		},
@@ -93,6 +107,7 @@ export const {
 	setIsRotationEnabled,
 	setIsTerrainEnabled,
 	setHeightMultiplier,
+	setSessionOverrides,
 	suspend,
 } = view3dSlice.actions;
 
