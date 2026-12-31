@@ -132,8 +132,12 @@ const Inner = ({ layerInfos }: { layerInfos: { [value: string]: LayerInfo } }) =
 
 const buttonSize = 18;
 
-/** Of Paper's IconButton: the icon and its padding, and one pixel for the edge. */
-const edgeSize = buttonSize + 2 * 8 + 2;
+/** Of Paper's IconButton: the icon with its padding, and the margin at the sides. */
+const outerSize = buttonSize + 2 * 8;
+const marginHorizontal = 6;
+
+/** One pixel more on each side of the button's line */
+const edgeSize = outerSize + 2;
 
 const renderIcon = (color: string) => (
 	<Icon
@@ -189,13 +193,11 @@ const MapLayersAttribution: FC<{}> = () => {
 	const InnerElement = useMemo(() => <Inner layerInfos={layerInfos} />, [layerInfos]);
 
 	return (
-		<View>
+		<View style={styles.button}>
 			<View
 				pointerEvents="none"
-				style={styles.edgeWrapper}
-			>
-				<View style={[styles.edge, { borderColor: edgeColor }]} />
-			</View>
+				style={[styles.edge, { borderColor: edgeColor }]}
+			/>
 			<InfoButton
 				labelPattern={t('baseMap.layerAttributions')}
 				headerPlural={true}
@@ -211,12 +213,16 @@ const styles = StyleSheet.create({
 	attributionSpacing: {
 		marginBottom: 25,
 	},
-	edgeWrapper: {
-		...StyleSheet.absoluteFill,
-		alignItems: 'center',
-		justifyContent: 'center',
+	// Needs a fixed size: InfoButton has `flex: 1` and would be stretched to the
+	// height of all buttons in the corner.
+	button: {
+		width: outerSize + 2 * marginHorizontal,
+		height: outerSize,
 	},
 	edge: {
+		position: 'absolute',
+		top: -1,
+		left: marginHorizontal - 1,
 		width: edgeSize,
 		height: edgeSize,
 		borderRadius: edgeSize / 2,
