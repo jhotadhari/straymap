@@ -32,7 +32,7 @@ import { ensureTagByLabel } from '../lines/db/actionsTag';
 import { updateRoute } from './db/actionsRoute';
 import { queryRoute } from './db/queryFns';
 import { fetchRoutes } from './db/fetch';
-import { withRouteLock } from './routeLock';
+import { routesAwaitingLine, withRouteLock } from './routeLock';
 import { selectIsRouting } from './selectors';
 import { dbConnection } from '../dbLoader/DBConnection';
 import { pointsCoordsAreOverlapping } from '../../lib/utils';
@@ -473,6 +473,9 @@ export const processRouting = (
 						dispatch(setRoutingLineId(lineId));
 						dispatch(setLineSelected(lineId, true));
 					} else {
+						if (routesAwaitingLine.delete(routeId)) {
+							dispatch(setLineSelected(lineId, true));
+						}
 						await invalidateLineGeomQueries(queryClient);
 					}
 					await queryClient.invalidateQueries({ queryKey: ['lineGeom', lineId] });

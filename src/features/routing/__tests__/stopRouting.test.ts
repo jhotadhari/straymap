@@ -225,6 +225,18 @@ describe('stopRouting', () => {
 		expect(invalidate).toHaveBeenCalledWith({ queryKey: ['routeForLine', LINE_ID] });
 	});
 
+	it('does nothing when another route got active in the meantime', async () => {
+		addRoute(LINE_ID);
+		const store = createStore();
+		startRouting(store, LINE_ID);
+
+		await run(store, stopRouting('delete', ROUTE_ID + 1));
+
+		expect(store.getState().routing.isRouting).toBe(ROUTE_ID);
+		expect(mockDb.routes.size).toBe(1);
+		expect(mockDb.lines.size).toBe(1);
+	});
+
 	it('does nothing when not routing', async () => {
 		addRoute(LINE_ID);
 		const store = createStore();
@@ -293,5 +305,40 @@ describe('delete while a calculation runs', () => {
 		expect(mockDb.lines.size).toBe(0);
 		expect(mockDb.routes.size).toBe(0);
 		expect(store.getState().lines.selected).toEqual([]);
+	});
+
+	it.each([
+		['keep', true],
+		['removeFromMap', false],
+	] as const)('%s: the first line is on the map afterwards: %s', async (choice, isOnMap) => {
+		addRoute(null);
+		const store = createStore();
+		startRouting(store, null);
+
+		let answer: (coords: number[][]) => void = () => {};
+		(getCoordsFromRouting as jest.Mock).mockImplementation(
+			() => new Promise((resolve) => (answer = resolve))
+		);
+		const processing = run(store, processRouting(queryClient));
+		await flush();
+
+		await run(store, stopRouting(choice));
+		answer([
+			[
+				1,
+				1,
+				0,
+			],
+			[
+				2,
+				2,
+				0,
+			],
+		]);
+		await processing;
+		await flush();
+
+		expect(mockDb.lines.size).toBe(1);
+		expect(store.getState().lines.selected).toEqual(isOnMap ? [100] : []);
 	});
 });

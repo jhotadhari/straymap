@@ -37,7 +37,7 @@ const useStopRoutingModal = () => {
 			const route = (await fetchRoutes({ routeId: isRouting }))[0];
 			// Such a route has no line, so it couldn't be opened again.
 			if ((route?.points.length ?? 0) < 2) {
-				handleStopRouting('delete');
+				handleStopRouting('delete', isRouting);
 				return;
 			}
 		} catch (error) {
@@ -54,9 +54,9 @@ const useStopRoutingModal = () => {
 	const handleChoose = useCallback(
 		(choice: StopRoutingChoice) => {
 			setAskingRouteId(null);
-			handleStopRouting(choice);
+			handleStopRouting(choice, askingRouteId ?? undefined);
 		},
-		[handleStopRouting]
+		[askingRouteId, handleStopRouting]
 	);
 
 	const modalNode = useMemo(

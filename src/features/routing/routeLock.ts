@@ -1,3 +1,9 @@
+/**
+ * Routes which were stopped with "keep on map" before they had a line. The
+ * running calculation puts the line on the map when it has created it.
+ */
+export const routesAwaitingLine = new Set<number>();
+
 const tails = new Map<number, Promise<unknown>>();
 
 /**

@@ -9,7 +9,7 @@ import { cancelLineGeomQueries, cancelLinesQueries } from '../lines/db/queryFns'
 import { setLineSelected } from '../lines/slice';
 import { deleteRoute } from './db/actionsRoute';
 import { fetchRoutes } from './db/fetch';
-import { withRouteLock } from './routeLock';
+import { routesAwaitingLine, withRouteLock } from './routeLock';
 import { selectIsRouting, selectRoutingLineId } from './selectors';
 import { setIsRouting } from './slice';
 
@@ -50,11 +50,19 @@ const deleteRouteWithLine =
 	};
 
 export const stopRouting =
-	(choice: StopRoutingChoice): AppThunk<Promise<void>> =>
+	(
+		choice: StopRoutingChoice,
+		/** The route the choice was made for. Nothing happens if it isn't active any more. */
+		expectedRouteId?: number
+	): AppThunk<Promise<void>> =>
 	async (dispatch, getState) => {
 		const routeId = selectIsRouting(getState());
-		if (!routeId) {
+		if (!routeId || (undefined !== expectedRouteId && routeId !== expectedRouteId)) {
 			return;
+		}
+		routesAwaitingLine.delete(routeId);
+		if ('keep' === choice && !selectRoutingLineId(getState())) {
+			routesAwaitingLine.add(routeId);
 		}
 		if ('delete' === choice) {
 			dispatch(setIsRouting(false, { skipLineCleanup: true }));

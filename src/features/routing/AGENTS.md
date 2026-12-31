@@ -289,6 +289,9 @@ Closing it continues routing. `stopRouting(choice)` does the rest:
 With fewer than 2 waypoints there is no modal, the route is deleted: without a
 line it couldn't be opened again.
 
+`keep` before the line exists (first calculation still running) notes the
+route in `routesAwaitingLine`; `processRouting` then selects the new line.
+
 Other ways of stopping (the bulk action "Remove from map", deleting the line,
 switching the database) keep the route.
 

@@ -129,7 +129,7 @@ describe('stopping route planning', () => {
 
 		await press(label);
 
-		expect(stopRoutingMock.mock.calls).toEqual([[choice]]);
+		expect(stopRoutingMock.mock.calls).toEqual([[choice, 7]]);
 		expect(expand).toHaveBeenCalledWith(false);
 		expect(modals()).toHaveLength(0);
 	});
@@ -153,7 +153,7 @@ describe('stopping route planning', () => {
 		await pressClose();
 
 		expect(modals()).toHaveLength(0);
-		expect(stopRoutingMock.mock.calls).toEqual([['delete']]);
+		expect(stopRoutingMock.mock.calls).toEqual([['delete', 7]]);
 		expect(expand).toHaveBeenCalledWith(false);
 	});
 

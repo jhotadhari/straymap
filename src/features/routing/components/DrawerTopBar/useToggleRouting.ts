@@ -45,11 +45,15 @@ const useToggleRouting = ({ routeId }: { routeId?: number }) => {
 	);
 	const createRouteMutation = useMutation(createMutationOptions);
 
-	const stopMutationOptions: UseMutationOptions<void, Error, StopRoutingChoice> = useMemo(
+	const stopMutationOptions: UseMutationOptions<
+		void,
+		Error,
+		{ choice: StopRoutingChoice; routeId?: number }
+	> = useMemo(
 		() => ({
-			mutationFn: async (choice) => {
+			mutationFn: async ({ choice, routeId: chosenRouteId }) => {
 				expand(false);
-				await dispatch(stopRouting(choice));
+				await dispatch(stopRouting(choice, chosenRouteId));
 			},
 			onMutate: async () => {
 				setIsToggling(true);
@@ -60,7 +64,12 @@ const useToggleRouting = ({ routeId }: { routeId?: number }) => {
 		}),
 		[dispatch, expand]
 	);
-	const { mutate: handleStopRouting } = useMutation(stopMutationOptions);
+	const { mutate } = useMutation(stopMutationOptions);
+	const handleStopRouting = useCallback(
+		(choice: StopRoutingChoice, chosenRouteId = routeId) =>
+			mutate({ choice, routeId: chosenRouteId }),
+		[mutate, routeId]
+	);
 
 	// Stopping this way keeps the route. To ask the user first, use
 	// useStopRoutingModal.
