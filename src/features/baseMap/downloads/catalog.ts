@@ -91,6 +91,17 @@ export const getEntryState = (
 		: 'notInstalled';
 };
 
+/** A theme download that broke off is tried again with the next map. */
+export const getThemeState = (
+	theme: CatalogEntry,
+	found: Parameters<typeof getEntryState>[1]
+): EntryState => {
+	const status = found.item?.status;
+	return status === 'interrupted' || status === 'failed'
+		? 'notInstalled'
+		: getEntryState(theme, found);
+};
+
 /**
  * A map, with the theme if wanted and not there yet. The theme comes first: it
  * is small.

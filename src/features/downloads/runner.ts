@@ -159,13 +159,17 @@ export const createRunner = (deps: RunnerDeps) => {
 		if (!items.length) {
 			return;
 		}
+		// Before anything is awaited: it must not finish as if nothing happened.
+		const isActive = (id: string) => id === activeId;
+		const active = items.find(({ job }) => isActive(job.id))?.job.id;
+		if (active) {
+			removed.add(active);
+			native.cancel(active);
+		}
 		deps.remove(items.map(({ job }) => job.id));
-		for (const { job, volume, status } of items) {
-			if (activeId === job.id) {
-				removed.add(job.id);
-				native.cancel(job.id);
-			} else if (status !== 'queued') {
-				// What only waited has nothing on the storage.
+		// Also what only waited: it can have parts from before.
+		for (const { job, volume } of items) {
+			if (job.id !== active) {
 				await native
 					.deleteDownload(getTargetPath(volume, job), job.kind === 'zip')
 					.catch(deps.onError);

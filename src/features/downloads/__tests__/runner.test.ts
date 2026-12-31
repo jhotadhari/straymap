@@ -193,6 +193,43 @@ describe('the download queue', () => {
 		expect(t.native.deleteDownload).toHaveBeenCalledWith(expect.any(String), isZip);
 	});
 
+	it('deletes the parts of a download that waits to be continued', async () => {
+		const t = setup({ download: jest.fn().mockRejectedValue({ code: 'NETWORK' }) });
+		t.add(job('a'));
+		await t.runner.run();
+		t.add(job('a'));
+
+		await t.runner.cancel(['a']);
+
+		expect(t.native.deleteDownload).toHaveBeenCalledWith(`${VOLUME}/mapfiles/.a.zip`, true);
+	});
+
+	it('stops the running one before it deletes the others', async () => {
+		const call = pending<unknown>();
+		const deletion = pending<unknown>();
+		const t = setup({
+			download: jest.fn(() => call.promise),
+			deleteDownload: jest.fn(() => deletion.promise),
+		});
+		t.add(job('a'));
+		t.add(job('b'));
+		const running = t.runner.run();
+		await tick();
+
+		// The running one is the last in the list of what to cancel.
+		const cancelling = t.runner.cancel(['b', 'a']);
+		expect(t.native.cancel).toHaveBeenCalledWith('a');
+
+		// It finishes while the others are still being deleted.
+		call.resolve(true);
+		await tick();
+		expect(t.state().installed).toEqual({});
+
+		deletion.resolve(true);
+		await Promise.all([cancelling, running]);
+		expect(t.state().items).toEqual([]);
+	});
+
 	it('interrupts everything, keeping what is there', async () => {
 		const call = pending<unknown>();
 		const t = setup({ download: jest.fn(() => call.promise) });

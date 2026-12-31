@@ -31,6 +31,7 @@ import {
 	getEntries,
 	getEntryState,
 	getMapRequest,
+	getThemeState,
 	searchEntries,
 	shippedFiles,
 } from '../../downloads/catalog';
@@ -144,7 +145,7 @@ const MapDownloadList: FC<{
 			start(job, volume);
 			return;
 		}
-		const themeState = getEntryState(themeEntry, {
+		const themeState = getThemeState(themeEntry, {
 			item: items.find((other) => other.job.id === themeEntry.job.id),
 			record: installed[themeEntry.job.id],
 			existingPaths: Object.values(styleDirs ?? {}).flatMap(
@@ -195,7 +196,7 @@ const MapDownloadList: FC<{
 				{item && (
 					<DownloadStatus
 						item={item}
-						start={start}
+						start={list === 'maps' ? startMap : start}
 					/>
 				)}
 			</View>

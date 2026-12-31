@@ -14,6 +14,7 @@ import path from 'path';
 import {
 	fetchFiles,
 	getMapRequest,
+	getThemeState,
 	getEntries,
 	getEntryState,
 	searchEntries,
@@ -133,5 +134,29 @@ describe('a map with the Elevate theme', () => {
 
 	it('is just the map without the tick', () => {
 		expect(ids(getMapRequest(map, undefined, 'notInstalled').jobs)).toEqual([map.id]);
+	});
+});
+
+describe('the theme that comes with a map', () => {
+	const [theme] = getEntries('theme', shippedFiles);
+	const item = (status: 'interrupted' | 'failed' | 'queued') => ({
+		job: theme!.job,
+		volume: '/media',
+		status,
+	});
+
+	it.each(['interrupted', 'failed'] as const)('is tried again when %s', (status) => {
+		expect(getThemeState(theme!, { item: item(status), existingPaths: [] })).toBe(
+			'notInstalled'
+		);
+	});
+
+	it('is left alone while it waits, or when it is there', () => {
+		expect(getThemeState(theme!, { item: item('queued'), existingPaths: [] })).toBe(
+			'downloading'
+		);
+		expect(getThemeState(theme!, { existingPaths: ['/media/mapstyles/Elevate.xml'] })).toBe(
+			'installed'
+		);
 	});
 });
