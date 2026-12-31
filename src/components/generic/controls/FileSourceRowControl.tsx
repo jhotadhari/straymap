@@ -370,13 +370,21 @@ const FileSourceRowControl: FC<{
 	const theme = useTheme();
 	const [modalVisible, setModalVisible] = useState(false);
 
-	const handleOpenModal = useCallback(() => setModalVisible(true), []);
-
-	const { dirsInfo, isLoading: dirsInfoLoading } = useDirsInfo({
+	const {
+		dirsInfo,
+		isLoading: dirsInfoLoading,
+		refresh,
+	} = useDirsInfo({
 		navDirs: dirs || [],
 		extensions,
 		recursive: true,
 	});
+
+	// Read the folders again, so that files added while the app runs are listed.
+	const handleOpenModal = useCallback(() => {
+		refresh();
+		setModalVisible(true);
+	}, [refresh]);
 
 	const [optionsByPath, setOptionsByPath] = useState<OptionsByPathType>({});
 

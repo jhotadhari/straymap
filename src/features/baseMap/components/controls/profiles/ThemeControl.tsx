@@ -2,13 +2,15 @@
  * External dependencies
  */
 import { FC, useCallback, useMemo } from 'react';
-import { View, Linking } from 'react-native';
-import { useTheme, Text, Icon } from 'react-native-paper';
+import { View } from 'react-native';
+import { Text, Icon } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
-import { get, omit } from 'lodash-es';
+import { omit } from 'lodash-es';
 import { sprintf } from 'sprintf-js';
 
 import ButtonHighlight from '../../../../../components/generic/primitives/ButtonHighlight';
+import HintLink from '../../../../../components/generic/primitives/HintLink';
+import ThemeDownloadLinks from '../../ThemeDownloadLinks';
 import { useButtonProps } from '../../../../../compose/useButtonProps';
 
 /**
@@ -92,24 +94,19 @@ const themeInfoLinks = [
 		url: 'https://github.com/mapsforge/mapsforge/blob/master/docs/Rendertheme.md',
 	},
 ];
-const styleThemeInfoLink = { marginTop: 10 };
-const ThemeInfo: FC<{}> = () => {
+const styleThemeInfo = { gap: 10 };
+export const ThemeInfo: FC<{}> = () => {
 	const { t } = useTranslation();
-	const theme = useTheme();
-	const styleThemeInfoLinkText = useMemo(() => ({ color: get(theme.colors, 'link') }), [theme]);
 	return (
-		<View>
+		<View style={styleThemeInfo}>
 			<Text>{t('baseMap.hint.mapsforgeProfileFile')}</Text>
-			{themeInfoLinks.map((link) => (
-				<View style={styleThemeInfoLink}>
-					<Text>{t(link.label)}</Text>
-					<Text
-						style={styleThemeInfoLinkText}
-						onPress={() => Linking.openURL(link.url)}
-					>
-						{link.url}
-					</Text>
-				</View>
+			<ThemeDownloadLinks />
+			{themeInfoLinks.map(({ label, url }) => (
+				<HintLink
+					key={url}
+					label={t(label)}
+					url={url}
+				/>
 			))}
 		</View>
 	);

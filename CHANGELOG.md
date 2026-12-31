@@ -45,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   background".
 - The buttons at the sides of the map have a light edge, to be visible in front
   of dark maps.
+- File pickers and the database list read the folders again when they are
+  opened, so new files are listed without restarting the app.
+- The info of the "Theme" row has the links to download themes.
 
 ### Fixed
 
