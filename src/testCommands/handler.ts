@@ -218,12 +218,17 @@ export const createCommandHandler = ({
 			}
 			last = now;
 			const t = Math.min(path.seconds, ((now - start) / 1000) * speed);
-			map.jumpTo(path.pose(t)).catch((error) => end(true, error));
+			const moved = map.jumpTo(path.pose(t));
 			frames++;
 			if (t < path.seconds) {
+				moved.catch((error) => end(true, error));
 				requestFrame(step);
 			} else {
-				end(false);
+				// The answer says whether the last one worked, too.
+				moved.then(
+					() => end(false),
+					(error) => end(true, error)
+				);
 			}
 		};
 		stopFlight = () => end(true);

@@ -13,7 +13,11 @@ import DefaultPreference from 'react-native-default-preference';
  * Internal dependencies
  */
 import { createCommandHandler, LOG_PREFIX } from '../handler';
-import view3dReducer, { setHeightMultiplier, setInitialized } from '../../features/view3d/slice';
+import view3dReducer, {
+	setHeightMultiplier,
+	setInitialized,
+	setIsTerrainEnabled,
+} from '../../features/view3d/slice';
 import {
 	selectIsGlobeShown,
 	selectIsRotationEnabled,
@@ -222,6 +226,26 @@ describe('test commands', () => {
 		await frame(1016);
 		expect(pendingFrames()).toBe(0);
 		expect(answers[1]).toMatchObject({ ok: false, event: 'ended', error: 'gone' });
+	});
+
+	it('reports a failure of the last frame', async () => {
+		const { handle, answers, map, frame } = setup();
+		await handle(`straymaptest://flight?n=1&keys=${keys}`);
+		await frame(1000);
+		map.jumpTo.mockRejectedValue(new Error('gone'));
+		await frame(3000);
+		expect(answers.slice(1)).toEqual([
+			expect.objectContaining({ ok: false, event: 'ended', error: 'gone', frames: 2 }),
+		]);
+	});
+
+	it('lets the user change a switch which a command has set', async () => {
+		const { handle, store } = setup();
+		await handle('straymaptest://set?terrain=off&tilt=off');
+		store.dispatch(setIsTerrainEnabled(true));
+		const state = store.getState() as any;
+		expect(selectIsTerrainShown(state)).toBe(true);
+		expect(selectIsTiltEnabled(state)).toBe(false);
 	});
 
 	it('reports the state', async () => {

@@ -58,7 +58,9 @@ react {
  * A test build takes commands from the computer, see src/testCommands. Off by
  * default: `-PstraymapTestCommands=true`, for debug and release builds.
  */
-def isTestCommandsBuild = (findProperty('straymapTestCommands') ?: 'false').toString().toBoolean()
+def isTestCommandsBuild = (findProperty('straymapTestCommands') ?: 'false').toString().trim()
+    // Only "true", as scripts/checkTestCommands/property.js looks for.
+    .equalsIgnoreCase('true')
 // The JavaScript entry. Only the one of test builds imports the commands.
 def jsMainModule = isTestCommandsBuild ? "indexTestCommands" : "index"
 

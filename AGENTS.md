@@ -200,7 +200,10 @@ stops while the property is set in a `gradle.properties` or the environment.
   `adb shell "am start -a android.intent.action.VIEW -d 'straymaptest://state?n=1'"`
 - Each command is answered in the log with its number `n` (counted by the app if left out):
   `adb logcat -s ReactNativeJS | grep STRAYMAP-TEST`
-- They never write lines, tags, points or settings, and never start or stop a recording.
+- They never write lines, tags, points or settings, and never start or stop a recording. The app saves the map
+  position as always, so it starts where a command left the camera.
+- The app has to be running and its map shown; a command which starts the app is too early.
+- With GNSS center mode on, the map goes back to the own position. Switch it off before a flight.
 
 | Command  | Values                                                                                                       |
 | -------- | ------------------------------------------------------------------------------------------------------------ |

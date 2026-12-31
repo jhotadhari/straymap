@@ -75,15 +75,19 @@ export const view3dSlice = createSlice({
 		},
 		setProjection: (state, action: PayloadAction<Projection>) => {
 			state.projection = action.payload;
+			delete state.sessionOverrides.projection;
 		},
 		setIsTiltEnabled: (state, action: PayloadAction<boolean>) => {
 			state.isTiltEnabled = action.payload;
+			delete state.sessionOverrides.isTiltEnabled;
 		},
 		setIsRotationEnabled: (state, action: PayloadAction<boolean>) => {
 			state.isRotationEnabled = action.payload;
+			delete state.sessionOverrides.isRotationEnabled;
 		},
 		setIsTerrainEnabled: (state, action: PayloadAction<boolean>) => {
 			state.isTerrainEnabled = action.payload;
+			delete state.sessionOverrides.isTerrainEnabled;
 		},
 		setHeightMultiplier: (state, action: PayloadAction<number>) => {
 			if (isValidHeightMultiplier(action.payload)) {

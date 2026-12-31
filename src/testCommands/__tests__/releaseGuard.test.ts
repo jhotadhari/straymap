@@ -37,7 +37,7 @@ it('finds nothing in a normal checkout', () => {
 
 it.each([
 	['android/gradle.properties', 'straymapTestCommands=true'],
-	['home/gradle.properties', 'straymapTestCommands = true'],
+	['home/gradle.properties', 'straymapTestCommands = TRUE'],
 ])('finds it in %s', (file, line) => {
 	write(path.join(root, file), `a=1\n${line}\n`);
 	expect(find()).toContain('gradle.properties');
@@ -47,6 +47,23 @@ it('finds it in the environment', () => {
 	expect(find({ ORG_GRADLE_PROJECT_straymapTestCommands: 'true' })).toContain(
 		'ORG_GRADLE_PROJECT_straymapTestCommands'
 	);
+});
+
+it('stops the release configuration', () => {
+	const name = 'ORG_GRADLE_PROJECT_straymapTestCommands';
+	const before = process.env[name];
+	process.env[name] = 'true';
+	try {
+		expect(() => jest.isolateModules(() => require('../../../release.config'))).toThrow(
+			'No release with test commands'
+		);
+	} finally {
+		if (undefined === before) {
+			delete process.env[name];
+		} else {
+			process.env[name] = before;
+		}
+	}
 });
 
 it('allows it when switched off', () => {
