@@ -28,7 +28,7 @@ specific feature and none are used for tracking or advertising.
 | Permission | Purpose |
 |---|---|
 | `INTERNET` | Used only by the features listed under [Online access](#online-access), and only if you use them. Everything else works offline. |
-| `ACCESS_FINE_LOCATION` | Used to display your current position on the map and to record GPS tracks (if you start a recording). Location data never leaves your device. |
+| `ACCESS_FINE_LOCATION` | Used to display your current position on the map and to record GPS tracks (if you start a recording). Recorded positions never leave your device. An online map layer is asked for the area you look at, which can be where you are, see [Online access](#online-access). |
 | `ACCESS_COARSE_LOCATION` | Fallback for approximate device location when fine location is unavailable or not granted. |
 | `FOREGROUND_SERVICE` | Required by Android for apps that need to continue work while not in the foreground. |
 | `FOREGROUND_SERVICE_LOCATION` | Required to access location while a foreground service is active (e.g., recording a GPS track with the screen off). |
