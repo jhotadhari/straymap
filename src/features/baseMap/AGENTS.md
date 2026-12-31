@@ -198,7 +198,7 @@ used by `yarn downloadSources`, which writes `sources.json`). Size and date are 
 The files are offered unchanged, with author, licence and donation link. `apply.ts` adds a layer or profile afterwards
 without replacing a choice of the user.
 `themes.ts` lists the themes, each with author, licence, link and file; a fixed file from another server needs its
-entry in `onlineAccess.ts`. All themes unpack into the same folder, so their files must not have the same names.
+entry in `onlineAccess.ts`. Each theme unpacks into a folder of its own, `mapstyles/<name>`.
 
 ## Gotchas
 
