@@ -33,6 +33,16 @@ export interface View3dState extends SliceSettingsBase, View3dSettings {
 	 * next start.
 	 */
 	isSuspended: boolean;
+	/**
+	 * Runtime only, never saved: what is used instead of the settings until the
+	 * next start. Set by the commands of test builds.
+	 */
+	sessionOverrides: Partial<
+		Pick<
+			View3dSettings,
+			'projection' | 'isTiltEnabled' | 'isRotationEnabled' | 'isTerrainEnabled'
+		>
+	>;
 }
 
 export const HEIGHT_MULTIPLIER_MIN = 1;
@@ -53,6 +63,7 @@ const initialState: View3dState = {
 	initialized: false,
 	...initialSettings,
 	isSuspended: false,
+	sessionOverrides: {},
 };
 
 export const view3dSlice = createSlice({
@@ -64,21 +75,28 @@ export const view3dSlice = createSlice({
 		},
 		setProjection: (state, action: PayloadAction<Projection>) => {
 			state.projection = action.payload;
+			delete state.sessionOverrides.projection;
 		},
 		setIsTiltEnabled: (state, action: PayloadAction<boolean>) => {
 			state.isTiltEnabled = action.payload;
+			delete state.sessionOverrides.isTiltEnabled;
 		},
 		setIsRotationEnabled: (state, action: PayloadAction<boolean>) => {
 			state.isRotationEnabled = action.payload;
+			delete state.sessionOverrides.isRotationEnabled;
 		},
 		setIsTerrainEnabled: (state, action: PayloadAction<boolean>) => {
 			state.isTerrainEnabled = action.payload;
+			delete state.sessionOverrides.isTerrainEnabled;
 		},
 		setHeightMultiplier: (state, action: PayloadAction<number>) => {
 			if (isValidHeightMultiplier(action.payload)) {
 				// Steps of 0.1
 				state.heightMultiplier = Math.round(action.payload * 10) / 10;
 			}
+		},
+		setSessionOverrides: (state, action: PayloadAction<View3dState['sessionOverrides']>) => {
+			state.sessionOverrides = action.payload;
 		},
 		suspend: (state) => {
 			state.isSuspended = true;
@@ -93,6 +111,7 @@ export const {
 	setIsRotationEnabled,
 	setIsTerrainEnabled,
 	setHeightMultiplier,
+	setSessionOverrides,
 	suspend,
 } = view3dSlice.actions;
 

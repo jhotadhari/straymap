@@ -31,6 +31,8 @@ import {
 import { ensureTagByLabel } from '../lines/db/actionsTag';
 import { updateRoute } from './db/actionsRoute';
 import { queryRoute } from './db/queryFns';
+import { fetchRoutes } from './db/fetch';
+import { routesAwaitingLine, withRouteLock } from './routeLock';
 import { selectIsRouting } from './selectors';
 import { dbConnection } from '../dbLoader/DBConnection';
 import { pointsCoordsAreOverlapping } from '../../lib/utils';
@@ -170,7 +172,13 @@ export const checkBrouterAvailability = (): AppThunk => {
 	};
 };
 
-export const setIsRouting = (newIsRouting: number | false): AppThunk => {
+export const setIsRouting = (
+	newIsRouting: number | false,
+	options?: {
+		/** For callers who delete the route and its line themselves. */
+		skipLineCleanup?: boolean;
+	}
+): AppThunk => {
 	return (dispatch, getState) => {
 		const isRouting = selectIsRouting(getState());
 
@@ -180,7 +188,7 @@ export const setIsRouting = (newIsRouting: number | false): AppThunk => {
 			// the route from DB and restores routingLineId from there.
 			dispatch(routingSlice.actions.setIsRouting(newIsRouting));
 
-			if (!newIsRouting) {
+			if (!newIsRouting && !options?.skipLineCleanup) {
 				if (__DEV__ && globalThis.shouldLog.linesMapView) {
 					console.log(
 						'[setIsRouting] exiting routing mode:',
@@ -204,11 +212,13 @@ export const setIsRouting = (newIsRouting: number | false): AppThunk => {
 							if (
 								line_id &&
 								(!points ||
-									!points.length ||
 									points.length < 2 ||
-									pointsCoordsAreOverlapping(
-										points[0].geometry.coordinates,
-										points[1].geometry.coordinates
+									// All at the same spot: the line leads nowhere.
+									points.every((point) =>
+										pointsCoordsAreOverlapping(
+											points[0].geometry.coordinates,
+											point.geometry.coordinates
+										)
 									))
 							) {
 								dispatch(setLineSelected(line_id, false));
@@ -465,6 +475,9 @@ export const processRouting = (
 						dispatch(setRoutingLineId(lineId));
 						dispatch(setLineSelected(lineId, true));
 					} else {
+						if (routesAwaitingLine.delete(routeId)) {
+							dispatch(setLineSelected(lineId, true));
+						}
 						await invalidateLineGeomQueries(queryClient);
 					}
 					await queryClient.invalidateQueries({ queryKey: ['lineGeom', lineId] });
@@ -496,7 +509,9 @@ export const processRouting = (
 						dispatch(setLineSelected(route.line_id, true));
 					}
 					await queryClient.invalidateQueries({ queryKey: ['lineGeom', route.line_id] });
-					await queryClient.invalidateQueries({ queryKey: ['linePathCoords', route.line_id] });
+					await queryClient.invalidateQueries({
+						queryKey: ['linePathCoords', route.line_id],
+					});
 					await invalidateLinesQueries(queryClient);
 				}
 				await queryClient.invalidateQueries({ queryKey: ['route', routeId] });
@@ -509,24 +524,33 @@ const updateLineFromSegments = async (
 	routeId: number,
 	segments: RoutingSegment[],
 	queryClient: QueryClient
-) => {
+): Promise<{ lineId?: number; isNew?: boolean }> => {
 	if (!routeId) {
 		return {};
 	}
+	// Locked, so the route can't be deleted between reading it here and
+	// writing its line.
+	return withRouteLock(routeId, () => writeLineFromSegments(routeId, segments, queryClient));
+};
 
+const writeLineFromSegments = async (
+	routeId: number,
+	segments: RoutingSegment[],
+	queryClient: QueryClient
+) => {
 	const segmentsEmpty = !segments.some((seg) => (seg?.positions?.length ?? 0) > 1);
 
 	queryClient &&
 		(await queryClient.refetchQueries({
 			queryKey: ['route', routeId],
 		}));
-	const { line_id } =
-		(queryClient &&
-			(await queryClient.fetchQuery({
-				queryKey: ['route', routeId],
-				queryFn: queryRoute,
-			}))) ||
-		{};
+	const route = (await fetchRoutes({ routeId }))[0];
+	// Deleted while BRouter was calculating. Without this, a new line would
+	// be created which no route refers to.
+	if (!route) {
+		return {};
+	}
+	const { line_id } = route;
 
 	// Ensure the system "routing" tag exists (find or create).
 	const routingTagId = await ensureTagByLabel('routing');

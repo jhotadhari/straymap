@@ -104,6 +104,9 @@ export interface GnssState extends SliceSettingsBase, GnssSettings {
 	 * qualifying fixes) and released with hysteresis (raw speed clearly
 	 * recovers, or derived movement stops). Runtime only. */
 	speedFallbackActive: boolean;
+	/** Center mode doesn't move the map, without being switched off. Set by
+	 * the camera flights of test builds. Runtime only. */
+	isCenterPaused: boolean;
 	/** Consecutive-fix counter for the fallback latch (both the engage
 	 * and the exit debounce — the phases are mutually exclusive).
 	 * Runtime only. */
@@ -133,6 +136,7 @@ const initialState: GnssState = {
 	derivedSpeed: null,
 	speedFallbackActive: false,
 	fallbackVotes: 0,
+	isCenterPaused: false,
 };
 
 export const gnssSlice = createSlice({
@@ -247,6 +251,9 @@ export const gnssSlice = createSlice({
 		setIsCenterActive: (state, action: PayloadAction<boolean>) => {
 			state.isCenterActive = action.payload;
 		},
+		setIsCenterPaused: (state, action: PayloadAction<boolean>) => {
+			state.isCenterPaused = action.payload;
+		},
 		setRecenterDelaySec: (state, action: PayloadAction<number>) => {
 			state.recenterDelaySec = action.payload;
 		},
@@ -276,6 +283,7 @@ export const {
 	setIsActive,
 	setGnssPosition,
 	setIsCenterActive,
+	setIsCenterPaused,
 	setRecenterDelaySec,
 	setMarkerIconSource,
 	setMarkerSize,

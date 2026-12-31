@@ -17,6 +17,8 @@ export const selectSpeedFallbackActive = (state: RootState) => state.gnss.speedF
 
 export const selectIsCenterActive = (state: RootState) => state.gnss.isCenterActive;
 
+export const selectIsCenterPaused = (state: RootState) => state.gnss.isCenterPaused;
+
 export const selectRecenterDelaySec = (state: RootState) => state.gnss.recenterDelaySec;
 
 export const selectMarkerIconSource = (state: RootState) => state.gnss.markerIconSource;
