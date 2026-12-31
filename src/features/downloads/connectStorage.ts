@@ -16,6 +16,7 @@ import {
 	initialSettings,
 	interruptItems,
 	removeItems,
+	removeLeftover,
 	restore,
 	setInitialized,
 	setVolume,
@@ -23,12 +24,25 @@ import {
 } from './slice';
 import { startAppListening } from '../../store/listenerMiddleware';
 import { selectInitialized } from './selectors';
+import { save } from './persist';
+import { getStaleZips } from './storage';
+import NativeDownloadModule from '../../specs/NativeDownloadModule';
 import { interruptDownloads } from './thunks';
 import { setNeverGoOnline } from '../onlineAccess/slice';
 import { AppStore } from '../../store/store';
 import { logError } from '../../lib/utils';
 
 const settingsKey = 'downloadsSettings';
+
+/** Zips of finished downloads that the app was ended before it could delete. */
+const deleteStaleZips = (store: AppStore) => {
+	const { leftovers, items } = store.getState().downloads;
+	for (const zip of getStaleZips(leftovers, items)) {
+		NativeDownloadModule.deleteDownload(zip, true)
+			.then(() => store.dispatch(removeLeftover(zip)))
+			.catch((err) => logError('downloads/connectStorage', err));
+	}
+};
 
 export const initializeFromStorage = (store: AppStore) => {
 	if (selectInitialized(store.getState())) {
@@ -38,36 +52,11 @@ export const initializeFromStorage = (store: AppStore) => {
 		.then((settings) => {
 			if (settings) {
 				store.dispatch(restore(JSON.parse(settings)));
+				deleteStaleZips(store);
 			}
 		})
 		.catch((err) => logError('downloads/connectStorage', err))
 		.finally(() => store.dispatch(setInitialized(true)));
-};
-
-let write: (() => Promise<unknown>) | undefined;
-let isWriting = false;
-
-/**
- * One write at a time, always of the latest state: a long queue changes often.
- * No timers, they don't run while the app is in the background.
- */
-const save = async (next: () => Promise<unknown>) => {
-	write = next;
-	if (isWriting) {
-		return;
-	}
-	isWriting = true;
-	try {
-		while (write) {
-			const current = write;
-			write = undefined;
-			await current();
-		}
-	} catch (err) {
-		logError('downloads/connectStorage', err);
-	} finally {
-		isWriting = false;
-	}
 };
 
 startAppListening({
@@ -77,6 +66,7 @@ startAppListening({
 		removeItems,
 		interruptItems,
 		finishItem,
+		removeLeftover,
 		dismissCompleted,
 		forgetInstalled,
 		setVolume

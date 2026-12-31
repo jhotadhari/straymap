@@ -19,16 +19,19 @@ import { useButtonProps } from '../../../compose/useButtonProps';
 import { useAppDispatch } from '../../../store/hooks';
 import type { DownloadRequest } from '../../downloads/hooks/useStartDownload';
 import { getNeededBytes } from '../downloads/tiles';
-import { cancelDownloads } from '../../downloads/thunks';
+import { cancelDownloads, dropDownloads } from '../../downloads/thunks';
+import { recheckTiles } from '../recheck';
 import type { DownloadItem } from '../../downloads/types';
 
 const DemQueue: FC<{
 	items: DownloadItem[];
 	startRequest: (request: DownloadRequest, volume?: string) => void;
-}> = ({ items, startRequest }) => {
+	/** A start is on its way. */
+	isStarting?: boolean;
+}> = ({ items, startRequest, isStarting = false }) => {
 	const { t } = useTranslation();
 	const dispatch = useAppDispatch();
-	const buttonProps = useButtonProps({});
+	const buttonProps = useButtonProps({ disabled: isStarting });
 
 	if (!items.length) {
 		return null;
@@ -48,6 +51,11 @@ const DemQueue: FC<{
 				neededBytes: getNeededBytes({
 					missing: { tiles: jobs.map(({ id, size }) => ({ tile: id, size })) },
 				}),
+				recheck: async (volume) => {
+					const { missing, present } = await recheckTiles(jobs, volume);
+					dispatch(dropDownloads(present.map(({ id }) => id)));
+					return missing;
+				},
 			},
 			stopped[0]!.volume
 		);
@@ -61,6 +69,7 @@ const DemQueue: FC<{
 				{stopped.length > 0 && (
 					<ButtonHighlight
 						{...buttonProps}
+						disabled={isStarting}
 						onPress={resume}
 					>
 						{t('downloads.continue')}
@@ -68,6 +77,7 @@ const DemQueue: FC<{
 				)}
 				<ButtonHighlight
 					{...buttonProps}
+					disabled={isStarting}
 					onPress={() => dispatch(cancelDownloads(items.map(({ job }) => job.id)))}
 				>
 					{t('cancel')}

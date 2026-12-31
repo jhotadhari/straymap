@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import { useCallback, useContext, useState } from 'react';
+import { useCallback, useContext, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -34,6 +34,11 @@ export interface DownloadRequest {
 	size: number;
 	/** Free space that it needs on the way. */
 	neededBytes: number;
+	/**
+	 * Asked right before the download starts: what of the jobs still has to be
+	 * downloaded to that storage. No second such start while it runs.
+	 */
+	recheck?: (volume: string) => Promise<DownloadJob[]>;
 }
 
 const toRequest = (job: DownloadJob): DownloadRequest => ({
@@ -59,35 +64,68 @@ const useStartDownload = () => {
 
 	const [question, setQuestion] = useState<{ request: DownloadRequest; plan: DownloadPlan }>();
 
+	const [isStarting, setIsStarting] = useState(false);
+	const isStartingRef = useRef(false);
+
+	const run = useCallback(
+		async (request: DownloadRequest, task: () => Promise<void>) => {
+			const isExclusive = !!request.recheck;
+			if (isExclusive) {
+				if (isStartingRef.current) {
+					return;
+				}
+				isStartingRef.current = true;
+				setIsStarting(true);
+			}
+			try {
+				await task();
+			} catch (err: any) {
+				logError('useStartDownload', err);
+				showError(sprintf(t('errorGeneric'), err?.message ?? String(err)));
+			} finally {
+				if (isExclusive) {
+					isStartingRef.current = false;
+					setIsStarting(false);
+				}
+			}
+		},
+		[showError, t]
+	);
+
+	const queue = useCallback(
+		async (request: DownloadRequest, volume: string) => {
+			const jobs = request.recheck ? await request.recheck(volume) : request.jobs;
+			if (jobs.length) {
+				dispatch(startDownloads(jobs, volume));
+			}
+		},
+		[dispatch]
+	);
+
 	const startRequest = useCallback(
 		(request: DownloadRequest, volume?: string) => {
-			planDownload(request.neededBytes, {
-				neverGoOnline,
-				volumes: volume ? [volume] : getVolumes(appDirs),
-				chosenVolume,
-				getFreeBytes: NativeDownloadModule.getUsableSpace,
-				isMetered: NativeDownloadModule.isNetworkMetered,
-			})
-				.then((plan) => {
-					if (plan.type === 'start') {
-						dispatch(startDownloads(request.jobs, plan.volume));
-						setQuestion(undefined);
-					} else {
-						setQuestion({ request, plan });
-					}
-				})
-				.catch((err) => {
-					logError('useStartDownload', err);
-					showError(sprintf(t('errorGeneric'), err?.message ?? String(err)));
+			run(request, async () => {
+				const plan = await planDownload(request.neededBytes, {
+					neverGoOnline,
+					volumes: volume ? [volume] : getVolumes(appDirs),
+					chosenVolume,
+					getFreeBytes: NativeDownloadModule.getUsableSpace,
+					isMetered: NativeDownloadModule.isNetworkMetered,
 				});
+				if (plan.type === 'start') {
+					setQuestion(undefined);
+					await queue(request, plan.volume);
+				} else {
+					setQuestion({ request, plan });
+				}
+			});
 		},
 		[
 			neverGoOnline,
 			appDirs,
 			chosenVolume,
-			dispatch,
-			showError,
-			t,
+			run,
+			queue,
 		]
 	);
 
@@ -105,8 +143,9 @@ const useStartDownload = () => {
 	};
 
 	const confirm = (volume: string) => {
-		dispatch(startDownloads(question!.request.jobs, volume));
+		const { request } = question!;
 		dismiss();
+		run(request, () => queue(request, volume));
 	};
 
 	const dialog = question && (
@@ -168,7 +207,7 @@ const useStartDownload = () => {
 		</ModalWrapper>
 	);
 
-	return { start, startRequest, dialog };
+	return { start, startRequest, isStarting, dialog };
 };
 
 const styles = StyleSheet.create({

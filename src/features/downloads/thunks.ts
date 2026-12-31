@@ -26,7 +26,15 @@ import { getRedirectHosts } from '../onlineAccess/utils';
 import { featureRegistry } from '../FeatureRegistry';
 import { createRunner } from './runner';
 import { selectItems } from './selectors';
-import { enqueue, finishItem, interruptItems, removeItems, updateItem } from './slice';
+import {
+	enqueue,
+	finishItem,
+	interruptItems,
+	removeItems,
+	removeLeftover,
+	updateItem,
+} from './slice';
+import { whenSaved } from './persist';
 import type { DownloadJob } from './types';
 
 let runner: ReturnType<typeof createRunner> | undefined;
@@ -41,13 +49,15 @@ const getRunner = (dispatch: Dispatch, getState: () => RootState) =>
 		update: (changes) => dispatch(updateItem(changes)),
 		remove: (ids) => dispatch(removeItems(ids)),
 		interruptItems: (ids, error) => dispatch(interruptItems({ ids, error })),
-		finish: (record) => {
-			dispatch(finishItem(record));
+		forgetLeftover: (path) => dispatch(removeLeftover(path)),
+		finish: (record, leftover) => {
+			dispatch(finishItem(record, leftover));
 			// The file lists have to read the folders again. For elevation
 			// files once, when all tiles are there.
 			if (record.job.category !== 'dem') {
 				dispatch(setDirInfoCache({}));
 			}
+			return whenSaved();
 		},
 		startTask: async () => {
 			const taskId = await registerBackgroundTask(i18n.t('downloads.title'), 100);
@@ -79,6 +89,21 @@ export const cancelDownloads =
 		getRunner(dispatch, getState)
 			.cancel(ids)
 			.catch((err) => logError('downloads', err));
+	};
+
+/**
+ * Takes out of the queue what turned out to be there. What is running is left
+ * to finish.
+ */
+export const dropDownloads =
+	(ids: string[]): AppThunk =>
+	(dispatch, getState) => {
+		const running = new Set(
+			selectItems(getState())
+				.filter(({ status }) => status === 'downloading' || status === 'unpacking')
+				.map(({ job }) => job.id)
+		);
+		dispatch(cancelDownloads(ids.filter((id) => !running.has(id))));
 	};
 
 export const interruptDownloads = (): AppThunk => (dispatch, getState) =>

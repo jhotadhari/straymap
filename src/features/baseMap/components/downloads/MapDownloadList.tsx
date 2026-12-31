@@ -116,10 +116,13 @@ const MapDownloadList: FC<{
 		let isOpen = true;
 		if (!neverGoOnline) {
 			(async () => {
-				let fetched = await fetchFiles(list, fetchText);
+				// Not once the list is closed, or "Never go online" is switched
+				// on, which ends this effect too.
+				const mayFetch = () => isOpen;
+				let fetched = await fetchFiles(list, fetchText, mayFetch);
 				// For its date, which tells later whether there is a newer one.
 				if (withTheme) {
-					const { theme: themeFiles } = await fetchFiles('theme', fetchText);
+					const { theme: themeFiles } = await fetchFiles('theme', fetchText, mayFetch);
 					fetched = { ...fetched, theme: themeFiles! };
 				}
 				if (isOpen) {

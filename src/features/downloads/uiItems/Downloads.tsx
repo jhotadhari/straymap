@@ -35,7 +35,7 @@ const Downloads: FC<{ style?: ViewStyle }> = ({ style }) => {
 	const tiles = useInstalledTiles();
 	const volume = useAppSelector(selectVolume);
 	const volumes = getVolumes(useAppSelector(selectAppDirs));
-	const { start, startRequest, dialog } = useStartDownload();
+	const { start, startRequest, isStarting, dialog } = useStartDownload();
 	const demItems = items.filter(({ job }) => job.category === 'dem');
 	const otherItems = items.filter(({ job }) => job.category !== 'dem');
 
@@ -54,6 +54,7 @@ const Downloads: FC<{ style?: ViewStyle }> = ({ style }) => {
 			<DemQueue
 				items={demItems}
 				startRequest={startRequest}
+				isStarting={isStarting}
 			/>
 			{otherItems.map((item) => (
 				<View

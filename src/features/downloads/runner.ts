@@ -37,7 +37,12 @@ export interface RunnerDeps {
 	update: (changes: { id: string } & Partial<Omit<DownloadItem, 'job'>>) => void;
 	remove: (ids: string[]) => void;
 	interruptItems: (ids: string[], error?: DownloadErrorCode) => void;
-	finish: (record: InstalledRecord) => void;
+	/**
+	 * Records a finished download, and the zip that is to be deleted. Resolves
+	 * once that is on the storage.
+	 */
+	finish: (record: InstalledRecord, leftover?: string) => Promise<unknown>;
+	forgetLeftover: (path: string) => void;
 	/**
 	 * Shows the notification that keeps the app alive. One for the whole
 	 * queue: Android doesn't allow to start a new one in the background.
@@ -105,10 +110,19 @@ export const createRunner = (deps: RunnerDeps) => {
 				}
 				deps.update({ id, status: 'unpacking', error: undefined });
 				paths = await native.unpack(id, target, getDestDir(volume, job), task.taskId);
-				await native.deleteDownload(target, job.kind === 'zip');
 			}
-			if (!removed.has(id)) {
-				deps.finish({ job, paths });
+			const zip = job.kind === 'zip' ? target : undefined;
+			const isKept = !removed.has(id);
+			// Recorded first: ended in between, the app deletes the zip at its
+			// next start instead of downloading the file again.
+			if (isKept) {
+				await deps.finish({ job, paths }, zip);
+			}
+			if (zip) {
+				await native.deleteDownload(zip, true);
+				if (isKept) {
+					deps.forgetLeftover(zip);
+				}
 			}
 		} catch (err) {
 			const code = getErrorCode(err);

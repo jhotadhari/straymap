@@ -15,6 +15,8 @@ export interface DownloadsSettings {
 	installed: { [id: string]: InstalledRecord };
 	/** Finished downloads that the user wasn't asked about yet. */
 	completed: string[];
+	/** Zips of finished downloads that are not deleted yet. */
+	leftovers: string[];
 	/** The storage that the user chose. */
 	volume?: string;
 }
@@ -25,6 +27,7 @@ export const initialSettings: DownloadsSettings = {
 	items: [],
 	installed: {},
 	completed: [],
+	leftovers: [],
 	volume: undefined,
 };
 
@@ -98,11 +101,26 @@ export const downloadsSlice = createSlice({
 			const ids = new Set(action.payload);
 			state.items = state.items.filter(({ job }) => !ids.has(job.id));
 		},
-		finishItem: (state, action: PayloadAction<InstalledRecord>) => {
-			const { id } = action.payload.job;
-			state.items = state.items.filter(({ job }) => job.id !== id);
-			state.installed[id] = action.payload;
-			state.completed.push(id);
+		finishItem: {
+			prepare: (record: InstalledRecord, leftover?: string) => ({
+				payload: { record, leftover },
+			}),
+			reducer: (
+				state,
+				action: PayloadAction<{ record: InstalledRecord; leftover?: string }>
+			) => {
+				const { record, leftover } = action.payload;
+				const { id } = record.job;
+				state.items = state.items.filter(({ job }) => job.id !== id);
+				state.installed[id] = record;
+				state.completed.push(id);
+				if (leftover && !state.leftovers.includes(leftover)) {
+					state.leftovers.push(leftover);
+				}
+			},
+		},
+		removeLeftover: (state, action: PayloadAction<string>) => {
+			state.leftovers = state.leftovers.filter((path) => path !== action.payload);
 		},
 		dismissCompleted: (state, action: PayloadAction<string>) => {
 			state.completed = state.completed.filter((id) => id !== action.payload);
@@ -129,6 +147,7 @@ export const {
 	interruptItems,
 	removeItems,
 	finishItem,
+	removeLeftover,
 	dismissCompleted,
 	forgetInstalled,
 	setVolume,

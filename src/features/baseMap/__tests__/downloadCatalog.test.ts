@@ -116,6 +116,18 @@ describe('the download list', () => {
 		expect(files.germany).toBe(shippedFiles.germany);
 	});
 
+	it('asks nothing more once it may not', async () => {
+		let isAllowed = true;
+		const fetchText = jest.fn(async () => {
+			isAllowed = false;
+			return listing;
+		});
+
+		await fetchFiles('maps', fetchText, () => isAllowed);
+
+		expect(fetchText).toHaveBeenCalledTimes(1);
+	});
+
 	it('keeps the shipped values without a connection', async () => {
 		const fetchText = jest.fn().mockRejectedValue(new Error('offline'));
 

@@ -24,11 +24,13 @@ const DemPlanSummary: FC<{
 	plan: AreaPlan;
 	/** Says what to do when it is too large. */
 	isVisibleArea: boolean;
+	/** A start is on its way. */
+	isBusy?: boolean;
 	onDownload: () => void;
-}> = ({ plan, isVisibleArea, onDownload }) => {
+}> = ({ plan, isVisibleArea, isBusy = false, onDownload }) => {
 	const { t } = useTranslation();
 	const tooLarge = isTooLarge(plan);
-	const buttonProps = useButtonProps({ disabled: tooLarge });
+	const buttonProps = useButtonProps({ disabled: tooLarge || isBusy });
 
 	return (
 		<View style={styles.content}>
@@ -53,7 +55,7 @@ const DemPlanSummary: FC<{
 				<ButtonHighlight
 					{...buttonProps}
 					icon="download"
-					disabled={tooLarge}
+					disabled={tooLarge || isBusy}
 					onPress={onDownload}
 				>
 					{t('dem.download')}

@@ -52,3 +52,9 @@ export const readTileFiles = async (dirs: string[], revision: number): Promise<T
 	);
 	return files.flat();
 };
+
+/** Reads the folders anew, and forgets what was read before. */
+export const listTileFiles = async (dirs: string[]): Promise<TileFile[]> => {
+	cache.clear();
+	return (await Promise.all(dirs.map(readDir))).flat();
+};

@@ -102,3 +102,19 @@ export const getNeededBytes = ({ missing }: { missing: Pick<AreaPlan['missing'],
 export const MAX_TILES = 500;
 
 export const isTooLarge = ({ missing }: AreaPlan) => missing.tiles.length > MAX_TILES;
+
+/** The plan after some of its missing tiles turned out to be there. */
+export const withoutPresent = (
+	{ present, missing }: AreaPlan,
+	found: { title: string }[]
+): AreaPlan => {
+	const names = new Set(found.map(({ title }) => title));
+	const tiles = missing.tiles.filter(({ tile }) => !names.has(tile));
+	return {
+		present: {
+			tiles: [...present.tiles, ...names],
+			bytes: present.bytes + names.size * UNPACKED_TILE_BYTES,
+		},
+		missing: { tiles, bytes: tiles.reduce((sum, { size }) => sum + size, 0) },
+	};
+};

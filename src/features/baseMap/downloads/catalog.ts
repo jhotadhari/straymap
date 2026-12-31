@@ -175,14 +175,18 @@ export const getMapRequest = (
 
 /**
  * The current listings of the folders of a list. A folder that can't be read
- * keeps the shipped files.
+ * keeps the shipped files. `mayFetch` is asked before each request.
  */
 export const fetchFiles = async (
 	list: ListKey,
-	fetchText: (url: string) => Promise<string>
+	fetchText: (url: string) => Promise<string>,
+	mayFetch: () => boolean = () => true
 ): Promise<FolderFiles> => {
 	const files = { ...shippedFiles };
 	for (const { key, path } of FOLDERS.filter((folder) => folder.list === list)) {
+		if (!mayFetch()) {
+			break;
+		}
 		try {
 			const selected = selectFiles(
 				list,

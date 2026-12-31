@@ -7,7 +7,7 @@
  * Internal dependencies
  */
 import type { AbsPathsMap } from '../dirs/types';
-import type { DownloadJob } from './types';
+import type { DownloadItem, DownloadJob } from './types';
 
 /** The media folders, one per storage. The first is the internal one. */
 export const getVolumes = (appDirs: AbsPathsMap): string[] => appDirs.externalMediaDirs ?? [];
@@ -28,6 +28,15 @@ export const getFileName = (url: string) => decodeURIComponent(url.split('/').po
 /** Where the download is written to. A zip is hidden from the file lists. */
 export const getTargetPath = (volume: string, job: DownloadJob) =>
 	`${getDestDir(volume, job)}/${job.kind === 'zip' ? '.' : ''}${getFileName(job.url)}`;
+
+/** Zips to delete: those that no download in the queue writes to. */
+export const getStaleZips = (
+	leftovers: string[],
+	items: Pick<DownloadItem, 'job' | 'volume'>[]
+) => {
+	const targets = new Set(items.map(({ job, volume }) => getTargetPath(volume, job)));
+	return leftovers.filter((path) => !targets.has(path));
+};
 
 /** The volume to use, or undefined if the user has to choose first. */
 export const resolveVolume = (volumes: string[], chosen?: string): string | undefined => {

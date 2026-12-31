@@ -14,3 +14,6 @@ offers files has its own list of sources and calls `useStartDownload()` with a `
   the feature's `onlineAccess.ts`, a test checks that.
 - A finished download is in `completed` until the feature that offered it asked what to do with it.
 - A download is passed on to another host only if the entry of its server declares it (`redirectsTo`).
+- `DownloadRequest.recheck` is asked right before a start. Elevation tiles use it (`dem/recheck.ts`): a file that is
+  in the folder then is never replaced.
+- A finished zip is recorded (`leftovers`) and written before it is deleted; what is left is deleted at the next start.

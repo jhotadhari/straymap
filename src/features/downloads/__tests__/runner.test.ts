@@ -10,10 +10,12 @@ import reducer, {
 	finishItem,
 	interruptItems,
 	removeItems,
+	removeLeftover,
 	restore,
 	updateItem,
 } from '../slice';
 import { createRunner, RunnerNative } from '../runner';
+import { getStaleZips } from '../storage';
 import type { DownloadJob } from '../types';
 
 const VOLUME = '/storage/emulated/0/media';
@@ -29,7 +31,7 @@ const job = (id: string, kind: DownloadJob['kind'] = 'zip'): DownloadJob => ({
 	category: 'map',
 });
 
-const setup = (native: Partial<RunnerNative> = {}) => {
+const setup = (native: Partial<RunnerNative> = {}, saved = async () => {}) => {
 	let state = reducer(undefined, { type: 'init' });
 	let isBlocked = false;
 	const calls: string[] = [];
@@ -51,7 +53,11 @@ const setup = (native: Partial<RunnerNative> = {}) => {
 		update: (changes) => (state = reducer(state, updateItem(changes))),
 		remove: (ids) => (state = reducer(state, removeItems(ids))),
 		interruptItems: (ids, error) => (state = reducer(state, interruptItems({ ids, error }))),
-		finish: (record) => (state = reducer(state, finishItem(record))),
+		finish: (record, leftover) => {
+			state = reducer(state, finishItem(record, leftover));
+			return saved();
+		},
+		forgetLeftover: (path) => (state = reducer(state, removeLeftover(path))),
 		getRedirectHosts: (url) => [`files.of.${url.split('/')[2]}`],
 		startTask: async () => ({ taskId: 1, setTitle: async () => {}, end }),
 	});
@@ -113,6 +119,25 @@ describe('the download queue', () => {
 			1,
 			['files.of.example.org']
 		);
+	});
+
+	it('records a finished zip before it deletes it', async () => {
+		const saved = pending<void>();
+		const t = setup({}, () => saved.promise);
+		t.add(job('a'));
+		const running = t.runner.run();
+		await tick();
+
+		expect(t.state().installed.a).toBeDefined();
+		expect(t.state().leftovers).toEqual([`${VOLUME}/mapfiles/.a.zip`]);
+		// The record is not on the storage yet.
+		expect(t.native.deleteDownload).not.toHaveBeenCalled();
+
+		saved.resolve();
+		await running;
+
+		expect(t.native.deleteDownload).toHaveBeenCalledWith(`${VOLUME}/mapfiles/.a.zip`, true);
+		expect(t.state().leftovers).toEqual([]);
 	});
 
 	it('does not add a download twice', () => {
@@ -288,5 +313,15 @@ describe('the download queue', () => {
 		);
 
 		expect(state.items.map(({ status }) => status)).toEqual(['interrupted', 'failed']);
+	});
+});
+
+describe('zips left behind', () => {
+	const zip = (id: string) => `${VOLUME}/mapfiles/.${id}.zip`;
+
+	it('are deleted at the next start, unless a download uses the file', () => {
+		const items = [{ job: job('b'), volume: VOLUME, status: 'interrupted' as const }];
+
+		expect(getStaleZips([zip('a'), zip('b')], items)).toEqual([zip('a')]);
 	});
 });
