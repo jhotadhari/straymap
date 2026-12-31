@@ -213,6 +213,8 @@
 		},
 		"withTheme": "com o tema Elevate (%s)",
 		"support": "Informações e apoio",
-		"basedOn": "Baseado em %s"
+		"basedOn": "Baseado em %s",
+		"world": "Mundo, zoom %d a %d",
+		"worldSmall": "Mundo, zoom %d a %d (arquivo menor)"
 	}
 }

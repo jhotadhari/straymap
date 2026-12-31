@@ -22,11 +22,21 @@ export interface CatalogEntry {
 	group: string;
 	/** The file that is there once it is unpacked. */
 	installedName: string;
+	/** Set for world maps. */
+	zoom?: { from: number; to: number; isSmall: boolean };
 	/** Set for themes. */
 	theme?: ThemeSource;
 }
 
 const stem = (name: string) => name.replace(/\.[^.]*$/, '');
+
+/** From names like `OAM-World-1-8-min-J80.zip`. */
+const getZoom = (name: string) => {
+	const match = /^OAM-World-(\d+)-(\d+)(-min)?-/.exec(name);
+	return match
+		? { from: Number(match[1]), to: Number(match[2]), isSmall: !!match[3] }
+		: undefined;
+};
 
 const toEntry = (
 	list: Exclude<ListKey, 'theme'>,
@@ -37,6 +47,7 @@ const toEntry = (
 	const isZip = name.endsWith('.zip');
 	return {
 		group,
+		...(list === 'world' && { zoom: getZoom(name) }),
 		installedName: list === 'maps' ? `${stem(name)}_oam.osm.map` : `${stem(name)}.mbtiles`,
 		job: {
 			id: folder + name,

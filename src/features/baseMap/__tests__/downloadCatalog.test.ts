@@ -51,19 +51,31 @@ describe('the download list', () => {
 		});
 	});
 
-	it('offers the zip of a world map where there is one', () => {
+	it('offers only the complete world maps, the zip where there is one', () => {
 		const file = (name: string) => ({ name, date: '', size: 1 });
 		expect(
 			selectFiles(
 				'world',
 				[
-					'a.mbtiles',
-					'a.zip',
-					'b.mbtiles',
-					'b.sqlitedb',
+					'OAM-World-1-8-J80.mbtiles',
+					'OAM-World-1-8-J80.zip',
+					'OAM-World-1-10-J80.mbtiles',
+					'OAM-World-1-10-J80.sqlitedb',
+					'OAM-W1-7-AF8-11-J80.mbtiles',
+					'OAM-W1-8-NA9-12-J80.zip',
 				].map(file)
 			).map(({ name }) => name)
-		).toEqual(['a.zip', 'b.mbtiles']);
+		).toEqual(['OAM-World-1-8-J80.zip', 'OAM-World-1-10-J80.mbtiles']);
+	});
+
+	it('knows the zoom levels of each world map', () => {
+		expect(getEntries('world', shippedFiles).map(({ zoom }) => zoom)).toEqual([
+			{ from: 1, to: 10, isSmall: false },
+			{ from: 1, to: 11, isSmall: false },
+			{ from: 1, to: 8, isSmall: false },
+			{ from: 1, to: 8, isSmall: true },
+			{ from: 1, to: 9, isSmall: false },
+		]);
 	});
 
 	it('finds by all words, in any order', () => {

@@ -202,7 +202,17 @@ const MapDownloadList: FC<{
 					accessibilityRole="button"
 				>
 					<View>
-						<Text style={theme.fonts.bodyLarge}>{job.title}</Text>
+						<Text style={theme.fonts.bodyLarge}>
+							{entry.zoom
+								? sprintf(
+										t(
+											`baseMap.downloads.${entry.zoom.isSmall ? 'worldSmall' : 'world'}`
+										),
+										entry.zoom.from,
+										entry.zoom.to
+									)
+								: job.title}
+						</Text>
 						<Text style={{ color: theme.colors.onSurfaceVariant }}>
 							{sprintf(
 								'%s · %s · %s',

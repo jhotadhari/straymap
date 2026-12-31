@@ -40,11 +40,13 @@ export const selectFiles = (list: ListKey, files: readonly ListingFile[]): Listi
 		case 'theme':
 			return files.filter(({ name }) => name === 'Elevate.zip');
 		case 'world': {
-			// The zip where there is one, it is the smaller download.
+			// Only the maps of the whole world, not the regional ones. The zip
+			// where there is one, it is the smaller download.
+			const world = files.filter(({ name }) => name.startsWith('OAM-World-'));
 			const zipped = new Set(
-				files.filter(({ name }) => name.endsWith('.zip')).map(({ name }) => stem(name))
+				world.filter(({ name }) => name.endsWith('.zip')).map(({ name }) => stem(name))
 			);
-			return files.filter(
+			return world.filter(
 				({ name }) =>
 					name.endsWith('.zip') || (name.endsWith('.mbtiles') && !zipped.has(stem(name)))
 			);
