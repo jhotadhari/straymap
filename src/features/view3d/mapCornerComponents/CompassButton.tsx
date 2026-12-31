@@ -20,8 +20,38 @@ import { isNorthUp } from '../utils';
 
 const SIZE = 40;
 
-const Inner: FC<{ position: MapPositionSharedValues }> = ({ position }) => {
+/**
+ * Lies on the map: first turned with it, then tilted with it. The map content is
+ * turned clockwise by the bearing, and north with it.
+ *
+ * Turns a texture instead of text, so it needs another key when the color
+ * changes, see LyingCenter.
+ */
+const Arrow: FC<{ position: MapPositionSharedValues; color: string }> = ({ position, color }) => {
 	const { bearingSv, tiltSv } = position;
+	const style = useAnimatedStyle(() => ({
+		transform: [
+			{ perspective: 100 },
+			{ rotateX: `${tiltSv.value}deg` },
+			{ rotateZ: `${bearingSv.value}deg` },
+		],
+	}));
+	return (
+		<Animated.View
+			style={style}
+			renderToHardwareTextureAndroid
+		>
+			<Icon
+				source="navigation"
+				color={color}
+				size={28}
+			/>
+		</Animated.View>
+	);
+};
+
+const Inner: FC<{ position: MapPositionSharedValues }> = ({ position }) => {
+	const { bearingSv } = position;
 	const theme = useTheme();
 	const { t } = useTranslation();
 	const { mapViewNativeNodeHandle } = useContext(AppContext);
@@ -37,16 +67,6 @@ const Inner: FC<{ position: MapPositionSharedValues }> = ({ position }) => {
 			}
 		}
 	);
-
-	// Lies on the map: first turned with it, then tilted with it. The map content
-	// is turned clockwise by the bearing, and north with it.
-	const styleArrow = useAnimatedStyle(() => ({
-		transform: [
-			{ perspective: 100 },
-			{ rotateX: `${tiltSv.value}deg` },
-			{ rotateZ: `${bearingSv.value}deg` },
-		],
-	}));
 
 	const styleButton = useMemo(
 		() => [
@@ -72,17 +92,11 @@ const Inner: FC<{ position: MapPositionSharedValues }> = ({ position }) => {
 			accessibilityRole="button"
 			accessibilityLabel={t('view3d.resetView')}
 		>
-			<Animated.View
-				style={styleArrow}
-				// Turns a texture instead of text, see LyingCenter
-				renderToHardwareTextureAndroid
-			>
-				<Icon
-					source="navigation"
-					color={theme.colors.error}
-					size={28}
-				/>
-			</Animated.View>
+			<Arrow
+				key={theme.colors.error}
+				position={position}
+				color={theme.colors.error}
+			/>
 		</TouchableOpacity>
 	);
 };

@@ -19,6 +19,10 @@ import { CursorConfig } from '../types';
 import { AppContext, MapContext } from '../../../Context';
 import useBottomDrawerAwareHeights from '../../drawers/hooks/useBottomDrawerAwareHeights';
 
+/** Whether it is an icon of the font, otherwise it is a file. */
+const isFontIcon = (iconSource: string) =>
+	!iconSource.startsWith('content://') && !iconSource.startsWith('/');
+
 const CenterInnerComponent = ({ cursor }: { cursor?: CursorConfig }) => {
 	const cursorConfigFromStore = useAppSelector(selectCursor);
 
@@ -61,15 +65,13 @@ const CenterInnerComponent = ({ cursor }: { cursor?: CursorConfig }) => {
 
 	return (
 		<View>
-			{cursorConfig &&
-				!cursorConfig.iconSource.startsWith('content://') &&
-				!cursorConfig.iconSource.startsWith('/') && (
-					<Icon
-						source={cursorConfig.iconSource}
-						color={cursorConfig.color}
-						size={cursorConfig.size}
-					/>
-				)}
+			{cursorConfig && isFontIcon(cursorConfig.iconSource) && (
+				<Icon
+					source={cursorConfig.iconSource}
+					color={cursorConfig.color}
+					size={cursorConfig.size}
+				/>
+			)}
 
 			{cursorConfig && cursorConfig.iconSource.toLowerCase().endsWith('.svg') && xml && (
 				<View style={styleSize}>
@@ -103,11 +105,15 @@ const VIEW_DISTANCE = 3;
 /**
  * Lies on the ground like a coin: tilted with the map, but not with each slope.
  * The ground below the center of the map is always at the center of the screen.
+ *
+ * As a texture it needs another key when the content changes: while a dialog
+ * blurs the app, Android doesn't draw changes inside of a texture.
  */
-const LyingCenter: FC<{ position: MapPositionSharedValues; children: ReactNode }> = ({
-	position,
-	children,
-}) => {
+const LyingCenter: FC<{
+	position: MapPositionSharedValues;
+	isTexture: boolean;
+	children: ReactNode;
+}> = ({ position, isTexture, children }) => {
 	const { tiltSv, viewportWidthSv } = position;
 	const style = useAnimatedStyle(() => ({
 		transform: [
@@ -118,9 +124,9 @@ const LyingCenter: FC<{ position: MapPositionSharedValues; children: ReactNode }
 	return (
 		<Animated.View
 			style={[styles.lying, style]}
-			// The icon is text. Drawn with another matrix in each frame, it fills
-			// Android's text cache until the app freezes. So only a texture is tilted.
-			renderToHardwareTextureAndroid
+			// Icons of the font are text. Drawn with another matrix in each frame, it
+			// fills Android's text cache until the app freezes. So only a texture is tilted.
+			renderToHardwareTextureAndroid={isTexture}
 		>
 			{children}
 		</Animated.View>
@@ -129,7 +135,10 @@ const LyingCenter: FC<{ position: MapPositionSharedValues; children: ReactNode }
 
 const Center = () => {
 	const { mapPositionSvRef } = useContext(MapContext);
-	const in3d = useAppSelector(selectCursor)?.in3d;
+	const cursor = useAppSelector(selectCursor);
+	const in3d = cursor?.in3d;
+	// Files are no text, and are loaded later than their view is there.
+	const isTexture = !!cursor && isFontIcon(cursor.iconSource);
 	const position = mapPositionSvRef.current;
 	const { mapHeight, mapViewNativeNodeHandle } = useContext(AppContext);
 	const { width } = useMemo(() => Dimensions.get('window'), []);
@@ -154,7 +163,11 @@ const Center = () => {
 			pointerEvents="none"
 		>
 			{position && in3d !== 'upright' ? (
-				<LyingCenter position={position}>
+				<LyingCenter
+					key={isTexture ? `${cursor.iconSource} ${cursor.color} ${cursor.size}` : 'file'}
+					position={position}
+					isTexture={isTexture}
+				>
 					{in3d === 'projected' ? (
 						// Without terrain it is an ordinary view, and lies flat, too.
 						<TerrainCursor nativeNodeHandle={mapViewNativeNodeHandle}>
