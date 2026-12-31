@@ -22,6 +22,7 @@
     "sortI18n": "node scripts/sortI18n/index.js",
     "buildIcons": "node scripts/buildIcons/index.js",
     "organizeImports": "node scripts/organizeImports/index.js",
+    "checkTestCommands": "node scripts/checkTestCommands/index.js",
     "test": "jest",
     "format": "prettier . --write",
     "publish": "release-kit",

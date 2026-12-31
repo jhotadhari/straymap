@@ -1,3 +1,12 @@
+const { findTestCommandsProperty } = require('./scripts/checkTestCommands/property');
+
+const testCommandsProperty = findTestCommandsProperty();
+if (testCommandsProperty) {
+	throw new Error(
+		`No release with test commands: straymapTestCommands is set in ${testCommandsProperty}.`
+	);
+}
+
 export default {
 	repo: 'https://github.com/jhotadhari/straymap',
 	publish: {

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- For developers: a test build (Gradle property `straymapTestCommands`) takes
+  commands from the computer, to move the camera and play camera flights. A
+  normal build doesn't contain this.
 - 3D terrain: the map shows mountains and valleys. The heights can be drawn up
   to three times as high. Needs elevation files. Buildings are not shown in 3D
   then.

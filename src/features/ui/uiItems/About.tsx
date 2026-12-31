@@ -30,6 +30,7 @@ import renderRules from '../../../markdown/renderRules';
 import { styles as markdownStyles } from '../../../markdown/styles';
 import ButtonHighlight from '../../../components/generic/primitives/ButtonHighlight';
 import HintLink from '../../../components/generic/primitives/HintLink';
+import TestBuildVersion from '../components/TestBuildVersion';
 import { getMdParts, removeLeadingTrailingEmptyLines, removeLines } from '../../../markdown/utils';
 import { MdPart } from '../../../markdown/types';
 import { sharedStyles } from '../../../sharedStyles';
@@ -332,6 +333,8 @@ const About: FC<{ style?: ViewStyle }> = ({ style }) => {
 				<Text style={titleStyle}>Straymap</Text>
 
 				<Text>{t('ui.slogan')}</Text>
+
+				<TestBuildVersion />
 
 				{'Unreleased' === versionChangelog && (
 					<View>

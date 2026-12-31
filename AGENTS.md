@@ -180,10 +180,45 @@ const { centerSv, zoomSv, bearingSv, tiltSv, handleMapUpdate } = useMapPosition(
   both are off while `isSuspended`, after a failed start or low memory, until the next start.
 - **Guarded start** (`connectStorage.ts`): a flag is on disk while the app starts with terrain or globe, and goes when
   the map was shown for 10 s or the app goes to the background. If it is still there, the next start is without them.
+- `sessionOverrides` replace settings for this run of the app and are never saved. Read the switches through the
+  selectors. Only the test commands set them.
 - `tilt` and `bearing` of `MapContainer` are only for a new map (`initialViewRef`). Afterwards the user moves it.
 - The projections in JS (`projectLngLatToCenterDpOffset`, the wrapper's Mercator math) don't know heights.
 - **Icons in a view that is tilted with the map** are text. They need `renderToHardwareTextureAndroid`, otherwise
   Android's text cache fills until the app freezes, and a `key` from their look, otherwise a change isn't drawn.
+
+### Test builds: commands from the computer
+
+The Gradle property `straymapTestCommands` (off by default, debug and release builds) makes a test build:
+`./gradlew assembleRelease -PstraymapTestCommands=true`. Its version name ends in `-test`, and `release.config.ts`
+stops while the property is set in a `gradle.properties` or the environment. The About page shows the version with
+`-test`, too; the updater compares the plain version.
+
+- The code is in `src/testCommands/`. Only `indexTestCommands.js` imports it, which is the JavaScript entry of test
+  builds (`react.entryFile` for bundled builds, `BuildConfig.JS_MAIN_MODULE` for Metro). **Nothing else of the app may
+  import it**, so a normal bundle doesn't contain it: `yarn checkTestCommands` builds both bundles and checks.
+- Commands are links, which only test builds take (`android/app/src/testCommands/AndroidManifest.xml`):
+  `adb shell "am start -a android.intent.action.VIEW -d 'straymaptest://state?n=1'"`
+- Each command is answered in the log with its number `n` (counted by the app if left out):
+  `adb logcat -s ReactNativeJS | grep STRAYMAP-TEST`
+- They never write lines, tags, points or settings, and never start or stop a recording. The app saves the map
+  position as always, so it starts where a command left the camera.
+- The app has to be running and its map shown; a command which starts the app is too early.
+- A flight pauses GNSS center mode (`gnss.isCenterPaused`, never saved): the setting stays, and what the user chooses
+  meanwhile counts. After the flight, and after a `jump`, center mode goes back to the own position after its usual
+  delay.
+
+| Command  | Values                                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------------------------ |
+| `jump`   | `lng` with `lat`, `zoom`, `bearing`, `tilt`; any of them                                                     |
+| `flight` | `name` (`flights.ts`) or `keys` (URL-encoded JSON, see `FlightKey`), `speed`                                 |
+| `stop`   |                                                                                                              |
+| `state`  | answers position, zoom, tilt, bearing, `isFlying`, `isStill` and what of 3D is drawn                         |
+| `set`    | `terrain`, `globe`, `tilt`, `rotation`: `on`, `off` or `saved` (back to the setting), for this run of the app |
+
+A flight is answered twice, at its start and at its end. The end has `frames`, `longestGapMs` and `durationMs`: those
+are frames of the app's JavaScript, not of the map. Whether tiles are loaded is not known; play a flight once before
+measuring or recording it.
 
 ### i18n
 
