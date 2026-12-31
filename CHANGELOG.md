@@ -39,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Stopping route planning asks what to do with the route: keep it on the map,
+  keep it but remove it from the map, or delete it forever. A route with fewer
+  than two waypoints is deleted without asking.
 - Settings: the page "Maps" has everything about the map, with headings. The
   cursor and the elevation files moved there from "General". "Mapsforge General
   Settings" is now "Size of lines, text and symbols" and "Memory in the

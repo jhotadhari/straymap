@@ -11,6 +11,7 @@ import { createRoute } from '../../db/actionsRoute';
 import DrawerContext from '../../../drawers/DrawerContext';
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
 import { setIsRouting } from '../../slice';
+import { stopRouting, StopRoutingChoice } from '../../stopRouting';
 import { selectLastProfiles } from '../../selectors';
 
 const useToggleRouting = ({ routeId }: { routeId?: number }) => {
@@ -44,15 +45,11 @@ const useToggleRouting = ({ routeId }: { routeId?: number }) => {
 	);
 	const createRouteMutation = useMutation(createMutationOptions);
 
-	// Routes and points are persistent — stopping routing only
-	// clears the active routing state, it does not delete data.
-	// The route lives on in the DB and can be re-loaded later
-	// via RowRouting (LineEditModal) or app restore.
-	const stopMutationOptions: UseMutationOptions<void> = useMemo(
+	const stopMutationOptions: UseMutationOptions<void, Error, StopRoutingChoice> = useMemo(
 		() => ({
-			mutationFn: async () => {
+			mutationFn: async (choice) => {
 				expand(false);
-				dispatch(setIsRouting(false));
+				await dispatch(stopRouting(choice));
 			},
 			onMutate: async () => {
 				setIsToggling(true);
@@ -63,26 +60,33 @@ const useToggleRouting = ({ routeId }: { routeId?: number }) => {
 		}),
 		[dispatch, expand]
 	);
-	const stopMutation = useMutation(stopMutationOptions);
+	const { mutate: handleStopRouting } = useMutation(stopMutationOptions);
 
+	// Stopping this way keeps the route. To ask the user first, use
+	// useStopRoutingModal.
 	const handleToggleRouting = useCallback(() => {
 		if (routeId) {
-			stopMutation.mutate();
+			handleStopRouting('keep');
 		} else {
 			createRouteMutation.mutate();
 		}
 	}, [
 		routeId,
 		createRouteMutation,
-		stopMutation,
+		handleStopRouting,
 	]);
 
 	return useMemo(
 		() => ({
 			isToggling,
 			handleToggleRouting,
+			handleStopRouting,
 		}),
-		[isToggling, handleToggleRouting]
+		[
+			isToggling,
+			handleToggleRouting,
+			handleStopRouting,
+		]
 	);
 };
 
