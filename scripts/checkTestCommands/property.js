@@ -13,7 +13,7 @@ const findTestCommandsProperty = ({
 	env = process.env,
 } = {}) => {
 	const variable = `ORG_GRADLE_PROJECT_${PROPERTY}`;
-	if (env[variable]?.toLowerCase() === 'true') {
+	if (env[variable]?.trim().toLowerCase() === 'true') {
 		return variable;
 	}
 	const files = [

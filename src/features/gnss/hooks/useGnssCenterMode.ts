@@ -289,6 +289,8 @@ export function useGnssCenterMode(): {
 			isCenterActiveRef.current &&
 			modeRef.current === 'pannedAway'
 		) {
+			// A return which was due before is due after the delay again.
+			pendingReturnRef.current = false;
 			armReturnTimer();
 		}
 	}, [anyBlockActive, armReturnTimer]);

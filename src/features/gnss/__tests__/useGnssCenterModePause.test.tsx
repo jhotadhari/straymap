@@ -119,13 +119,31 @@ describe('useGnssCenterMode while paused', () => {
 		const { dispatch, flyAway, wait } = await setup();
 		await dispatch(setIsCenterPaused(true));
 		await flyAway();
+		// Longer than the delay: the countdown from before the end is over.
+		await wait(60);
 		await dispatch(setIsCenterPaused(false));
-		expect(mockFlyTo).not.toHaveBeenCalled();
 		expect(result.mode).toBe('pannedAway');
 
-		await wait(11);
-
+		await wait(9);
+		expect(mockFlyTo).not.toHaveBeenCalled();
+		await wait(2);
 		expect(mockFlyTo).toHaveBeenCalledWith({ center: [1, 0] }, expect.anything());
+	});
+
+	it('waits for the delay, too, when a return was due before the pause', async () => {
+		const { dispatch, flyAway, wait } = await setup();
+		await flyAway();
+		await dispatch(setGnssPosition(null));
+		// Due now, but there is no fix.
+		await wait(11);
+		await dispatch(setIsCenterPaused(true));
+		await dispatch(setIsCenterPaused(false));
+
+		await dispatch(setGnssPosition(fix(2)));
+
+		expect(mockFlyTo).not.toHaveBeenCalled();
+		await wait(11);
+		expect(mockFlyTo).toHaveBeenCalledTimes(1);
 	});
 
 	it('stays off when the user switched it off meanwhile', async () => {

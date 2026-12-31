@@ -66,6 +66,10 @@ it('stops the release configuration', () => {
 	}
 });
 
+it('ignores spaces around the value, as Gradle does', () => {
+	expect(find({ ORG_GRADLE_PROJECT_straymapTestCommands: ' true ' })).not.toBeNull();
+});
+
 it('allows it when switched off', () => {
 	write(path.join(root, 'android/gradle.properties'), 'straymapTestCommands=false\n');
 	expect(find({ ORG_GRADLE_PROJECT_straymapTestCommands: 'false' })).toBeNull();
