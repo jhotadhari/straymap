@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   Mercator.
 - The map can be tilted and rotated with two fingers. An arrow shows how it
   lies, and leads back to the view from above with north up.
+- When a start with terrain or globe fails or the memory runs low, both stay
+  off until the next start.
 - All of this is switched on, and has its own settings on the page "Maps".
 - In the tilted map the cursor lies flat on the ground. With a setting of the
   cursor it stands upright, or follows the shape of the ground. The lines from
