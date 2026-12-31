@@ -9,7 +9,12 @@ import { useMap } from 'react-native-mapsforge-vtm';
  * Internal dependencies
  */
 import { useAppSelector } from '../../../store/hooks';
-import { selectGnssPosition, selectIsCenterActive, selectRecenterDelaySec } from '../selectors';
+import {
+	selectGnssPosition,
+	selectIsCenterActive,
+	selectIsCenterPaused,
+	selectRecenterDelaySec,
+} from '../selectors';
 import { selectMeasureActive } from '../../measure/selectors';
 import { selectMovedPointId } from '../../routing/selectors';
 import { selectUnitPrefs } from '../../general/selectors';
@@ -66,15 +71,17 @@ export function useGnssCenterMode(): {
 	const recenterDelaySec = useAppSelector(selectRecenterDelaySec);
 	const measureActive = useAppSelector(selectMeasureActive);
 	const movedPointId = useAppSelector(selectMovedPointId);
+	const isPaused = useAppSelector(selectIsCenterPaused);
 	const unitPrefs = useAppSelector(selectUnitPrefs);
 
 	// Interactions that suspend center-mode map movement while active —
 	// measure-distance measurements and waypoint moves (move point /
-	// cut segment). While any is active the map is fully user-owned:
+	// cut segment), and a camera flight. While any is active the map is fully user-owned:
 	// no return jump, no chase-cam follow, no enable flight.
 	const centerBlocks = [
 		{ key: 'measure', active: measureActive },
 		{ key: 'pointMove', active: movedPointId !== null },
+		{ key: 'flight', active: isPaused },
 	];
 	const anyBlockActive = centerBlocks.some((block) => block.active);
 
@@ -352,7 +359,9 @@ export function useGnssCenterMode(): {
 		}
 	}, [mode]);
 
-	return { mode, labelText };
+	// While paused nothing is shown either, it would be in the video. The
+	// state above goes on, so the usual countdown starts when the pause ends.
+	return isPaused ? { mode: 'off', labelText: null } : { mode, labelText };
 }
 
 export default useGnssCenterMode;
