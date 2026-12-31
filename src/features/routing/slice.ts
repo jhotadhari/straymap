@@ -212,11 +212,13 @@ export const setIsRouting = (
 							if (
 								line_id &&
 								(!points ||
-									!points.length ||
 									points.length < 2 ||
-									pointsCoordsAreOverlapping(
-										points[0].geometry.coordinates,
-										points[1].geometry.coordinates
+									// All at the same spot: the line leads nowhere.
+									points.every((point) =>
+										pointsCoordsAreOverlapping(
+											points[0].geometry.coordinates,
+											point.geometry.coordinates
+										)
 									))
 							) {
 								dispatch(setLineSelected(line_id, false));

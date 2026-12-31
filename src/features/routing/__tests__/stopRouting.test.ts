@@ -225,6 +225,53 @@ describe('stopRouting', () => {
 		expect(invalidate).toHaveBeenCalledWith({ queryKey: ['routeForLine', LINE_ID] });
 	});
 
+	const setSpots = (spots: number[]) =>
+		mockDb.points.set(
+			ROUTE_ID,
+			spots.map((spot, i) => ({ ...point(spot), id: i + 1 }))
+		);
+
+	it.each(['keep', 'removeFromMap'] as const)(
+		'%s: keeps the line when only the first two waypoints are at the same spot',
+		async (choice) => {
+			addRoute(LINE_ID);
+			setSpots([
+				1,
+				1,
+				2,
+			]);
+			const store = createStore();
+			startRouting(store, LINE_ID);
+
+			await run(store, stopRouting(choice));
+			await flush();
+
+			expect(mockDb.lines.has(LINE_ID)).toBe(true);
+		}
+	);
+
+	it.each([
+		[[1]],
+		[[1, 1]],
+		[
+			[
+				1,
+				1,
+				1,
+			],
+		],
+	])('keep: deletes the line which leads nowhere, with waypoints at %j', async (spots) => {
+		addRoute(LINE_ID);
+		setSpots(spots);
+		const store = createStore();
+		startRouting(store, LINE_ID);
+
+		await run(store, stopRouting('keep'));
+		await flush();
+
+		expect(mockDb.lines.has(LINE_ID)).toBe(false);
+	});
+
 	it('does nothing when another route got active in the meantime', async () => {
 		addRoute(LINE_ID);
 		const store = createStore();
