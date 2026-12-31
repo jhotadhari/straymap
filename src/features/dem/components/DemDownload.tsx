@@ -9,6 +9,7 @@ import { FC, useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
+import { sprintf } from 'sprintf-js';
 import { computeViewportBbox } from 'react-native-mapsforge-vtm';
 
 /**
@@ -33,15 +34,10 @@ import { selectNeverGoOnline } from '../../onlineAccess/selectors';
 import { getTileJob, getTileSizes } from '../downloads/catalog';
 import { canReadMapBounds, getMapBounds } from '../downloads/mapBounds';
 import DemPlanSummary from './DemPlanSummary';
+import { planForArea, Status } from '../downloads/areaPlan';
+import { holdTileFiles, readTileFiles } from '../tileFiles';
 import { getDemTarget } from '../downloads/target';
-import {
-	AreaPlan,
-	Bbox,
-	getNeededBytes,
-	getPresentTiles,
-	getTilesOfAreas,
-	planArea,
-} from '../downloads/tiles';
+import { AreaPlan, Bbox, getNeededBytes } from '../downloads/tiles';
 
 const MAP_EXTENSIONS = ['map'];
 const NO_DIRS: `/${string}`[] = [];
@@ -60,6 +56,8 @@ const DemDownload: FC = () => {
 	const [choice, setChoice] = useState<Choice>();
 	const [mapFile, setMapFile] = useState<string>();
 	const [plan, setPlan] = useState<AreaPlan | 'loading' | 'noArea'>();
+	const [status, setStatus] = useState<Status>();
+	const revision = useAppSelector((state) => state.dem.revision);
 
 	const chosenVolume = useAppSelector(selectVolume);
 	const volumes = useMemo(() => getVolumes(appDirs), [appDirs]);
@@ -88,18 +86,19 @@ const DemDownload: FC = () => {
 	const areaFiles = choice === 'allMaps' ? mapFiles : mapFile ? [mapFile] : [];
 	const areaKey = choice === 'visible' ? 'visible' : areaFiles.join('\n');
 
+	useEffect(() => holdTileFiles(), []);
+
 	useEffect(() => {
+		setStatus(undefined);
 		// What is there depends on the storage.
 		if (!choice || !areaKey || !target.volume) {
 			setPlan(undefined);
 			return;
 		}
 		let isCurrent = true;
+		let interval: ReturnType<typeof setInterval> | undefined;
 		setPlan('loading');
-		const getAreas = async (): Promise<Bbox[]> => {
-			if (choice !== 'visible') {
-				return getMapBounds(areaKey.split('\n'));
-			}
+		const getVisibleArea = (): Bbox[] => {
 			const event = currentMapEventRef.current;
 			const bbox =
 				event?.center && event.zoomLevel && event.viewportWidth && event.viewportHeight
@@ -114,37 +113,48 @@ const DemDownload: FC = () => {
 					: null;
 			return bbox ? [bbox] : [];
 		};
-		(async () => {
-			const areas = await getAreas();
-			const infos = await Promise.all(
-				target.dirs.map((dir) => FsModule.getInfo(dir, ['hgt', 'zip'], true, null, null))
-			);
-			const paths = infos.flatMap(
-				(info) =>
-					(info as { navChildren?: { name: string }[] }).navChildren?.map(
-						({ name }) => name
-					) ?? []
-			);
-			if (isCurrent) {
-				setPlan(
-					areas.length
-						? planArea(getTilesOfAreas(areas), getPresentTiles(paths), getTileSizes())
-						: 'noArea'
-				);
-			}
-		})().catch((err) => {
-			logError('DemDownload', err);
-			if (isCurrent) {
-				setPlan('noArea');
-			}
-		});
+		planForArea({
+			getAreas: async (onProgress) =>
+				choice === 'visible'
+					? getVisibleArea()
+					: getMapBounds(areaKey.split('\n'), onProgress, () => isCurrent),
+			listFiles: async (onFound) => {
+				// The native side counts while it reads.
+				interval = setInterval(() => {
+					FsModule.getListedCount()
+						.then(onFound)
+						.catch(() => {});
+				}, 300);
+				try {
+					return await readTileFiles(target.dirs, revision);
+				} finally {
+					clearInterval(interval);
+				}
+			},
+			sizes: getTileSizes(),
+			onStatus: setStatus,
+			isCurrent: () => isCurrent,
+		})
+			.then((result) => {
+				if (isCurrent && result) {
+					setPlan(result);
+				}
+			})
+			.catch((err) => {
+				logError('DemDownload', err);
+				if (isCurrent) {
+					setPlan('noArea');
+				}
+			});
 		return () => {
 			isCurrent = false;
+			clearInterval(interval);
 		};
 	}, [
 		choice,
 		areaKey,
 		target,
+		revision,
 		currentMapEventRef,
 	]);
 
@@ -241,7 +251,18 @@ const DemDownload: FC = () => {
 				</View>
 			)}
 
-			{plan === 'loading' && <LoadingIndicator />}
+			{plan === 'loading' && (
+				<View style={styles.content}>
+					<LoadingIndicator />
+					{status?.step === 'maps' && (
+						<Text>{sprintf(t('dem.status.maps'), status.done, status.total)}</Text>
+					)}
+					{status?.step === 'files' && (
+						<Text>{sprintf(t('dem.status.files'), status.found)}</Text>
+					)}
+					{status?.step === 'compare' && <Text>{t('dem.status.compare')}</Text>}
+				</View>
+			)}
 			{plan === 'noArea' && <Text>{t('dem.noArea')}</Text>}
 			{plan && typeof plan === 'object' && (
 				<DemPlanSummary

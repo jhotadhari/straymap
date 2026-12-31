@@ -46,6 +46,8 @@ NativeModules.FsModule = {
 		navChildren: [],
 	}),
 	deleteDir: jest.fn().mockResolvedValue(true),
+	listFileSizes: jest.fn().mockResolvedValue({ paths: [], sizes: [] }),
+	getListedCount: jest.fn().mockResolvedValue(0),
 	getCacheInfo: jest.fn().mockResolvedValue([]),
 };
 

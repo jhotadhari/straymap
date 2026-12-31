@@ -20,6 +20,12 @@ import com.facebook.react.module.annotations.ReactModule;
 import org.apache.commons.io.FileUtils;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.FileVisitResult;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -198,6 +204,73 @@ public class FsModule extends NativeFsModuleSpec {
 				}
 			}
 		});
+	}
+
+	private volatile int listedCount = 0;
+
+	/**
+	 * Path and size of the matching files, also in subfolders. One file system
+	 * call per file and no map per file, for folders with thousands of files.
+	 * Hidden files and folders are left out.
+	 */
+	@ReactMethod
+	public void listFileSizes( String dir, @Nullable ReadableArray extensions, Promise promise ) {
+		executor.execute(() -> {
+			try {
+				String[] extensionsStrings = extensions != null
+					? extensions.toArrayList().toArray( new String[ 0 ] )
+					: new String[ 0 ];
+				WritableArray paths = createArray();
+				WritableArray sizes = createArray();
+				listedCount = 0;
+				this.walkSizes( new File( dir ), createPredicate( extensionsStrings ), paths, sizes );
+				WritableMap result = createMap();
+				result.putArray( "paths", paths );
+				result.putArray( "sizes", sizes );
+				if ( !mShuttingDown ) {
+					promise.resolve( result );
+				}
+			} catch(Exception e) {
+				if ( !mShuttingDown ) {
+					promise.reject("Error", e);
+				}
+			}
+		});
+	}
+
+	@ReactMethod
+	public void getListedCount( Promise promise ) {
+		promise.resolve( listedCount );
+	}
+
+	protected void walkSizes( File start, MatchExtensionsPredicate filter, WritableArray paths, WritableArray sizes ) throws IOException {
+		if ( !isAtLeastO() || !start.isDirectory() ) return;
+		Path root = start.toPath();
+		Files.walkFileTree( root, new SimpleFileVisitor<Path>() {
+			private boolean isHidden( Path path ) {
+				return !path.equals( root ) && path.getFileName().toString().startsWith( "." );
+			}
+
+			@Override
+			public FileVisitResult preVisitDirectory( Path path, BasicFileAttributes attributes ) {
+				return isHidden( path ) ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
+			}
+
+			@Override
+			public FileVisitResult visitFile( Path path, BasicFileAttributes attributes ) {
+				if ( attributes.isRegularFile() && !isHidden( path ) && filter.test( path ) ) {
+					paths.pushString( path.toString() );
+					sizes.pushDouble( (double) attributes.size() );
+					listedCount++;
+				}
+				return FileVisitResult.CONTINUE;
+			}
+
+			@Override
+			public FileVisitResult visitFileFailed( Path path, IOException e ) {
+				return FileVisitResult.CONTINUE;
+			}
+		} );
 	}
 
 	protected void walkPaths( File startPath, MatchExtensionsPredicate filter, boolean recursive, List<String> out ) {

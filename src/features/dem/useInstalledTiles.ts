@@ -1,43 +1,45 @@
 /**
  * External dependencies
  */
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 /**
  * Internal dependencies
  */
 import { useAppSelector } from '../../store/hooks';
+import { logError } from '../../lib/utils';
 import { selectHgtDirPath } from '../baseMap/selectors';
-import useDirsInfo from '../dirs/hooks/useDirsInfo';
 import { selectAppDirs } from '../dirs/selectors';
 import { summarizeTiles } from './downloads/tiles';
-
-const EXTENSIONS = ['hgt', 'zip'];
+import { holdTileFiles, readTileFiles } from './tileFiles';
 
 /** The tiles in the elevation folders of the app and in the chosen one. */
 const useInstalledTiles = () => {
 	const appDirs = useAppSelector(selectAppDirs);
 	const hgtDirPath = useAppSelector(selectHgtDirPath);
+	const revision = useAppSelector((state) => state.dem.revision);
+	const [summary, setSummary] = useState({ count: 0, bytes: 0 });
 
 	const navDirs = useMemo(() => {
-		const dirs = appDirs.dem ?? [];
-		return hgtDirPath?.startsWith('/') && !dirs.includes(hgtDirPath as `/${string}`)
-			? [...dirs, hgtDirPath as `/${string}`]
+		const dirs: string[] = appDirs.dem ?? [];
+		return hgtDirPath?.startsWith('/') && !dirs.includes(hgtDirPath)
+			? [...dirs, hgtDirPath]
 			: dirs;
 	}, [appDirs.dem, hgtDirPath]);
 
-	const { dirsInfo, refresh } = useDirsInfo({
-		navDirs,
-		extensions: EXTENSIONS,
-		recursive: true,
-	});
-	useEffect(() => refresh(), [refresh]);
+	useEffect(() => holdTileFiles(), []);
 
-	return useMemo(
-		() =>
-			summarizeTiles(Object.values(dirsInfo ?? {}).flatMap((info) => info.navChildren ?? [])),
-		[dirsInfo]
-	);
+	useEffect(() => {
+		let isCurrent = true;
+		readTileFiles(navDirs, revision)
+			.then((files) => isCurrent && setSummary(summarizeTiles(files)))
+			.catch((err) => logError('useInstalledTiles', err));
+		return () => {
+			isCurrent = false;
+		};
+	}, [navDirs, revision]);
+
+	return summary;
 };
 
 export default useInstalledTiles;

@@ -541,6 +541,44 @@ public class FsModuleTest {
 	}
 
 	// ---------------------------------------------------------------------------
+	// listFileSizes
+	// ---------------------------------------------------------------------------
+
+	@Test
+	public void listFileSizes_givesPathsAndSizesAlsoFromSubfolders() throws Exception {
+		TestFsModule module = createModule();
+		File dir = tempFolder.newFolder("sizes");
+		assertTrue(new File(dir, "sub").mkdir());
+		assertTrue(new File(dir, ".hidden").mkdir());
+		assertTrue(new File(dir, "a.hgt").createNewFile());
+		try (java.io.FileOutputStream out = new java.io.FileOutputStream(new File(dir, "sub/b.hgt"))) {
+			out.write(new byte[7]);
+		}
+		assertTrue(new File(dir, ".c.hgt").createNewFile());
+		assertTrue(new File(dir, ".hidden/d.hgt").createNewFile());
+		assertTrue(new File(dir, "e.txt").createNewFile());
+		Promise promise = mock(Promise.class);
+
+		module.listFileSizes(dir.getAbsolutePath(), JavaOnlyArray.of("hgt"), promise);
+
+		ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
+		verify(promise, timeout(TIMEOUT_MS)).resolve(captor.capture());
+		ReadableMap result = (ReadableMap) captor.getValue();
+		java.util.Map<String, Double> found = new java.util.HashMap<>();
+		for (int i = 0; i < result.getArray("paths").size(); i++) {
+			found.put(result.getArray("paths").getString(i), result.getArray("sizes").getDouble(i));
+		}
+		java.util.Map<String, Double> expected = new java.util.HashMap<>();
+		expected.put(new File(dir, "a.hgt").getAbsolutePath(), 0.0);
+		expected.put(new File(dir, "sub/b.hgt").getAbsolutePath(), 7.0);
+		assertEquals(expected, found);
+
+		Promise count = mock(Promise.class);
+		module.getListedCount(count);
+		verify(count).resolve(2);
+	}
+
+	// ---------------------------------------------------------------------------
 	// deleteDir
 	// ---------------------------------------------------------------------------
 

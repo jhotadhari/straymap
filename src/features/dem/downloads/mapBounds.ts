@@ -19,8 +19,23 @@ const getMapFileInfo = (mapsforge as { getMapFileInfo?: GetMapFileInfo }).getMap
 
 export const canReadMapBounds = () => !!getMapFileInfo;
 
-/** The areas of the maps. Files that can't be read are left out. */
-export const getMapBounds = async (mapFiles: string[]): Promise<Bbox[]> => {
-	const results = await Promise.allSettled(mapFiles.map((file) => getMapFileInfo!(file)));
-	return results.flatMap((result) => (result.status === 'fulfilled' ? [result.value.bbox] : []));
+/** The areas of the maps, one after the other. Files that can't be read are left out. */
+export const getMapBounds = async (
+	mapFiles: string[],
+	onProgress: (done: number, total: number) => void,
+	isCurrent: () => boolean
+): Promise<Bbox[]> => {
+	const bboxes: Bbox[] = [];
+	for (const [index, file] of mapFiles.entries()) {
+		if (!isCurrent()) {
+			break;
+		}
+		onProgress(index + 1, mapFiles.length);
+		try {
+			bboxes.push((await getMapFileInfo!(file)).bbox);
+		} catch {
+			// Not a readable map.
+		}
+	}
+	return bboxes;
 };
