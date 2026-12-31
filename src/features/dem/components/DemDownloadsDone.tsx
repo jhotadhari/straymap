@@ -12,7 +12,11 @@ import { FC, useEffect } from 'react';
  * Internal dependencies
  */
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { selectHgtDirPath } from '../../baseMap/selectors';
+import { selectHgtDirPath, selectLayers } from '../../baseMap/selectors';
+import { getHillshadingCacheDirChild, resolveCacheDirBase } from '../../baseMap/utils';
+import { setDirInfoCache } from '../../dirs/slice';
+import { selectAppDirs } from '../../dirs/selectors';
+import { clearHillshadingCaches, getHillshadingCachePaths } from '../clearHillshadingCaches';
 import { setHgtDirPath } from '../../baseMap/slice';
 import { selectCompleted, selectInstalled, selectItems } from '../../downloads/selectors';
 import { forgetInstalled } from '../../downloads/slice';
@@ -24,6 +28,8 @@ const DemDownloadsDone: FC = () => {
 	const installed = useAppSelector(selectInstalled);
 	const items = useAppSelector(selectItems);
 	const hgtDirPath = useAppSelector(selectHgtDirPath);
+	const layers = useAppSelector((state) => selectLayers(state, { temp: false }));
+	const appDirs = useAppSelector(selectAppDirs);
 
 	// Once for all tiles, not after each of them.
 	const isBusy = items.some(
@@ -42,12 +48,24 @@ const DemDownloadsDone: FC = () => {
 		}
 		// The files themselves say what is there.
 		dispatch(forgetInstalled(done));
-		dispatch(reloadDem());
+		const cachePaths = getHillshadingCachePaths(
+			layers,
+			appDirs.internalCacheDirs?.[0],
+			getHillshadingCacheDirChild,
+			resolveCacheDirBase
+		);
+		// Before the map reads the folder again, so that it draws them anew.
+		clearHillshadingCaches(cachePaths).then(() => {
+			dispatch(setDirInfoCache({}));
+			dispatch(reloadDem());
+		});
 	}, [
 		isBusy,
 		completed,
 		installed,
 		hgtDirPath,
+		layers,
+		appDirs,
 		dispatch,
 	]);
 

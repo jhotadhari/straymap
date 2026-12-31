@@ -27,7 +27,10 @@ const Downloads: FC<{ style?: ViewStyle }> = ({ style }) => {
 	const { t } = useTranslation();
 	const dispatch = useAppDispatch();
 	const items = useAppSelector(selectItems);
-	const installed = useAppSelector(selectInstalled);
+	// Elevation tiles are only kept until the map knows about them.
+	const installed = Object.values(useAppSelector(selectInstalled)).filter(
+		({ job }) => job.category !== 'dem'
+	);
 	const volume = useAppSelector(selectVolume);
 	const volumes = getVolumes(useAppSelector(selectAppDirs));
 	const { start, startRequest, dialog } = useStartDownload();
@@ -64,8 +67,8 @@ const Downloads: FC<{ style?: ViewStyle }> = ({ style }) => {
 			))}
 
 			<SettingsSectionHeader title={t('downloads.installed')} />
-			{!Object.keys(installed).length && <Text>{t('downloads.installedEmpty')}</Text>}
-			{Object.values(installed).map(({ job }) => (
+			{!installed.length && <Text>{t('downloads.installedEmpty')}</Text>}
+			{installed.map(({ job }) => (
 				<Text key={job.id}>
 					{sprintf(
 						'%s · %s · %s',

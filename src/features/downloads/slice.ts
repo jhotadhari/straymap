@@ -82,8 +82,21 @@ export const downloadsSlice = createSlice({
 				Object.assign(item, changes);
 			}
 		},
-		removeItem: (state, action: PayloadAction<string>) => {
-			state.items = state.items.filter(({ job }) => job.id !== action.payload);
+		interruptItems: (
+			state,
+			action: PayloadAction<{ ids: string[]; error?: DownloadItem['error'] }>
+		) => {
+			const ids = new Set(action.payload.ids);
+			for (const item of state.items) {
+				if (ids.has(item.job.id)) {
+					item.status = 'interrupted';
+					item.error = action.payload.error;
+				}
+			}
+		},
+		removeItems: (state, action: PayloadAction<string[]>) => {
+			const ids = new Set(action.payload);
+			state.items = state.items.filter(({ job }) => !ids.has(job.id));
 		},
 		finishItem: (state, action: PayloadAction<InstalledRecord>) => {
 			const { id } = action.payload.job;
@@ -113,7 +126,8 @@ export const {
 	restore,
 	enqueue,
 	updateItem,
-	removeItem,
+	interruptItems,
+	removeItems,
 	finishItem,
 	dismissCompleted,
 	forgetInstalled,

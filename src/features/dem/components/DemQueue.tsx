@@ -18,8 +18,8 @@ import ButtonHighlight from '../../../components/generic/primitives/ButtonHighli
 import { useButtonProps } from '../../../compose/useButtonProps';
 import { useAppDispatch } from '../../../store/hooks';
 import type { DownloadRequest } from '../../downloads/hooks/useStartDownload';
-import { getNeededBytes } from '../../downloads/storage';
-import { cancelDownload } from '../../downloads/thunks';
+import { getNeededBytes } from '../downloads/tiles';
+import { cancelDownloads } from '../../downloads/thunks';
 import type { DownloadItem } from '../../downloads/types';
 
 const DemQueue: FC<{
@@ -44,7 +44,10 @@ const DemQueue: FC<{
 				jobs,
 				title: t('dem.title'),
 				size: jobs.reduce((sum, { size }) => sum + size, 0),
-				neededBytes: jobs.reduce((sum, job) => sum + getNeededBytes(job), 0),
+				// Every tile unpacks to the same size, however small its zip is.
+				neededBytes: getNeededBytes({
+					missing: { tiles: jobs.map(({ id, size }) => ({ tile: id, size })) },
+				}),
 			},
 			stopped[0]!.volume
 		);
@@ -65,7 +68,7 @@ const DemQueue: FC<{
 				)}
 				<ButtonHighlight
 					{...buttonProps}
-					onPress={() => items.forEach(({ job }) => dispatch(cancelDownload(job.id)))}
+					onPress={() => dispatch(cancelDownloads(items.map(({ job }) => job.id)))}
 				>
 					{t('cancel')}
 				</ButtonHighlight>

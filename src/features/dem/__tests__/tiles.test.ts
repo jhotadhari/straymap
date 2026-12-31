@@ -121,27 +121,29 @@ describe('elevation tiles', () => {
 });
 
 describe('the folder for elevation files', () => {
-	const appDirs = { dem: ['/media/dem', '/card/dem'] as `/${string}`[] };
+	const media = '/storage/emulated/0/media';
+	const card = '/storage/1234-ABCD/media';
 
 	it('is the chosen one', () => {
-		expect(getDemTarget(appDirs, '/card/dem')).toEqual({
-			volume: '/card',
-			dirs: ['/card/dem'],
+		expect(getDemTarget([media, card], `${card}/dem`)).toEqual({
+			volume: card,
+			dirs: [`${card}/dem`],
 			isChosenUnusable: false,
 		});
 	});
 
-	it('is open while none is chosen', () => {
-		expect(getDemTarget(appDirs)).toEqual({
-			volume: undefined,
-			dirs: appDirs.dem,
-			isChosenUnusable: false,
-		});
+	it('is on the only storage while none is chosen', () => {
+		expect(getDemTarget([media])).toMatchObject({ volume: media, dirs: [`${media}/dem`] });
+	});
+
+	it('is not known before a storage is chosen', () => {
+		expect(getDemTarget([media, card])).toMatchObject({ volume: undefined, dirs: [] });
+		expect(getDemTarget([media, card], undefined, card).dirs).toEqual([`${card}/dem`]);
 	});
 
 	it('is not a folder picked through Android', () => {
-		expect(getDemTarget(appDirs, 'content://tree/dem')).toMatchObject({
-			volume: undefined,
+		expect(getDemTarget([media], 'content://tree/dem')).toMatchObject({
+			volume: media,
 			isChosenUnusable: true,
 		});
 	});

@@ -5,7 +5,14 @@
 /**
  * Internal dependencies
  */
-import reducer, { enqueue, finishItem, removeItem, restore, updateItem } from '../slice';
+import reducer, {
+	enqueue,
+	finishItem,
+	interruptItems,
+	removeItems,
+	restore,
+	updateItem,
+} from '../slice';
 import { createRunner, RunnerNative } from '../runner';
 import type { DownloadJob } from '../types';
 
@@ -42,7 +49,8 @@ const setup = (native: Partial<RunnerNative> = {}) => {
 		getItems: () => state.items,
 		isBlocked: () => isBlocked,
 		update: (changes) => (state = reducer(state, updateItem(changes))),
-		remove: (id) => (state = reducer(state, removeItem(id))),
+		remove: (ids) => (state = reducer(state, removeItems(ids))),
+		interruptItems: (ids, error) => (state = reducer(state, interruptItems({ ids, error }))),
 		finish: (record) => (state = reducer(state, finishItem(record))),
 		startTask: async () => ({ taskId: 1, setTitle: async () => {}, end }),
 	});
@@ -147,7 +155,7 @@ describe('the download queue', () => {
 		const running = t.runner.run();
 		await tick();
 
-		await t.runner.cancel('a');
+		await t.runner.cancel(['a']);
 		expect(t.native.cancel).toHaveBeenCalledWith('a');
 		call.reject({ code: 'CANCELLED' });
 		await running;
@@ -157,14 +165,30 @@ describe('the download queue', () => {
 		expect(t.native.deleteDownload).toHaveBeenCalled();
 	});
 
+	it('does not try the others without a connection', async () => {
+		const download = jest.fn().mockRejectedValue({ code: 'NETWORK' });
+		const t = setup({ download });
+		t.add(job('a'));
+		t.add(job('b'));
+
+		await t.runner.run();
+
+		expect(download).toHaveBeenCalledTimes(1);
+		expect(t.state().items.map(({ status }) => status)).toEqual([
+			'interrupted',
+			'interrupted',
+		]);
+	});
+
 	it.each([
 		['zip', true],
 		['file', false],
 	] as const)('cancelling a %s only removes a zip as a whole', async (kind, isZip) => {
-		const t = setup();
+		const t = setup({ download: jest.fn().mockRejectedValue({ code: 'NETWORK' }) });
 		t.add(job('a', kind));
+		await t.runner.run();
 
-		await t.runner.cancel('a');
+		await t.runner.cancel(['a']);
 
 		expect(t.native.deleteDownload).toHaveBeenCalledWith(expect.any(String), isZip);
 	});

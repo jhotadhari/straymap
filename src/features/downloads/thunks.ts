@@ -24,7 +24,7 @@ import { setDirInfoCache } from '../dirs/slice';
 import { selectNeverGoOnline } from '../onlineAccess/selectors';
 import { createRunner } from './runner';
 import { selectItems } from './selectors';
-import { enqueue, finishItem, removeItem, updateItem } from './slice';
+import { enqueue, finishItem, interruptItems, removeItems, updateItem } from './slice';
 import type { DownloadJob } from './types';
 
 let runner: ReturnType<typeof createRunner> | undefined;
@@ -36,11 +36,15 @@ const getRunner = (dispatch: Dispatch, getState: () => RootState) =>
 		getItems: () => selectItems(getState()),
 		isBlocked: () => selectNeverGoOnline(getState()),
 		update: (changes) => dispatch(updateItem(changes)),
-		remove: (id) => dispatch(removeItem(id)),
+		remove: (ids) => dispatch(removeItems(ids)),
+		interruptItems: (ids, error) => dispatch(interruptItems({ ids, error })),
 		finish: (record) => {
 			dispatch(finishItem(record));
-			// The file lists have to read the folders again.
-			dispatch(setDirInfoCache({}));
+			// The file lists have to read the folders again. For elevation
+			// files once, when all tiles are there.
+			if (record.job.category !== 'dem') {
+				dispatch(setDirInfoCache({}));
+			}
 		},
 		startTask: async () => {
 			const taskId = await registerBackgroundTask(i18n.t('downloads.title'), 100);
@@ -66,11 +70,11 @@ export const startDownloads =
 			.catch((err) => logError('downloads', err));
 	};
 
-export const cancelDownload =
-	(id: string): AppThunk =>
+export const cancelDownloads =
+	(ids: string[]): AppThunk =>
 	(dispatch, getState) => {
 		getRunner(dispatch, getState)
-			.cancel(id)
+			.cancel(ids)
 			.catch((err) => logError('downloads', err));
 	};
 

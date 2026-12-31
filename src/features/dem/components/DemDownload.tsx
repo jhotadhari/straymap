@@ -21,14 +21,16 @@ import RadioListItem from '../../../components/generic/wrapper/RadioListItem';
 import LoadingIndicator from '../../../components/generic/primitives/LoadingIndicator';
 import { useButtonProps } from '../../../compose/useButtonProps';
 import { MapContext } from '../../../Context';
-import { useAppSelector } from '../../../store/hooks';
+import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { FsModule } from '../../../nativeModules';
 import { logError } from '../../../lib/utils';
 import { selectHgtDirPath } from '../../baseMap/selectors';
 import useDirsInfo from '../../dirs/hooks/useDirsInfo';
 import { selectAppDirs } from '../../dirs/selectors';
 import useStartDownload from '../../downloads/hooks/useStartDownload';
-import { formatBytes } from '../../downloads/storage';
+import { formatBytes, getVolumes, isSdCard } from '../../downloads/storage';
+import { selectVolume } from '../../downloads/selectors';
+import { setVolume } from '../../downloads/slice';
 import { selectNeverGoOnline } from '../../onlineAccess/selectors';
 import { getTileJob, getTileSizes } from '../downloads/catalog';
 import { canReadMapBounds, getMapBounds } from '../downloads/mapBounds';
@@ -50,6 +52,7 @@ type Choice = 'map' | 'allMaps' | 'visible';
 const DemDownload: FC = () => {
 	const { t } = useTranslation();
 	const buttonProps = useButtonProps({});
+	const dispatch = useAppDispatch();
 	const appDirs = useAppSelector(selectAppDirs);
 	const hgtDirPath = useAppSelector(selectHgtDirPath);
 	const neverGoOnline = useAppSelector(selectNeverGoOnline);
@@ -60,7 +63,16 @@ const DemDownload: FC = () => {
 	const [mapFile, setMapFile] = useState<string>();
 	const [plan, setPlan] = useState<AreaPlan | 'loading' | 'noArea'>();
 
-	const target = useMemo(() => getDemTarget(appDirs, hgtDirPath), [appDirs, hgtDirPath]);
+	const chosenVolume = useAppSelector(selectVolume);
+	const volumes = useMemo(() => getVolumes(appDirs), [appDirs]);
+	const target = useMemo(
+		() => getDemTarget(volumes, hgtDirPath, chosenVolume),
+		[
+			volumes,
+			hgtDirPath,
+			chosenVolume,
+		]
+	);
 
 	const { dirsInfo: mapDirs } = useDirsInfo({
 		navDirs: appDirs.mapfiles ?? NO_DIRS,
@@ -79,7 +91,8 @@ const DemDownload: FC = () => {
 	const areaKey = choice === 'visible' ? 'visible' : areaFiles.join('\n');
 
 	useEffect(() => {
-		if (!choice || !areaKey) {
+		// What is there depends on the storage.
+		if (!choice || !areaKey || !target.volume) {
 			setPlan(undefined);
 			return;
 		}
@@ -176,6 +189,24 @@ const DemDownload: FC = () => {
 
 			{neverGoOnline && <Text>{t('downloads.blocked')}</Text>}
 			{target.isChosenUnusable && <Text>{t('dem.chosenUnusable')}</Text>}
+
+			{!target.volume && (
+				<View>
+					<Text>{t('downloads.chooseStorage')}</Text>
+					{volumes.map((volume) => (
+						<RadioListItem
+							key={volume}
+							opt={{
+								key: volume,
+								label: t(isSdCard(volume) ? 'downloads.sdCard' : 'internal'),
+							}}
+							onPress={() => dispatch(setVolume(volume))}
+							labelExtractor={({ label }) => label}
+							status="unchecked"
+						/>
+					))}
+				</View>
+			)}
 
 			<View>
 				{choices.map((option) => (

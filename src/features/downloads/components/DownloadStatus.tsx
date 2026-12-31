@@ -15,7 +15,7 @@ import { useButtonProps } from '../../../compose/useButtonProps';
 import { useAppDispatch } from '../../../store/hooks';
 import NativeDownloadModule from '../../../specs/NativeDownloadModule';
 import { formatBytes } from '../storage';
-import { cancelDownload } from '../thunks';
+import { cancelDownloads } from '../thunks';
 import type { DownloadItem, DownloadJob } from '../types';
 
 /** Bytes of the running step, read every second while this is shown. */
@@ -78,7 +78,7 @@ const DownloadStatus: FC<{
 				)}
 				<ButtonHighlight
 					{...buttonProps}
-					onPress={() => dispatch(cancelDownload(job.id))}
+					onPress={() => dispatch(cancelDownloads([job.id]))}
 				>
 					{t('cancel')}
 				</ButtonHighlight>

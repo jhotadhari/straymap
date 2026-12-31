@@ -90,6 +90,6 @@ export const planArea = (
 };
 
 /** Free space that downloading needs: the unpacked tiles, and one zip on the way. */
-export const getNeededBytes = ({ missing }: AreaPlan) =>
+export const getNeededBytes = ({ missing }: { missing: Pick<AreaPlan['missing'], 'tiles'> }) =>
 	missing.tiles.length * UNPACKED_TILE_BYTES +
 	missing.tiles.reduce((max, { size }) => Math.max(max, size), 0);

@@ -27,7 +27,8 @@ export interface RunnerDeps {
 	getItems: () => DownloadItem[];
 	isBlocked: () => boolean;
 	update: (changes: { id: string } & Partial<Omit<DownloadItem, 'job'>>) => void;
-	remove: (id: string) => void;
+	remove: (ids: string[]) => void;
+	interruptItems: (ids: string[], error?: DownloadErrorCode) => void;
 	finish: (record: InstalledRecord) => void;
 	/**
 	 * Shows the notification that keeps the app alive. One for the whole
@@ -58,6 +59,14 @@ export const createRunner = (deps: RunnerDeps) => {
 	/** What the user cancelled while it was running. */
 	const removed = new Set<string>();
 	let activeId: string | undefined;
+
+	const stopQueued = (error?: DownloadErrorCode) => {
+		const ids = deps
+			.getItems()
+			.filter(({ status }) => status === 'queued')
+			.map(({ job }) => job.id);
+		deps.interruptItems(ids, error);
+	};
 
 	const runItem = async ({ job, volume, isDownloaded }: DownloadItem, task: Task) => {
 		const { id } = job;
@@ -95,8 +104,12 @@ export const createRunner = (deps: RunnerDeps) => {
 				// Trying again has to download again.
 				await native.deleteDownload(target, job.kind === 'zip').catch(deps.onError);
 				deps.update({ id, status: 'failed', isDownloaded: false, error: code });
-			} else if (code === 'CANCELLED' || code === 'NETWORK') {
+			} else if (code === 'CANCELLED') {
 				deps.update({ id, status: 'interrupted', error: code });
+			} else if (code === 'NETWORK') {
+				deps.update({ id, status: 'interrupted', error: code });
+				// The others would fail too, each after a timeout.
+				stopQueued(code);
 			} else {
 				deps.update({ id, status: 'failed', error: code });
 			}
@@ -139,30 +152,30 @@ export const createRunner = (deps: RunnerDeps) => {
 		}
 	};
 
-	/** Cancels a download and deletes what it has so far. */
-	const cancel = async (id: string) => {
-		const item = deps.getItems().find(({ job }) => job.id === id);
-		if (!item) {
+	/** Cancels downloads and deletes what they have so far. */
+	const cancel = async (ids: string[]) => {
+		const wanted = new Set(ids);
+		const items = deps.getItems().filter(({ job }) => wanted.has(job.id));
+		if (!items.length) {
 			return;
 		}
-		deps.remove(id);
-		if (activeId === id) {
-			removed.add(id);
-			native.cancel(id);
-		} else {
-			await native
-				.deleteDownload(getTargetPath(item.volume, item.job), item.job.kind === 'zip')
-				.catch(deps.onError);
+		deps.remove(items.map(({ job }) => job.id));
+		for (const { job, volume, status } of items) {
+			if (activeId === job.id) {
+				removed.add(job.id);
+				native.cancel(job.id);
+			} else if (status !== 'queued') {
+				// What only waited has nothing on the storage.
+				await native
+					.deleteDownload(getTargetPath(volume, job), job.kind === 'zip')
+					.catch(deps.onError);
+			}
 		}
 	};
 
 	/** Stops everything that is waiting or running; all of it can be continued. */
 	const interrupt = () => {
-		for (const { job, status } of deps.getItems()) {
-			if (status === 'queued') {
-				deps.update({ id: job.id, status: 'interrupted' });
-			}
-		}
+		stopQueued();
 		if (activeId) {
 			native.cancel(activeId);
 		}

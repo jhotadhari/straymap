@@ -14,7 +14,8 @@ import {
 	finishItem,
 	forgetInstalled,
 	initialSettings,
-	removeItem,
+	interruptItems,
+	removeItems,
 	restore,
 	setInitialized,
 	setVolume,
@@ -43,32 +44,53 @@ export const initializeFromStorage = (store: AppStore) => {
 		.finally(() => store.dispatch(setInitialized(true)));
 };
 
+let write: (() => Promise<unknown>) | undefined;
+let isWriting = false;
+
+/**
+ * One write at a time, always of the latest state: a long queue changes often.
+ * No timers, they don't run while the app is in the background.
+ */
+const save = async (next: () => Promise<unknown>) => {
+	write = next;
+	if (isWriting) {
+		return;
+	}
+	isWriting = true;
+	try {
+		while (write) {
+			const current = write;
+			write = undefined;
+			await current();
+		}
+	} catch (err) {
+		logError('downloads/connectStorage', err);
+	} finally {
+		isWriting = false;
+	}
+};
+
 startAppListening({
 	matcher: isAnyOf(
 		enqueue,
 		updateItem,
-		removeItem,
+		removeItems,
+		interruptItems,
 		finishItem,
 		dismissCompleted,
 		forgetInstalled,
 		setVolume
 	),
 	effect: async (_action, listenerApi) => {
-		// A long queue changes often: write once when it calms down.
-		listenerApi.cancelActiveListeners();
-		await listenerApi.delay(300);
-		const state = listenerApi.getState();
-		if (!selectInitialized(state)) {
+		if (!selectInitialized(listenerApi.getState())) {
 			return;
 		}
-		try {
-			await DefaultPreference.set(
+		await save(() =>
+			DefaultPreference.set(
 				settingsKey,
-				JSON.stringify(pick(state.downloads, Object.keys(initialSettings)))
-			);
-		} catch (err) {
-			logError('downloads/connectStorage', err);
-		}
+				JSON.stringify(pick(listenerApi.getState().downloads, Object.keys(initialSettings)))
+			)
+		);
 	},
 });
 
