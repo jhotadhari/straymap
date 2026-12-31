@@ -2,14 +2,12 @@
  * Internal dependencies
  */
 import { planDownload } from '../plan';
-import type { DownloadJob } from '../types';
 
 const INTERNAL = '/storage/emulated/0/media';
 const SD = '/storage/1234-ABCD/media';
-const job = { kind: 'zip', size: 1e9 } as DownloadJob;
 
 const plan = (options: Partial<Parameters<typeof planDownload>[1]> = {}) =>
-	planDownload(job, {
+	planDownload(2.4e9, {
 		neverGoOnline: false,
 		volumes: [INTERNAL],
 		getFreeBytes: async () => 100e9,

@@ -8,7 +8,7 @@ const { downloadSources } = tsx.require(
 	__filename
 );
 
-downloadSources().catch((err) => {
+downloadSources(process.argv[2]).catch((err) => {
 	console.error(err?.message ?? err);
 	process.exit(1);
 });

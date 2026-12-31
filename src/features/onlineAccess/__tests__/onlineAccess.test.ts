@@ -106,8 +106,8 @@ describe('download sources', () => {
 		.readdirSync(featuresDir)
 		.filter((dir) => fs.existsSync(path.join(featuresDir, dir, 'downloads/sources.json')));
 
-	it('include those of baseMap', () => {
-		expect(featuresWithSources).toContain('baseMap');
+	it('include those of baseMap and dem', () => {
+		expect(featuresWithSources).toEqual(['baseMap', 'dem']);
 	});
 
 	it.each(featuresWithSources)('of %s only use servers that it declares', (dir) => {

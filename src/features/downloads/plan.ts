@@ -5,8 +5,7 @@
 /**
  * Internal dependencies
  */
-import { getNeededBytes, getWarnings, resolveVolume, Warnings } from './storage';
-import type { DownloadJob } from './types';
+import { getWarnings, resolveVolume, Warnings } from './storage';
 
 export interface VolumeSpace {
 	volume: string;
@@ -20,7 +19,7 @@ export type DownloadPlan =
 	| { type: 'start'; volume: string };
 
 export const planDownload = async (
-	job: DownloadJob,
+	neededBytes: number,
 	{
 		neverGoOnline,
 		volumes,
@@ -48,7 +47,7 @@ export const planDownload = async (
 		};
 	}
 	const freeBytes = await getFreeBytes(volume);
-	const warnings = getWarnings(getNeededBytes(job), freeBytes, await isMetered());
+	const warnings = getWarnings(neededBytes, freeBytes, await isMetered());
 	return warnings.isMetered || warnings.isSpaceShort
 		? { type: 'confirm', volume, warnings, freeBytes }
 		: { type: 'start', volume };

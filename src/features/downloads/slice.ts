@@ -48,31 +48,29 @@ export const downloadsSlice = createSlice({
 				item.status === 'failed' ? item : { ...item, status: 'interrupted' }
 			);
 		},
-		enqueue: (state, action: PayloadAction<Pick<DownloadItem, 'job' | 'volume'>>) => {
-			const { id } = action.payload.job;
-			const existing = state.items.find((item) => item.job.id === id);
-			if (
-				existing &&
-				[
-					'queued',
-					'downloading',
-					'unpacking',
-				].includes(existing.status)
-			) {
-				return;
-			}
-			// The same file doesn't have to be downloaded again.
-			const isDownloaded =
-				existing?.job.date === action.payload.job.date &&
-				existing?.volume === action.payload.volume &&
-				existing.isDownloaded;
-			state.items = state.items.filter((item) => item.job.id !== id);
-			state.completed = state.completed.filter((other) => other !== id);
-			state.items.push({
-				...action.payload,
-				status: 'queued',
-				...(isDownloaded && { isDownloaded }),
+		enqueue: (state, action: PayloadAction<Pick<DownloadItem, 'job' | 'volume'>[]>) => {
+			const byId = new Map(state.items.map((item) => [item.job.id, item]));
+			const added = action.payload.filter(({ job }) => {
+				const status = byId.get(job.id)?.status;
+				return !status || status === 'interrupted' || status === 'failed';
 			});
+			const ids = new Set(added.map(({ job }) => job.id));
+			state.items = state.items.filter(({ job }) => !ids.has(job.id));
+			state.completed = state.completed.filter((id) => !ids.has(id));
+			for (const { job, volume } of added) {
+				const existing = byId.get(job.id);
+				// The same file doesn't have to be downloaded again.
+				const isDownloaded =
+					existing?.job.date === job.date &&
+					existing.volume === volume &&
+					existing.isDownloaded;
+				state.items.push({
+					job,
+					volume,
+					status: 'queued',
+					...(isDownloaded && { isDownloaded }),
+				});
+			}
 		},
 		updateItem: (
 			state,
@@ -96,6 +94,14 @@ export const downloadsSlice = createSlice({
 		dismissCompleted: (state, action: PayloadAction<string>) => {
 			state.completed = state.completed.filter((id) => id !== action.payload);
 		},
+		/** Drops finished downloads that don't have to be remembered. */
+		forgetInstalled: (state, action: PayloadAction<string[]>) => {
+			const ids = new Set(action.payload);
+			state.completed = state.completed.filter((id) => !ids.has(id));
+			for (const id of ids) {
+				delete state.installed[id];
+			}
+		},
 		setVolume: (state, action: PayloadAction<string>) => {
 			state.volume = action.payload;
 		},
@@ -110,6 +116,7 @@ export const {
 	removeItem,
 	finishItem,
 	dismissCompleted,
+	forgetInstalled,
 	setVolume,
 } = downloadsSlice.actions;
 

@@ -229,4 +229,17 @@ public class UnpackerTest {
 		}
 		throw new AssertionError("Not found");
 	}
+
+	@Test
+	public void deletesWhatAnEndedUnpackingLeftBehind() throws IOException {
+		zip("a.map", randomBytes(10, 1), "sub/b.xml", randomBytes(10, 1));
+		new File(dest, "sub").mkdirs();
+		write(new File(dest, ".a.map.tmp"), randomBytes(5, 2));
+		write(new File(dest, "sub/.b.xml.tmp"), randomBytes(5, 2));
+		write(new File(dest, "a.map"), randomBytes(5, 2));
+
+		Unpacker.deleteTempFiles(zip, dest);
+
+		assertEquals(Arrays.asList("a.map"), files(dest));
+	}
 }

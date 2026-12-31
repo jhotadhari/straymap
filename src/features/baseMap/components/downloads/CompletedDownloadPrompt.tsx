@@ -24,7 +24,7 @@ import { addMapLayer, addThemeProfile, hasMapLayer } from '../../downloads/apply
 import { selectLayers, selectMapsforgeProfiles } from '../../selectors';
 import { setLayers, setMapsforgeProfiles } from '../../slice';
 import { getLayerKind, getNewLayer, getNewProfile } from '../../utils';
-import type { LayerConfig } from '../../types';
+import type { LayerConfig, MapsforgeProfile } from '../../types';
 
 const CompletedDownloadPrompt: FC = () => {
 	const { t } = useTranslation();
@@ -33,9 +33,14 @@ const CompletedDownloadPrompt: FC = () => {
 
 	const completed = useAppSelector(selectCompleted);
 	const installed = useAppSelector(selectInstalled);
-	// With what is being edited, so that it is not lost.
-	const layers = useAppSelector((state) => selectLayers(state, { temp: true }));
-	const profiles = useAppSelector((state) => selectMapsforgeProfiles(state, { temp: true }));
+	const layers = useAppSelector((state) => selectLayers(state, { temp: false }));
+	const editedLayers = useAppSelector((state) => state.baseMap.layersTemp);
+	const profiles = useAppSelector((state) => selectMapsforgeProfiles(state, { temp: false }));
+	const editedProfiles = useAppSelector((state) => state.baseMap.mapsforgeProfilesTemp);
+	// Asked after a dialog that edits a layer or profile is closed.
+	const isEditing = useAppSelector(
+		(state) => !!state.baseMap.layerTemp || !!state.baseMap.mapsforgeProfileTemp
+	);
 
 	const id = completed.find((other) =>
 		[
@@ -68,21 +73,23 @@ const CompletedDownloadPrompt: FC = () => {
 		dispatch,
 	]);
 
-	if (!id || !record || isUsed) {
+	if (!id || !record || isUsed || isEditing) {
 		return null;
 	}
 
 	const dismiss = () => dispatch(dismissCompleted(id));
 
+	// Changes that aren't saved yet stay as they are, with the addition.
 	const accept = () => {
 		if (category === 'theme') {
 			const profile = { ...getNewProfile(), name: record.job.title, theme: path! };
-			dispatch(
-				setMapsforgeProfiles({
-					temp: false,
-					mapsforgeProfiles: addThemeProfile(profiles, profile),
-				})
-			);
+			const add = (list: MapsforgeProfile[]) => addThemeProfile(list, profile);
+			dispatch(setMapsforgeProfiles({ temp: false, mapsforgeProfiles: add(profiles) }));
+			if (editedProfiles) {
+				dispatch(
+					setMapsforgeProfiles({ temp: true, mapsforgeProfiles: add(editedProfiles) })
+				);
+			}
 		} else {
 			const layer: LayerConfig = {
 				...getNewLayer(),
@@ -92,17 +99,17 @@ const CompletedDownloadPrompt: FC = () => {
 					...(category === 'map' && { profile: 'default' }),
 				},
 			};
-			dispatch(
-				setLayers({
-					temp: false,
-					layers: addMapLayer(
-						layers,
-						layer,
-						category as 'map' | 'worldMap',
-						(other) => getLayerKind(other) === 'base'
-					),
-				})
-			);
+			const add = (list: LayerConfig[]) =>
+				addMapLayer(
+					list,
+					layer,
+					category as 'map' | 'worldMap',
+					(other) => getLayerKind(other) === 'base'
+				);
+			dispatch(setLayers({ temp: false, layers: add(layers) }));
+			if (editedLayers) {
+				dispatch(setLayers({ temp: true, layers: add(editedLayers) }));
+			}
 		}
 		dismiss();
 	};

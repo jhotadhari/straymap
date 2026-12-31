@@ -42,7 +42,7 @@ public class Unpacker {
 			AtomicBoolean cancelled) throws DownloadException {
 		FileDownloader.checkCancelled(cancelled);
 		if (!zip.isFile()) {
-			throw new DownloadException(DownloadException.Code.FILE, "Zip file not found");
+			throw new DownloadException(DownloadException.Code.BROKEN_ZIP, "Zip file not found");
 		}
 		ZipFile zipFile;
 		try {
@@ -109,6 +109,32 @@ public class Unpacker {
 		}
 	}
 
+	/** Deletes what unpacking left behind when the app was ended in the middle of it. */
+	public static void deleteTempFiles(File zip, File destDir) {
+		ZipFile zipFile = null;
+		try {
+			zipFile = new ZipFile(zip);
+			String root = destDir.getCanonicalPath();
+			Enumeration<? extends ZipEntry> entries = zipFile.entries();
+			while (entries.hasMoreElements()) {
+				ZipEntry entry = entries.nextElement();
+				if (!entry.isDirectory()) {
+					tempFile(resolve(destDir, root, entry)).delete();
+				}
+			}
+		} catch (IOException | RuntimeException e) {
+			// Without a readable zip the names are not known.
+		} finally {
+			if (zipFile != null) {
+				FileDownloader.close(zipFile);
+			}
+		}
+	}
+
+	private static File tempFile(File file) {
+		return new File(file.getParentFile(), "." + file.getName() + ".tmp");
+	}
+
 	/** Checks all entries before anything is written. Returns the unpacked size. */
 	private long plan(ZipFile zipFile, File destDir, List<Item> items, List<File> folders)
 			throws DownloadException {
@@ -138,7 +164,7 @@ public class Unpacker {
 				Item item = new Item();
 				item.entry = entry;
 				item.file = file;
-				item.temp = new File(file.getParentFile(), "." + file.getName() + ".tmp");
+				item.temp = tempFile(file);
 				items.add(item);
 			}
 		} catch (DownloadException e) {

@@ -57,6 +57,7 @@ import { DashboardItem } from '../features/dashboard/types';
 import { selectHgtDirPath, selectMapsforgeGeneral } from '../features/baseMap/selectors';
 import { selectIsRouting } from '../features/routing/selectors';
 import UiItemComponent from '../features/ui/components/UiItemComponent';
+import useDemDirPath from '../features/dem/useDemDirPath';
 import useShowInitialSplash from '../compose/useShowInitialSplash';
 import { DRAWER_HANDLE_SIZE } from '../features/drawers/constants';
 import { BOTTOM_DRAWER_HANDLE_HEIGHT } from '../features/bottomDrawer/constants';
@@ -245,6 +246,10 @@ const AppView = ({
 		useDemAltitude,
 		isRouting,
 	]);
+
+	// Read again after elevation files were added.
+	const mapHgtDirPath = useDemDirPath(hgtDirPath);
+	const terrainHgtDirPath = useDemDirPath(hgtDirPathStore);
 
 	// Observe hardware keys that have a non-'none' action assigned.
 	// Only the key-code strings themselves are passed to the native layer;
@@ -576,7 +581,7 @@ const AppView = ({
 						<MapContainer
 							nativeNodeHandle={mapViewNativeNodeHandle}
 							setNativeNodeHandle={setMapViewNativeNodeHandle}
-							hgtDirPath={hgtDirPath}
+							hgtDirPath={mapHgtDirPath}
 							height={null}
 							width={null}
 							center={initialPositionRef?.current?.center}
@@ -594,7 +599,7 @@ const AppView = ({
 							terrainEnabled={isTerrainShown && !!hgtDirPathStore}
 							globeEnabled={isGlobeShown}
 							heightMultiplier={heightMultiplier}
-							terrainHgtDirPath={hgtDirPathStore}
+							terrainHgtDirPath={terrainHgtDirPath}
 							onTerrainLowMemory={handleTerrainLowMemory}
 							zoomEnabled={true}
 							onPause={saveCurrentPositionToInitial}

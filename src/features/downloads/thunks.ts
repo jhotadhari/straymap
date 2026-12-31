@@ -12,7 +12,12 @@ import type { Dispatch } from '@reduxjs/toolkit';
  */
 import type { AppThunk, RootState } from '../../store/store';
 import NativeDownloadModule from '../../specs/NativeDownloadModule';
-import { registerBackgroundTask, unregisterBackgroundTask } from '../../lib/backgroundTask';
+import {
+	registerBackgroundTask,
+	unregisterBackgroundTask,
+	updateBackgroundTask,
+} from '../../lib/backgroundTask';
+import i18n from '../../assets/i18n/i18n';
 import ensureNotificationPermission from '../../lib/notificationPermission';
 import { logError } from '../../lib/utils';
 import { setDirInfoCache } from '../dirs/slice';
@@ -37,21 +42,25 @@ const getRunner = (dispatch: Dispatch, getState: () => RootState) =>
 			// The file lists have to read the folders again.
 			dispatch(setDirInfoCache({}));
 		},
-		startTask: async (title) => {
-			const taskId = await registerBackgroundTask(title, 100);
-			return { taskId, end: () => unregisterBackgroundTask(taskId) };
+		startTask: async () => {
+			const taskId = await registerBackgroundTask(i18n.t('downloads.title'), 100);
+			return {
+				taskId,
+				setTitle: (title) => updateBackgroundTask(taskId, 0, title),
+				end: () => unregisterBackgroundTask(taskId),
+			};
 		},
 		onError: (err) => logError('downloads', err),
 	}));
 
-/** Puts a download into the queue. Does nothing while the app may not go online. */
-export const startDownload =
-	(job: DownloadJob, volume: string): AppThunk =>
+/** Puts downloads into the queue. Does nothing while the app may not go online. */
+export const startDownloads =
+	(jobs: DownloadJob[], volume: string): AppThunk =>
 	(dispatch, getState) => {
 		if (selectNeverGoOnline(getState())) {
 			return;
 		}
-		dispatch(enqueue({ job, volume }));
+		dispatch(enqueue(jobs.map((job) => ({ job, volume }))));
 		ensureNotificationPermission()
 			.then(() => getRunner(dispatch, getState).run())
 			.catch((err) => logError('downloads', err));

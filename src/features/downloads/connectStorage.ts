@@ -12,6 +12,7 @@ import {
 	dismissCompleted,
 	enqueue,
 	finishItem,
+	forgetInstalled,
 	initialSettings,
 	removeItem,
 	restore,
@@ -43,8 +44,19 @@ export const initializeFromStorage = (store: AppStore) => {
 };
 
 startAppListening({
-	matcher: isAnyOf(enqueue, updateItem, removeItem, finishItem, dismissCompleted, setVolume),
+	matcher: isAnyOf(
+		enqueue,
+		updateItem,
+		removeItem,
+		finishItem,
+		dismissCompleted,
+		forgetInstalled,
+		setVolume
+	),
 	effect: async (_action, listenerApi) => {
+		// A long queue changes often: write once when it calms down.
+		listenerApi.cancelActiveListeners();
+		await listenerApi.delay(300);
 		const state = listenerApi.getState();
 		if (!selectInitialized(state)) {
 			return;

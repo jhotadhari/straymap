@@ -44,14 +44,14 @@ const setup = (native: Partial<RunnerNative> = {}) => {
 		update: (changes) => (state = reducer(state, updateItem(changes))),
 		remove: (id) => (state = reducer(state, removeItem(id))),
 		finish: (record) => (state = reducer(state, finishItem(record))),
-		startTask: async () => ({ taskId: 1, end }),
+		startTask: async () => ({ taskId: 1, setTitle: async () => {}, end }),
 	});
 	return {
 		runner,
 		native: fake,
 		calls,
 		end,
-		add: (j: DownloadJob) => (state = reducer(state, enqueue({ job: j, volume: VOLUME }))),
+		add: (j: DownloadJob) => (state = reducer(state, enqueue([{ job: j, volume: VOLUME }]))),
 		block: () => (isBlocked = true),
 		state: () => state,
 	};
@@ -87,7 +87,8 @@ describe('the download queue', () => {
 		expect(t.state().completed).toEqual(['a', 'b']);
 		expect(t.state().installed.a?.paths).toEqual([`${VOLUME}/mapfiles/a.map`]);
 		expect(t.native.deleteDownload).toHaveBeenCalledTimes(1);
-		expect(t.end).toHaveBeenCalledTimes(2);
+		// One notification for the whole queue.
+		expect(t.end).toHaveBeenCalledTimes(1);
 	});
 
 	it('does not add a download twice', () => {
@@ -154,6 +155,18 @@ describe('the download queue', () => {
 		expect(t.state().items).toEqual([]);
 		expect(t.state().installed).toEqual({});
 		expect(t.native.deleteDownload).toHaveBeenCalled();
+	});
+
+	it.each([
+		['zip', true],
+		['file', false],
+	] as const)('cancelling a %s only removes a zip as a whole', async (kind, isZip) => {
+		const t = setup();
+		t.add(job('a', kind));
+
+		await t.runner.cancel('a');
+
+		expect(t.native.deleteDownload).toHaveBeenCalledWith(expect.any(String), isZip);
 	});
 
 	it('interrupts everything, keeping what is there', async () => {

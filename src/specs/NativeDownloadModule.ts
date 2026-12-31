@@ -17,8 +17,11 @@ export interface Spec extends TurboModule {
 	cancel(id: string): void;
 	/** `{ done, total }` in bytes of the running step, total -1 if unknown. */
 	getProgress(id: string): Promise<UnsafeObject | null>;
-	/** Deletes the download and its part files. */
-	deleteDownload(target: string): Promise<boolean>;
+	/**
+	 * Deletes the part files. A zip is deleted too, with what was left of
+	 * unpacking it. Other targets stay: they can be the version from before.
+	 */
+	deleteDownload(target: string, isZip: boolean): Promise<boolean>;
 	getUsableSpace(dir: string): Promise<number>;
 	isNetworkMetered(): Promise<boolean>;
 }

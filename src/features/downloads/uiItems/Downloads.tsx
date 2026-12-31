@@ -13,6 +13,8 @@ import { sprintf } from 'sprintf-js';
 import SettingsSectionHeader from '../../../components/generic/primitives/SettingsSectionHeader';
 import RadioListItem from '../../../components/generic/wrapper/RadioListItem';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
+import DemDownloadButton from '../../dem/components/DemDownloadButton';
+import DemQueue from '../../dem/components/DemQueue';
 import MapDownloadButtons from '../../baseMap/components/downloads/MapDownloadButtons';
 import { selectAppDirs } from '../../dirs/selectors';
 import DownloadStatus from '../components/DownloadStatus';
@@ -28,7 +30,9 @@ const Downloads: FC<{ style?: ViewStyle }> = ({ style }) => {
 	const installed = useAppSelector(selectInstalled);
 	const volume = useAppSelector(selectVolume);
 	const volumes = getVolumes(useAppSelector(selectAppDirs));
-	const { start, dialog } = useStartDownload();
+	const { start, startRequest, dialog } = useStartDownload();
+	const demItems = items.filter(({ job }) => job.category === 'dem');
+	const otherItems = items.filter(({ job }) => job.category !== 'dem');
 
 	return (
 		<ScrollView
@@ -38,10 +42,15 @@ const Downloads: FC<{ style?: ViewStyle }> = ({ style }) => {
 			{dialog}
 
 			<MapDownloadButtons />
+			<DemDownloadButton />
 
 			<SettingsSectionHeader title={t('downloads.queue')} />
 			{!items.length && <Text>{t('downloads.queueEmpty')}</Text>}
-			{items.map((item) => (
+			<DemQueue
+				items={demItems}
+				startRequest={startRequest}
+			/>
+			{otherItems.map((item) => (
 				<View
 					key={item.job.id}
 					style={styles.entry}

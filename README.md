@@ -8,6 +8,8 @@ Not on F-Droid or Play Store yet. Download the [latest APK](https://github.com/j
 
 ## Where to get maps?
 
+The app downloads OpenAndroMaps maps, the Elevate theme and elevation files itself. You can also get files elsewhere:
+
 - **Vector maps** (mapsforge) and **XML render styles**: [OpenAndroMaps](https://www.openandromaps.org/en/downloads)
 - **Raster overview maps** (MBtiles): [OpenAndroMaps general maps](https://www.openandromaps.org/en/downloads/general-maps)
 - **Digital elevation models** (hgt, 3 arc-second): [viewfinderpanoramas.org](https://viewfinderpanoramas.org/Coverage%20map%20viewfinderpanoramas_org3.htm)

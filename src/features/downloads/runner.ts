@@ -13,7 +13,13 @@ export interface RunnerNative {
 	download: (id: string, url: string, target: string, taskId: number) => Promise<unknown>;
 	unpack: (id: string, zip: string, destDir: string, taskId: number) => Promise<string[]>;
 	cancel: (id: string) => void;
-	deleteDownload: (target: string) => Promise<unknown>;
+	deleteDownload: (target: string, isZip: boolean) => Promise<unknown>;
+}
+
+export interface Task {
+	taskId: number;
+	setTitle: (title: string) => Promise<unknown>;
+	end: () => Promise<unknown>;
 }
 
 export interface RunnerDeps {
@@ -23,8 +29,11 @@ export interface RunnerDeps {
 	update: (changes: { id: string } & Partial<Omit<DownloadItem, 'job'>>) => void;
 	remove: (id: string) => void;
 	finish: (record: InstalledRecord) => void;
-	/** Shows the notification that keeps the app alive; returns how to end it. */
-	startTask: (title: string) => Promise<{ taskId: number; end: () => Promise<unknown> }>;
+	/**
+	 * Shows the notification that keeps the app alive. One for the whole
+	 * queue: Android doesn't allow to start a new one in the background.
+	 */
+	startTask: () => Promise<Task>;
 	onError?: (err: unknown) => void;
 }
 
@@ -50,15 +59,14 @@ export const createRunner = (deps: RunnerDeps) => {
 	const removed = new Set<string>();
 	let activeId: string | undefined;
 
-	const runItem = async ({ job, volume, isDownloaded }: DownloadItem) => {
+	const runItem = async ({ job, volume, isDownloaded }: DownloadItem, task: Task) => {
 		const { id } = job;
 		const target = getTargetPath(volume, job);
 		activeId = id;
-		let task: Awaited<ReturnType<RunnerDeps['startTask']>> | undefined;
 		// Interrupted or removed in the meantime: don't go on.
 		const isStopped = () => removed.has(id) || deps.isBlocked();
 		try {
-			task = await deps.startTask(job.title);
+			await task.setTitle(job.title).catch(deps.onError);
 			if (isStopped()) {
 				throw { code: 'CANCELLED' };
 			}
@@ -74,7 +82,7 @@ export const createRunner = (deps: RunnerDeps) => {
 				}
 				deps.update({ id, status: 'unpacking', error: undefined });
 				paths = await native.unpack(id, target, getDestDir(volume, job), task.taskId);
-				await native.deleteDownload(target);
+				await native.deleteDownload(target, job.kind === 'zip');
 			}
 			if (!removed.has(id)) {
 				deps.finish({ job, paths });
@@ -82,10 +90,10 @@ export const createRunner = (deps: RunnerDeps) => {
 		} catch (err) {
 			const code = getErrorCode(err);
 			if (removed.has(id)) {
-				await native.deleteDownload(target).catch(deps.onError);
+				await native.deleteDownload(target, job.kind === 'zip').catch(deps.onError);
 			} else if (code === 'BROKEN_ZIP' || code === 'UNSAFE_ENTRY') {
 				// Trying again has to download again.
-				await native.deleteDownload(target).catch(deps.onError);
+				await native.deleteDownload(target, job.kind === 'zip').catch(deps.onError);
 				deps.update({ id, status: 'failed', isDownloaded: false, error: code });
 			} else if (code === 'CANCELLED' || code === 'NETWORK') {
 				deps.update({ id, status: 'interrupted', error: code });
@@ -98,9 +106,11 @@ export const createRunner = (deps: RunnerDeps) => {
 		} finally {
 			removed.delete(id);
 			activeId = undefined;
-			await task?.end().catch(deps.onError);
 		}
 	};
+
+	const getNext = () =>
+		deps.isBlocked() ? undefined : deps.getItems().find(({ status }) => status === 'queued');
 
 	/** Starts working through the queue, if that isn't happening already. */
 	const run = async () => {
@@ -109,13 +119,21 @@ export const createRunner = (deps: RunnerDeps) => {
 		}
 		isRunning = true;
 		try {
-			let next;
-			while (
-				!deps.isBlocked() &&
-				(next = deps.getItems().find(({ status }) => status === 'queued'))
-			) {
-				await runItem(next);
+			// Again, if something was added while the task ended.
+			while (getNext()) {
+				const task = await deps.startTask();
+				try {
+					let next;
+					while ((next = getNext())) {
+						await runItem(next, task);
+					}
+				} finally {
+					await task.end().catch(deps.onError);
+				}
 			}
+		} catch (err) {
+			deps.onError?.(err);
+			interrupt();
 		} finally {
 			isRunning = false;
 		}
@@ -132,7 +150,9 @@ export const createRunner = (deps: RunnerDeps) => {
 			removed.add(id);
 			native.cancel(id);
 		} else {
-			await native.deleteDownload(getTargetPath(item.volume, item.job)).catch(deps.onError);
+			await native
+				.deleteDownload(getTargetPath(item.volume, item.job), item.job.kind === 'zip')
+				.catch(deps.onError);
 		}
 	};
 

@@ -6,6 +6,7 @@ import appearance from './appearance';
 import baseMap from './baseMap';
 import dashboard from './dashboard';
 import dbLoader from './dbLoader';
+import dem from './dem';
 import dirs from './dirs';
 import drawers from './drawers';
 import downloads from './downloads';
@@ -32,6 +33,7 @@ const features = {
 	baseMap,
 	dashboard,
 	dbLoader,
+	dem,
 	dirs,
 	drawers,
 	downloads,

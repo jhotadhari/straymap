@@ -23,8 +23,25 @@ import { DownloadPlan, planDownload } from '../plan';
 import { selectVolume } from '../selectors';
 import { setVolume } from '../slice';
 import { formatBytes, getNeededBytes, getVolumes, isSdCard } from '../storage';
-import { startDownload } from '../thunks';
+import { startDownloads } from '../thunks';
 import type { DownloadJob } from '../types';
+
+/** What is asked about: one download, or several as one. */
+export interface DownloadRequest {
+	jobs: DownloadJob[];
+	title: string;
+	/** Bytes to download. */
+	size: number;
+	/** Free space that it needs on the way. */
+	neededBytes: number;
+}
+
+const toRequest = (job: DownloadJob): DownloadRequest => ({
+	jobs: [job],
+	title: job.title,
+	size: job.size,
+	neededBytes: getNeededBytes(job),
+});
 
 /**
  * Starts a download, after asking what has to be asked. `dialog` has to be
@@ -40,11 +57,11 @@ const useStartDownload = () => {
 	const neverGoOnline = useAppSelector(selectNeverGoOnline);
 	const chosenVolume = useAppSelector(selectVolume);
 
-	const [question, setQuestion] = useState<{ job: DownloadJob; plan: DownloadPlan }>();
+	const [question, setQuestion] = useState<{ request: DownloadRequest; plan: DownloadPlan }>();
 
-	const start = useCallback(
-		(job: DownloadJob, volume?: string) => {
-			planDownload(job, {
+	const startRequest = useCallback(
+		(request: DownloadRequest, volume?: string) => {
+			planDownload(request.neededBytes, {
 				neverGoOnline,
 				volumes: volume ? [volume] : getVolumes(appDirs),
 				chosenVolume,
@@ -53,10 +70,10 @@ const useStartDownload = () => {
 			})
 				.then((plan) => {
 					if (plan.type === 'start') {
-						dispatch(startDownload(job, plan.volume));
+						dispatch(startDownloads(request.jobs, plan.volume));
 						setQuestion(undefined);
 					} else {
-						setQuestion({ job, plan });
+						setQuestion({ request, plan });
 					}
 				})
 				.catch((err) => {
@@ -74,16 +91,21 @@ const useStartDownload = () => {
 		]
 	);
 
+	const start = useCallback(
+		(job: DownloadJob, volume?: string) => startRequest(toRequest(job), volume),
+		[startRequest]
+	);
+
 	const dismiss = useCallback(() => setQuestion(undefined), []);
 
 	const chooseVolume = (volume: string) => {
 		dispatch(setVolume(volume));
 		setQuestion(undefined);
-		start(question!.job, volume);
+		startRequest(question!.request, volume);
 	};
 
 	const confirm = (volume: string) => {
-		dispatch(startDownload(question!.job, volume));
+		dispatch(startDownloads(question!.request.jobs, volume));
 		dismiss();
 	};
 
@@ -91,7 +113,7 @@ const useStartDownload = () => {
 		<ModalWrapper
 			visible={true}
 			onDismiss={dismiss}
-			headerLabel={question.job.title}
+			headerLabel={question.request.title}
 		>
 			<View style={styles.content}>
 				{question.plan.type === 'blocked' && <Text>{t('downloads.blocked')}</Text>}
@@ -119,14 +141,17 @@ const useStartDownload = () => {
 					<>
 						{question.plan.warnings.isMetered && (
 							<Text>
-								{sprintf(t('downloads.metered'), formatBytes(question.job.size))}
+								{sprintf(
+									t('downloads.metered'),
+									formatBytes(question.request.size)
+								)}
 							</Text>
 						)}
 						{question.plan.warnings.isSpaceShort && (
 							<Text>
 								{sprintf(
 									t('downloads.spaceShort'),
-									formatBytes(getNeededBytes(question.job)),
+									formatBytes(question.request.neededBytes),
 									formatBytes(question.plan.freeBytes)
 								)}
 							</Text>
@@ -143,7 +168,7 @@ const useStartDownload = () => {
 		</ModalWrapper>
 	);
 
-	return { start, dialog };
+	return { start, startRequest, dialog };
 };
 
 const styles = StyleSheet.create({

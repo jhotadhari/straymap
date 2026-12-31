@@ -106,12 +106,17 @@ public class DownloadModule extends NativeDownloadModuleSpec {
 	}
 
 	@ReactMethod
-	public void deleteDownload(String target, Promise promise) {
+	public void deleteDownload(String target, boolean isZip, Promise promise) {
 		// On the executor, so that a cancelled download has stopped writing.
 		executor.execute(() -> {
 			File file = new File(target);
 			FileDownloader.deletePartFiles(file);
-			promise.resolve(!file.exists() || file.delete());
+			// Otherwise the target is a file that was there before, for an update.
+			if (isZip && file.exists()) {
+				Unpacker.deleteTempFiles(file, file.getParentFile());
+				file.delete();
+			}
+			promise.resolve(true);
 		});
 	}
 

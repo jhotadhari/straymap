@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - The maps of OpenAndroMaps, world maps and the Elevate theme can be downloaded
   in the app. A broken download can be continued. The page "Downloads" on the
   page "Maps" shows what is running and installed.
+- Elevation files can be downloaded for a map, for all maps or for the visible
+  area, with the number of tiles and their size shown before.
 - A page "Online access" in the settings lists what goes online, and has the
   switch "Never go online". PRIVACY.md has the same list.
 - 3D terrain: the map shows mountains and valleys. The heights can be drawn up

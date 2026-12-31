@@ -1,0 +1,21 @@
+{
+	"title": "Höhendaten herunterladen",
+	"attribution": "Höhendaten: viewfinderpanoramas.org von Jonathan de Ferranti, meist aus der SRTM-Mission der NASA.",
+	"credits": "Danksagungen",
+	"chosenUnusable": "In den gewählten Höhendaten-Ordner kann nicht geschrieben werden. Die Dateien kommen in den Ordner der App; wähle ihn unter „Höhendateien“, um sie zu nutzen.",
+	"noMaps": "Keine Karten gefunden.",
+	"noArea": "Kein Gebiet zum Herunterladen.",
+	"present": "Schon vorhanden: %d Kacheln, %s",
+	"missing": "Es fehlen: %d Kacheln, %s zum Herunterladen",
+	"download": "Herunterladen",
+	"area": {
+		"map": "Für meine Karte",
+		"allMaps": "Für alle meine mapsforge-Karten",
+		"visible": "Für den sichtbaren Ausschnitt"
+	},
+	"onlineAccess": {
+		"purpose": "Downloads von Höhendaten",
+		"sends": "welche Höhenkacheln du herunterlädst, was das Gebiet zeigt"
+	},
+	"queue": "Höhendateien: noch %d Kacheln, davon %d angehalten"
+}
