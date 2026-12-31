@@ -9,7 +9,7 @@
 /**
  * External dependencies
  */
-import { has, isEqual } from 'lodash-es';
+import { isEqual } from 'lodash-es';
 
 /**
  * Internal dependencies
@@ -54,6 +54,9 @@ export interface CommandContext {
 type Params = Record<string, string>;
 type Answer = (data: object) => void;
 
+/** Not `in`: a command from outside must not reach what every object has. */
+const hasOwn = (object: object, name: string) => Object.prototype.hasOwnProperty.call(object, name);
+
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const toNumber = (params: Params, name: string) => {
@@ -93,7 +96,7 @@ const parseFlight = (params: Params) => {
 	let keys: FlightKey[];
 	if (params.keys) {
 		keys = parseFlightKeys(JSON.parse(params.keys));
-	} else if (has(FLIGHTS, params.name)) {
+	} else if (hasOwn(FLIGHTS, params.name)) {
 		keys = FLIGHTS[params.name];
 	} else {
 		throw new Error(`name has to be one of ${Object.keys(FLIGHTS).join(', ')}, or give keys`);
@@ -129,7 +132,7 @@ const parseSet = (
 	}
 	const next = { ...overrides };
 	names.forEach((name) => {
-		if (!has(SWITCHES, name)) {
+		if (!hasOwn(SWITCHES, name)) {
 			throw new Error(`unknown switch ${name}`);
 		}
 		const key = name as keyof typeof SWITCHES;
@@ -292,7 +295,7 @@ export const createCommandHandler = ({
 			}
 			command = link.command;
 			n = /^\d+$/.test(link.params.n ?? '') ? Number(link.params.n) : ++count;
-			if (!has(commands, command)) {
+			if (!hasOwn(commands, command)) {
 				throw new Error('unknown command');
 			}
 			await commands[command](link.params, answer);
