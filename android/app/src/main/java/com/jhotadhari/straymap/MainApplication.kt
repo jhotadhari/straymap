@@ -22,7 +22,7 @@ class MainApplication : Application(), ReactApplication {
               add(ReactNativePackage())
             }
 
-        override fun getJSMainModuleName(): String = "index"
+        override fun getJSMainModuleName(): String = BuildConfig.JS_MAIN_MODULE
 
         override fun getUseDeveloperSupport(): Boolean = BuildConfig.DEBUG
 

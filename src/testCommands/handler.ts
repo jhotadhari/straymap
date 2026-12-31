@@ -1,0 +1,304 @@
+/**
+ * The commands for tests and videos. Each is answered with one line in the log,
+ * a flight with two: when it starts and when it ends.
+ *
+ * They move the camera and switch things for this run of the app. They never
+ * write lines, tags, points or settings, and never start or stop a recording.
+ */
+
+/**
+ * External dependencies
+ */
+import { has, isEqual } from 'lodash-es';
+
+/**
+ * Internal dependencies
+ */
+import type { AppStore } from '../store/store';
+import {
+	selectIsGlobeShown,
+	selectIsRotationEnabled,
+	selectIsSuspended,
+	selectIsTerrainShown,
+	selectIsTiltEnabled,
+} from '../features/view3d/selectors';
+import { setSessionOverrides, View3dState } from '../features/view3d/slice';
+import { selectHgtDirPath } from '../features/baseMap/selectors';
+import { CameraPose, createFlightPath, FlightKey, isLngLat, parseFlightKeys } from './flightPath';
+import { FLIGHTS } from './flights';
+import { parseCommandLink } from './link';
+
+export const LOG_PREFIX = 'STRAYMAP-TEST ';
+
+/** Two positions this far apart tell whether the map stands still. */
+const STILL_AFTER_MS = 300;
+
+export interface CommandMap {
+	jumpTo: (target: Partial<CameraPose>) => Promise<void>;
+	getPosition: () => Promise<{
+		center: unknown;
+		zoomLevel: number;
+		bearing: number;
+		tilt: number;
+	}>;
+}
+
+export interface CommandContext {
+	getMap: () => CommandMap | null;
+	store: Pick<AppStore, 'getState' | 'dispatch'>;
+	log: (line: string) => void;
+	requestFrame: (callback: (now: number) => void) => void;
+	wait: (ms: number) => Promise<void>;
+}
+
+type Params = Record<string, string>;
+type Answer = (data: object) => void;
+
+const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+const toNumber = (params: Params, name: string) => {
+	const value = params[name]?.trim() ? Number(params[name]) : NaN;
+	if (!Number.isFinite(value)) {
+		throw new Error(`${name} is not a number`);
+	}
+	return value;
+};
+
+const parseJump = (params: Params): Partial<CameraPose> => {
+	const target: Partial<CameraPose> = {};
+	if ('lng' in params || 'lat' in params) {
+		const lng = toNumber(params, 'lng');
+		const lat = toNumber(params, 'lat');
+		if (!isLngLat(lng, lat)) {
+			throw new Error('the position is not on the map');
+		}
+		target.center = [lng, lat];
+	}
+	if ('zoom' in params) {
+		target.zoomLevel = toNumber(params, 'zoom');
+	}
+	if ('bearing' in params) {
+		target.bearing = toNumber(params, 'bearing');
+	}
+	if ('tilt' in params) {
+		target.tilt = toNumber(params, 'tilt');
+	}
+	if (!Object.keys(target).length) {
+		throw new Error('jump needs lng and lat, zoom, bearing or tilt');
+	}
+	return target;
+};
+
+const parseFlight = (params: Params) => {
+	let keys: FlightKey[];
+	if (params.keys) {
+		keys = parseFlightKeys(JSON.parse(params.keys));
+	} else if (has(FLIGHTS, params.name)) {
+		keys = FLIGHTS[params.name];
+	} else {
+		throw new Error(`name has to be one of ${Object.keys(FLIGHTS).join(', ')}, or give keys`);
+	}
+	const speed = 'speed' in params ? toNumber(params, 'speed') : 1;
+	if (speed <= 0) {
+		throw new Error('speed has to be above 0');
+	}
+	return { path: createFlightPath(keys), speed };
+};
+
+const SWITCHES = {
+	terrain: (isOn: boolean) => ({ isTerrainEnabled: isOn }),
+	globe: (isOn: boolean) => ({ projection: isOn ? 'globe' : 'mercator' }) as const,
+	tilt: (isOn: boolean) => ({ isTiltEnabled: isOn }),
+	rotation: (isOn: boolean) => ({ isRotationEnabled: isOn }),
+};
+
+const OVERRIDE_KEYS = {
+	terrain: 'isTerrainEnabled',
+	globe: 'projection',
+	tilt: 'isTiltEnabled',
+	rotation: 'isRotationEnabled',
+} as const;
+
+const parseSet = (
+	params: Params,
+	overrides: View3dState['sessionOverrides']
+): View3dState['sessionOverrides'] => {
+	const names = Object.keys(params).filter((name) => name !== 'n');
+	if (!names.length) {
+		throw new Error(`set needs one of ${Object.keys(SWITCHES).join(', ')}`);
+	}
+	const next = { ...overrides };
+	names.forEach((name) => {
+		if (!has(SWITCHES, name)) {
+			throw new Error(`unknown switch ${name}`);
+		}
+		const key = name as keyof typeof SWITCHES;
+		const value = params[key];
+		if ('saved' === value) {
+			delete next[OVERRIDE_KEYS[key]];
+		} else if ('on' === value || 'off' === value) {
+			Object.assign(next, SWITCHES[key]('on' === value));
+		} else {
+			throw new Error(`${name} has to be on, off or saved`);
+		}
+	});
+	return next;
+};
+
+export const createCommandHandler = ({
+	getMap,
+	store,
+	log,
+	requestFrame,
+	wait,
+}: CommandContext) => {
+	let count = 0;
+	/** Ends the running flight. Null when there is none. */
+	let stopFlight: (() => void) | null = null;
+
+	const requireMap = () => {
+		const map = getMap();
+		if (!map) {
+			throw new Error('the map is not there yet');
+		}
+		return map;
+	};
+
+	/** What is really drawn, not only switched on. */
+	const readView3d = () => {
+		const state = store.getState();
+		return {
+			// Without elevation files the ground is flat.
+			terrain: selectIsTerrainShown(state) && !!selectHgtDirPath(state),
+			globe: selectIsGlobeShown(state),
+			tilt: selectIsTiltEnabled(state),
+			rotation: selectIsRotationEnabled(state),
+			isSuspended: selectIsSuspended(state),
+		};
+	};
+
+	const startFlight = (params: Params, answer: Answer) => {
+		const map = requireMap();
+		const { path, speed } = parseFlight(params);
+		stopFlight?.();
+
+		let start: number | undefined;
+		let last = 0;
+		let frames = 0;
+		let longestGap = 0;
+		let isEnded = false;
+		const end = (isStopped: boolean, error?: unknown) => {
+			if (isEnded) {
+				return;
+			}
+			isEnded = true;
+			stopFlight = null;
+			answer({
+				ok: undefined === error,
+				event: 'ended',
+				...(undefined !== error && { error: errorMessage(error) }),
+				// Frames of the app's JavaScript, not of the map.
+				frames,
+				longestGapMs: Math.round(longestGap),
+				durationMs: Math.round(last - (start ?? last)),
+				isStopped,
+			});
+		};
+		const step = (now: number) => {
+			if (isEnded) {
+				return;
+			}
+			if (undefined === start) {
+				start = now;
+			} else {
+				longestGap = Math.max(longestGap, now - last);
+			}
+			last = now;
+			const t = Math.min(path.seconds, ((now - start) / 1000) * speed);
+			map.jumpTo(path.pose(t)).catch((error) => end(true, error));
+			frames++;
+			if (t < path.seconds) {
+				requestFrame(step);
+			} else {
+				end(false);
+			}
+		};
+		stopFlight = () => end(true);
+		answer({ ok: true, event: 'started', seconds: path.seconds / speed });
+		requestFrame(step);
+	};
+
+	const commands: Record<string, (params: Params, answer: Answer) => Promise<void> | void> = {
+		jump: async (params, answer) => {
+			const map = requireMap();
+			const target = parseJump(params);
+			stopFlight?.();
+			await map.jumpTo(target);
+			answer({ ok: true });
+		},
+		flight: startFlight,
+		stop: (_params, answer) => {
+			stopFlight?.();
+			answer({ ok: true });
+		},
+		state: async (_params, answer) => {
+			const map = requireMap();
+			const before = await map.getPosition();
+			await wait(STILL_AFTER_MS);
+			const { center, zoomLevel, bearing, tilt } = await map.getPosition();
+			// Whether the tiles are loaded is not known to the app.
+			answer({
+				ok: true,
+				center,
+				zoom: zoomLevel,
+				bearing,
+				tilt,
+				isFlying: !!stopFlight,
+				isStill:
+					!stopFlight &&
+					isEqual(
+						[
+							before.center,
+							before.zoomLevel,
+							before.bearing,
+							before.tilt,
+						],
+						[
+							center,
+							zoomLevel,
+							bearing,
+							tilt,
+						]
+					),
+				view3d: readView3d(),
+			});
+		},
+		set: (params, answer) => {
+			const overrides = parseSet(params, store.getState().view3d.sessionOverrides);
+			store.dispatch(setSessionOverrides(overrides));
+			answer({ ok: true, view3d: readView3d() });
+		},
+	};
+
+	/** Takes any link and ignores those which are no commands. */
+	return async (url: string | null) => {
+		let n: number | undefined;
+		let command: string | undefined;
+		const answer: Answer = (data) => log(LOG_PREFIX + JSON.stringify({ n, command, ...data }));
+		try {
+			const link = url ? parseCommandLink(url) : null;
+			if (!link) {
+				return;
+			}
+			command = link.command;
+			n = /^\d+$/.test(link.params.n ?? '') ? Number(link.params.n) : ++count;
+			if (!has(commands, command)) {
+				throw new Error('unknown command');
+			}
+			await commands[command](link.params, answer);
+		} catch (error) {
+			n ??= ++count;
+			answer({ ok: false, error: errorMessage(error) });
+		}
+	};
+};

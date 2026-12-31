@@ -55,6 +55,25 @@ react {
 }
 
 /**
+ * A test build takes commands from the computer, see src/testCommands. Off by
+ * default: `-PstraymapTestCommands=true`, for debug and release builds.
+ */
+def isTestCommandsBuild = (findProperty('straymapTestCommands') ?: 'false').toString().toBoolean()
+// The JavaScript entry. Only the one of test builds imports the commands.
+def jsMainModule = isTestCommandsBuild ? "indexTestCommands" : "index"
+
+if (isTestCommandsBuild) {
+    react {
+        entryFile = file("../../${jsMainModule}.js")
+    }
+    androidComponents {
+        onVariants(selector().all()) { variant ->
+            variant.sources.manifests.addStaticManifestFile("src/testCommands/AndroidManifest.xml")
+        }
+    }
+}
+
+/**
  * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
  */
 def enableProguardInReleaseBuilds = false
@@ -90,6 +109,12 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 50199
         versionName "0.5.1"
+        // So that nobody takes a test build for a release.
+        if (isTestCommandsBuild) {
+            versionNameSuffix "-test"
+        }
+        // For debug builds, which load the JavaScript from Metro.
+        buildConfigField "String", "JS_MAIN_MODULE", "\"${jsMainModule}\""
     }
     buildTypes {
         debug {
