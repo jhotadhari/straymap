@@ -11,6 +11,8 @@ import { LayerConfig, LayerConfigOptionsOnlineRasterXYZ } from '../../types';
 import { stringifyProp, resolveCacheDirBase } from '../../utils';
 import useLayerChangeCallback from './useLayerChangeCallback';
 import { useMakeLayerBusy } from './useMakeLayerBusy';
+import { useAppSelector } from '../../../../store/hooks';
+import { selectNeverGoOnline } from '../../../onlineAccess/selectors';
 
 const LayerRendererOnlineRasterXYZ: FC<{
 	layer: LayerConfig<LayerConfigOptionsOnlineRasterXYZ>;
@@ -21,7 +23,10 @@ const LayerRendererOnlineRasterXYZ: FC<{
 	const opts = layer.options;
 
 	const hasSource = !!opts.url;
-	useMakeLayerBusy(layer.key, 'online-raster-xyz', layer.visible && hasSource);
+	// Not even tiles from the cache: the layer is what would go online.
+	const neverGoOnline = useAppSelector(selectNeverGoOnline);
+	const isShown = layer.visible && hasSource && !neverGoOnline;
+	useMakeLayerBusy(layer.key, 'online-raster-xyz', isShown);
 
 	const cacheDirBase = resolveCacheDirBase(opts.cacheDirBase, internalCacheDir);
 
@@ -39,7 +44,7 @@ const LayerRendererOnlineRasterXYZ: FC<{
 		]
 	);
 
-	if (!layer.visible || !hasSource) return null;
+	if (!isShown) return null;
 
 	return (
 		<LayerBitmapTile

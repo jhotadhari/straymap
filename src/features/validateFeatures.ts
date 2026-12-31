@@ -15,6 +15,7 @@ const KEYED_KINDS = [
 	'appOverlays',
 	'mapCornerComponents',
 	'mapContextMenuSources',
+	'onlineAccess',
 ] as const satisfies readonly (keyof AppFeature)[];
 
 /**

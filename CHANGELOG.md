@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- A page "Online access" in the settings lists what goes online, and has the
+  switch "Never go online". PRIVACY.md has the same list.
 - 3D terrain: the map shows mountains and valleys. The heights can be drawn up
   to three times as high. Needs elevation files. Buildings are not shown in 3D
   then.

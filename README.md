@@ -41,7 +41,7 @@ Straymap is gratis, non-commercial, not intended for profit. If you can afford t
 
 Straymap contains **no trackers** of any kind. All data stays on-device — nothing is collected, uploaded, or shared.
 
-The app works entirely offline, with one exception: the `online-raster-xyz` map layer, which requests raster tiles from an online source you choose yourself.
+Works offline. Some features go online, only if you use them: see [the list](./PRIVACY.md#online-access).
 
 For a detailed explanation of permissions and data handling, see [PRIVACY.md](./PRIVACY.md).
 

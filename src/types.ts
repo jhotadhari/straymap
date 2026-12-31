@@ -15,6 +15,7 @@ import { SettingsPageDescriber, UiItem } from './features/ui/types';
 import { DashboardWidget } from './features/dashboard/types';
 import { DrawerPanel } from './features/drawers/types';
 import { BottomDrawerItem } from './features/bottomDrawer/types';
+import type { OnlineAccessEntry } from './features/onlineAccess/types';
 
 export type { UiItem, DashboardWidget, DrawerPanel, BottomDrawerItem };
 
@@ -250,6 +251,12 @@ export interface AppFeature {
 
 	/** Components rendered inside the map corner overlay. */
 	mapCornerComponents?: MapCornerComponentDescriptor[];
+
+	/**
+	 * What the feature does online. Declared in its `onlineAccess.ts`, listed
+	 * on the page "Online access" and in PRIVACY.md.
+	 */
+	onlineAccess?: OnlineAccessEntry[];
 
 	/**
 	 * Map context-menu sources — each contributes a group of actions to

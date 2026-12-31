@@ -449,6 +449,7 @@ jest.mock('./src/features/FeatureRegistry', () => {
 			getMapComponents: jest.fn(() => []),
 			getAppOverlays: jest.fn(() => []),
 			getSystemTagLabels: jest.fn(() => []),
+			getOnlineAccess: jest.fn(() => []),
 			registerAll: jest.fn(),
 		},
 		FeatureRegistry: jest.fn(),

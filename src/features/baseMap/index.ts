@@ -10,6 +10,7 @@ import pt from './assets/i18n/pt.json';
 import SettingsMaps from './uiItems/SettingsMaps';
 import BaseMap from './mapComponents/BaseMap/index';
 import MapLayersAttribution from './mapComponents/MapLayersAttribution';
+import onlineAccess from './onlineAccess';
 import mapsDrawerItem from './drawerPanels/maps';
 import BaseMapIcon from './components/BaseMapIcon';
 
@@ -30,6 +31,7 @@ export default {
 			Component: SettingsMaps,
 		},
 	],
+	onlineAccess,
 	drawerPanels: [mapsDrawerItem],
 	mapComponents: [
 		{

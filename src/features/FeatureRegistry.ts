@@ -18,6 +18,7 @@ import type {
 	SettingsControlFragment,
 	UiItem,
 } from '../types';
+import type { OnlineAccessEntry } from './onlineAccess/types';
 import type { RootState } from '../store/store';
 import type { SettingsPage } from './ui/types';
 import { validateFeatures } from './validateFeatures';
@@ -166,6 +167,11 @@ export class FeatureRegistry {
 		return this.cached('mapContextMenuSources', () =>
 			sortByPriority(this.collect((feature) => feature.mapContextMenuSources))
 		);
+	}
+
+	/** Returns what all features do online. */
+	getOnlineAccess(): readonly OnlineAccessEntry[] {
+		return this.cached('onlineAccess', () => this.collect((feature) => feature.onlineAccess));
 	}
 
 	/** Returns all system-protected tag labels from all features, de-duplicated. */

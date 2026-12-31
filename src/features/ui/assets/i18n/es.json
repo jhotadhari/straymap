@@ -24,7 +24,7 @@
 		},
 		"privacy": {
 			"title": "Privacidad",
-			"body": "Straymap **no contiene rastreadores** de ningún tipo. Todos los datos permanecen en el dispositivo — nada se recolecta, sube o comparte.\n\nLa app funciona completamente sin conexión, con una excepción: la capa de mapa `online-raster-xyz`, que solicita teselas rasterizadas desde una fuente en línea que tú eliges.\n\n[Política de privacidad completa](https://github.com/jhotadhari/straymap/blob/main/PRIVACY.md)\n"
+			"body": "Straymap **no contiene rastreadores** de ningún tipo. Todos los datos permanecen en el dispositivo — nada se recolecta, sube o comparte.\n\nFunciona sin conexión. Algunas funciones se conectan a internet solo si las usas: consulta [la lista](https://github.com/jhotadhari/straymap/blob/main/PRIVACY.md#online-access).\n\n[Política de privacidad completa](https://github.com/jhotadhari/straymap/blob/main/PRIVACY.md)\n"
 		},
 		"whereToGetMaps": {
 			"title": "¿Dónde conseguir mapas?",

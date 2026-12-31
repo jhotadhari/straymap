@@ -1,0 +1,118 @@
+// jest.setup.js replaces the registry with a stub.
+jest.unmock('../../FeatureRegistry');
+
+// react-native-paper-dates bundles ESM deps that jest doesn't transform.
+jest.mock('react-native-paper-dates', () => ({
+	DatePickerInput: () => null,
+	DatePickerModal: () => null,
+	registerTranslation: () => {},
+}));
+
+/**
+ * External dependencies
+ */
+import fs from 'fs';
+import path from 'path';
+import { get, mapValues } from 'lodash-es';
+
+/**
+ * Internal dependencies
+ */
+import features from '../../index';
+import { FeatureRegistry } from '../../FeatureRegistry';
+import { buildPrivacyTable, replacePrivacyTable } from '../privacyTable';
+import { findUndeclaredUrls } from '../utils';
+import type { OnlineAccessEntry } from '../types';
+
+const root = path.resolve(__dirname, '../../../..');
+const featuresDir = path.join(root, 'src/features');
+
+const registry = new FeatureRegistry();
+registry.registerAll(features);
+const entries = registry.getOnlineAccess();
+
+const languages = [
+	'en',
+	'de',
+	'es',
+	'pt',
+];
+const textsOf = (language: string) =>
+	mapValues(features, ({ translation }) => translation[language]);
+
+const entry = (server: string | null): OnlineAccessEntry => ({
+	key: 'a',
+	purpose: 'purpose',
+	server,
+	when: 'tap',
+	sends: 'sends',
+});
+
+describe('the online access entries', () => {
+	it('include every entry file of a feature', () => {
+		const declared = fs
+			.readdirSync(featuresDir)
+			.map((dir) => path.join(featuresDir, dir, 'onlineAccess.ts'))
+			.filter((file) => fs.existsSync(file))
+			.flatMap((file) => require(file).default as OnlineAccessEntry[]);
+
+		expect(declared.length).toBeGreaterThan(0);
+		expect(entries).toEqual(expect.arrayContaining(declared));
+		expect(entries).toHaveLength(declared.length);
+	});
+
+	it.each(languages)('have their texts in %s', (language) => {
+		const texts = textsOf(language);
+		for (const { purpose, sends, when } of entries) {
+			for (const key of [
+				purpose,
+				sends,
+				`onlineAccess.when.${when}`,
+			]) {
+				expect([key, typeof get(texts, key)]).toEqual([key, 'string']);
+			}
+		}
+	});
+
+	it('are in the table of PRIVACY.md (`yarn onlineAccessTable`)', () => {
+		const texts = textsOf('en');
+		const markdown = fs.readFileSync(path.join(root, 'PRIVACY.md'), 'utf8');
+		const table = buildPrivacyTable(entries, (key) => get(texts, key));
+
+		expect(markdown).toBe(replacePrivacyTable(markdown, table));
+	});
+});
+
+describe('findUndeclaredUrls', () => {
+	const declared = [entry('example.org'), entry(null)];
+
+	it('accepts https addresses of declared servers', () => {
+		expect(findUndeclaredUrls(['https://example.org/a/b.zip'], declared)).toEqual([]);
+	});
+
+	it.each([
+		'https://other.org/a.zip',
+		'https://example.org.other.org/a.zip',
+		'https://example.org@other.org/a.zip',
+		'http://example.org/a.zip',
+		'example.org/a.zip',
+	])('refuses %s', (url) => {
+		expect(findUndeclaredUrls([url], declared)).toEqual([url]);
+	});
+});
+
+describe('privacy table', () => {
+	const t = (key: string) => (key === 'purpose' ? 'a | b' : key);
+
+	it('has a row per entry and escapes pipes', () => {
+		const table = buildPrivacyTable([entry('example.org'), entry(null)], t);
+
+		expect(table.split('\n')).toHaveLength(4);
+		expect(table).toContain('| a \\| b | `example.org` |');
+		expect(table).toContain('onlineAccess.serverYours');
+	});
+
+	it('refuses a file without the markers', () => {
+		expect(() => replacePrivacyTable('# Privacy', 'table')).toThrow('Missing');
+	});
+});

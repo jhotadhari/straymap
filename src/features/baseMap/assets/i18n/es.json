@@ -159,5 +159,11 @@
 		"title": "Mapa de todo el mundo",
 		"missing": "Al alejar, ningún mapa cubre todo el mundo, así que el globo queda vacío.",
 		"info": "El globo necesita una capa de mapa que cubra todo el mundo y esté activada para niveles de zoom bajos, aproximadamente de 1 a 6.\n\nPuede ser un mapa en línea o un archivo MBTiles que descargues. Añádela arriba, en «Capas»."
+	},
+	"onlineAccess": {
+		"rasterTiles": {
+			"purpose": "Capa de mapa en línea (teselas ráster)",
+			"sends": "la zona del mapa y el nivel de zoom que miras"
+		}
 	}
 }

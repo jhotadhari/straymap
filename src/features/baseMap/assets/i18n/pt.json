@@ -159,5 +159,11 @@
 		"title": "Mapa do mundo inteiro",
 		"missing": "Ao afastar, nenhum mapa cobre o mundo inteiro, por isso o globo fica vazio.",
 		"info": "O globo precisa de uma camada de mapa que cubra o mundo inteiro e esteja ativada para níveis de zoom baixos, cerca de 1 a 6.\n\nPode ser um mapa online ou um arquivo MBTiles que você baixa. Adicione-a acima, em \"Camadas\"."
+	},
+	"onlineAccess": {
+		"rasterTiles": {
+			"purpose": "Camada de mapa online (tiles raster)",
+			"sends": "a área do mapa e o nível de zoom que você vê"
+		}
 	}
 }

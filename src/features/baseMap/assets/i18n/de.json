@@ -159,5 +159,11 @@
 		"title": "Karte der ganzen Welt",
 		"missing": "Herausgezoomt zeigt keine Karte die ganze Welt, der Globus bleibt also leer.",
 		"info": "Der Globus braucht eine Kartenebene, die die ganze Welt abdeckt und für niedrige Zoomstufen eingeschaltet ist, etwa 1 bis 6.\n\nDas kann eine Online-Karte sein oder eine MBTiles-Datei, die du herunterlädst. Füge sie oben unter „Ebenen“ hinzu."
+	},
+	"onlineAccess": {
+		"rasterTiles": {
+			"purpose": "Online-Kartenebene (Rasterkacheln)",
+			"sends": "Kartenausschnitt und Zoomstufe, die du ansiehst"
+		}
 	}
 }

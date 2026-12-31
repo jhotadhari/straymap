@@ -24,7 +24,7 @@
 		},
 		"privacy": {
 			"title": "Privatsphäre",
-			"body": "Straymap enthält **keinerlei Tracker**. Alle Daten bleiben auf dem Gerät — nichts wird gesammelt, hochgeladen oder weitergegeben.\n\nDie App funktioniert komplett offline, mit einer Ausnahme: die `online-raster-xyz`-Kartenebene, die Rasterkacheln von einer selbst gewählten Online-Quelle anfordert.\n\n[Vollständige Datenschutzerklärung](https://github.com/jhotadhari/straymap/blob/main/PRIVACY.md)\n"
+			"body": "Straymap enthält **keinerlei Tracker**. Alle Daten bleiben auf dem Gerät — nichts wird gesammelt, hochgeladen oder weitergegeben.\n\nFunktioniert offline. Einige Funktionen gehen online, nur wenn du sie benutzt: siehe [die Liste](https://github.com/jhotadhari/straymap/blob/main/PRIVACY.md#online-access).\n\n[Vollständige Datenschutzerklärung](https://github.com/jhotadhari/straymap/blob/main/PRIVACY.md)\n"
 		},
 		"whereToGetMaps": {
 			"title": "Wo gibt es Karten?",

@@ -16,6 +16,7 @@ import lang from './lang';
 import lines from './lines';
 import mapContextMenu from './mapContextMenu';
 import measure from './measure';
+import onlineAccess from './onlineAccess';
 import routing from './routing';
 import gnss from './gnss';
 import trackRecording from './trackRecording';
@@ -40,6 +41,7 @@ const features = {
 	lines,
 	mapContextMenu,
 	measure,
+	onlineAccess,
 	routing,
 	ui,
 	updater,

@@ -159,5 +159,11 @@
 		"title": "Map of the whole world",
 		"missing": "No map covers the whole world when zoomed out, so the globe stays empty.",
 		"info": "The globe needs a map layer that covers the whole world and is switched on for low zoom levels, about 1 to 6.\n\nThat can be an online map, or an MBTiles file that you download. Add it above, under \"Layers\"."
+	},
+	"onlineAccess": {
+		"rasterTiles": {
+			"purpose": "Online map layer (raster tiles)",
+			"sends": "the map area and zoom level you look at"
+		}
 	}
 }
