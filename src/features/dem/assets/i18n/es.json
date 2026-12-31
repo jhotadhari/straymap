@@ -1,0 +1,30 @@
+{
+	"title": "Descargar datos de altura",
+	"attribution": "Datos de altura: viewfinderpanoramas.org de Jonathan de Ferranti, en su mayoría de la misión SRTM de la NASA.",
+	"credits": "Créditos",
+	"chosenUnusable": "No se puede escribir en la carpeta de altura elegida. Los archivos van a la carpeta de la aplicación; elígela en «Archivos de altura» para usarlos.",
+	"noMaps": "No se encontraron mapas.",
+	"noArea": "No hay ninguna zona para descargar.",
+	"present": "Ya presentes: %d teselas, %s",
+	"missing": "Faltan: %d teselas, %s por descargar",
+	"download": "Descargar",
+	"area": {
+		"map": "Para mi mapa",
+		"allMaps": "Para todos mis mapas mapsforge",
+		"visible": "Para la zona visible"
+	},
+	"onlineAccess": {
+		"purpose": "Descargas de datos de altura",
+		"sends": "qué teselas de altura descargas, lo que muestra la zona"
+	},
+	"queue": "Archivos de altura: faltan %d teselas, %d de ellas detenidas",
+	"tooLargeVisible": "Demasiado grande. Acércate o elige un mapa.",
+	"tooLargeMaps": "Demasiado grande. Elige un mapa más pequeño o una zona.",
+	"installed": "Archivos de altura: %d teselas, %s",
+	"ownFiles": "También puedes conseguir archivos de altura en otro sitio: descárgalos tú mismo y muévelos a esta carpeta. Se encuentran los archivos terminados en .hgt, también en subcarpetas. El mapa lee la carpeta elegida en «Archivos de altura».",
+	"status": {
+		"maps": "Leyendo la zona de los mapas (%d de %d)",
+		"files": "Buscando los archivos de altura que tienes (%d encontrados)",
+		"compare": "Comparando"
+	}
+}

@@ -135,11 +135,11 @@ public class HelperModuleTest {
                 tempFolder.newFolder("cache"), promise);
 
         assertTrue(result.hasKey("externalMediaDirs"));
-        // The loop in addAppSubDirsToResponse overwrites the entry on each
-        // iteration, so only the last directory is present in the result.
         ReadableArray arr = result.getArray("externalMediaDirs");
         assertNotNull(arr);
-        assertEquals(mediaDir2.getAbsolutePath(), arr.getString(0));
+        assertEquals(2, arr.size());
+        assertEquals(mediaDir1.getAbsolutePath(), arr.getString(0));
+        assertEquals(mediaDir2.getAbsolutePath(), arr.getString(1));
     }
 
     @Test

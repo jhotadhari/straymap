@@ -159,5 +159,62 @@
 		"title": "Mapa do mundo inteiro",
 		"missing": "Ao afastar, nenhum mapa cobre o mundo inteiro, por isso o globo fica vazio.",
 		"info": "O globo precisa de uma camada de mapa que cubra o mundo inteiro e esteja ativada para níveis de zoom baixos, cerca de 1 a 6.\n\nPode ser um mapa online ou um arquivo MBTiles que você baixa. Adicione-a acima, em \"Camadas\"."
+	},
+	"onlineAccess": {
+		"rasterTiles": {
+			"purpose": "Camada de mapa online (tiles raster)",
+			"sends": "a área do mapa e o nível de zoom que você vê"
+		},
+		"mapDownloads": {
+			"purpose": "Listas e downloads de mapas e do tema Elevate",
+			"sends": "qual lista você abre e qual arquivo você baixa"
+		},
+		"altiTheme": {
+			"purpose": "Download do tema Alti",
+			"sends": "que você o baixa"
+		}
+	},
+	"downloads": {
+		"search": "Buscar",
+		"licence": "Licença",
+		"donate": "Doar ao OpenAndroMaps",
+		"done": "%s foi baixado.",
+		"askLayer": "Adicionar como camada?",
+		"askProfile": "Criar um perfil com ele?",
+		"yes": "Sim",
+		"no": "Não",
+		"group": {
+			"europe": "Europa",
+			"germany": "Alemanha",
+			"asia": "Ásia e Oriente Médio",
+			"china": "China",
+			"russia": "Rússia",
+			"africa": "África",
+			"usa": "EUA",
+			"canada": "Canadá",
+			"southamerica": "América do Sul e Central",
+			"oceania": "Austrália, Nova Zelândia, Oceania",
+			"world": "Mapas gerais"
+		},
+		"button": {
+			"maps": "Baixar um mapa",
+			"world": "Baixar um mapa-múndi",
+			"theme": "Baixar um tema"
+		},
+		"state": {
+			"notInstalled": "não instalado",
+			"downloading": "baixando",
+			"installed": "instalado",
+			"newer": "versão mais nova"
+		},
+		"attribution": {
+			"oam": "Mapas e tema do OpenAndroMaps (CC BY-NC-ND 4.0). Dados do mapa © colaboradores do OpenStreetMap.",
+			"world": "Mapas-múndi de Michael Bechtold (CC BY-SA)."
+		},
+		"withTheme": "com o tema Elevate (%s)",
+		"support": "Informações e apoio",
+		"basedOn": "Baseado em %s",
+		"world": "Mundo, zoom %d a %d",
+		"worldSmall": "Mundo, zoom %d a %d (arquivo menor)"
 	}
 }

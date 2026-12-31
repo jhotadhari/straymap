@@ -9,7 +9,6 @@ import { createSlice } from '@reduxjs/toolkit';
  */
 import { SliceSettingsBase } from '../../types';
 import { AbsPathsMap, CacheDir, DirInfoMap } from './types';
-import { set } from 'lodash-es';
 
 export interface DirsSettings {}
 
@@ -51,7 +50,8 @@ export const dirsSlice = createSlice({
 				entry: DirInfoMap;
 			}>
 		) => {
-			set(state.dirInfoCache, action.payload.id, action.payload.entry);
+			// Not lodash `set`: the id is JSON and would be read as a path.
+			state.dirInfoCache[action.payload.id] = action.payload.entry;
 		},
 		removeDirInfoCacheEntry: (state, action: PayloadAction<string>) => {
 			delete state.dirInfoCache[action.payload];

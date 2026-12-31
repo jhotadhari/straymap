@@ -12,6 +12,7 @@ import LucideIcons from '@react-native-vector-icons/lucide/static';
 /**
  * Internal dependencies
  */
+import { selectNeverGoOnline } from '../../../../onlineAccess/selectors';
 import { OptionBase } from '../../../../../types';
 import NumericRowControl from '../../../../../components/generic/controls/NumericRowControl';
 import InfoLabelRow from '../../../../../components/generic/infoWrapper/InfoLabelRow';
@@ -396,6 +397,8 @@ const LayerControlOnlineRasterXYZ = memo<{}>(() => {
 
 	const { t } = useTranslation();
 
+	const neverGoOnline = useAppSelector(selectNeverGoOnline);
+
 	const cacheDirChild = useMemo(
 		() => stringifyProp(layerTemp?.options?.url || ''),
 		[layerTemp?.options]
@@ -442,6 +445,8 @@ const LayerControlOnlineRasterXYZ = memo<{}>(() => {
 
 	return (
 		<Fragment>
+			{neverGoOnline && <Text>{t('onlineAccess.layerBlocked')}</Text>}
+
 			<SourceRowControl />
 
 			<NumericRowControlMulti

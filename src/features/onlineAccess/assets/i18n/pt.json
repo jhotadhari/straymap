@@ -1,0 +1,17 @@
+{
+	"title": "Acesso online",
+	"intro": "O Straymap funciona offline. Estes recursos acessam a internet somente se você os usar.",
+	"neverGoOnline": "Nunca ficar online",
+	"neverGoOnlineHint": "Nada desta lista acessa a internet. A camada de mapa online não é carregada e os downloads não começam.",
+	"server": "Servidor",
+	"serverYours": "O que você escolher",
+	"whenLabel": "Quando",
+	"when": {
+		"tap": "Somente após um toque",
+		"whileOn": "Enquanto algo está ativado"
+	},
+	"sent": "Enviado",
+	"ipAddress": "Endereço IP",
+	"layerBlocked": "A camada de mapa online não é carregada porque “Nunca ficar online” está ativado.",
+	"passesOnTo": "redireciona para"
+}

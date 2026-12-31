@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import { FC, memo, useCallback, useMemo } from 'react';
+import { FC, memo, useEffect, useMemo } from 'react';
 import { View, ViewStyle, Platform } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -10,17 +10,13 @@ import LucideIcons from '@react-native-vector-icons/lucide/static';
 /**
  * Internal dependencies
  */
-import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
+import { useAppSelector } from '../../../../store/hooks';
 import { selectAppDirs } from '../../../dirs/selectors';
 import { selectDbPath } from '../../selectors';
 import { dbExtension } from '../../constants';
 import useDirsInfo from '../../../dirs/hooks/useDirsInfo';
-import { getDirInfoCacheId } from '../../../dirs/utils';
-import { addDirInfoCacheEntry } from '../../../dirs/slice';
-import { NavChild, DirInfoMap } from '../../../dirs/types';
-import { FsModule } from '../../../../nativeModules';
+import { NavChild } from '../../../dirs/types';
 import LoadingIndicator from '../../../../components/generic/primitives/LoadingIndicator';
-import { logError } from '../../../../lib/utils';
 import { styles } from './sharedDeps';
 import RowDatabaseFile from './RowDatabaseFile';
 import RowCreateNew from './RowCreateNew';
@@ -33,50 +29,20 @@ const isScopedStorage = Platform.OS === 'android' && (Platform.Version as number
 const DatabaseFileList: FC<{ style?: ViewStyle }> = ({ style }) => {
 	const { t } = useTranslation();
 	const theme = useTheme();
-	const dispatch = useAppDispatch();
 
 	const appDirs = useAppSelector(selectAppDirs);
 	const dbPath = useAppSelector(selectDbPath);
 
 	const navDirs = useMemo(() => appDirs.databases ?? [], [appDirs.databases]);
 
-	const { dirsInfo, isLoading } = useDirsInfo({
+	const { dirsInfo, isLoading, refresh } = useDirsInfo({
 		navDirs,
 		extensions,
 		recursive: true,
 	});
 
-	const dirInfoCacheId = useMemo(
-		() =>
-			getDirInfoCacheId({
-				navDirs,
-				extensions,
-				recursive: true,
-			}),
-		[navDirs]
-	);
-
-	// FIXME: extract shared refetch logic with useDirsInfo
-	const invalidateCache = useCallback(async () => {
-		try {
-			const results = await Promise.all(
-				navDirs.map((navDir) => FsModule.getInfo(navDir, extensions, true, null, null))
-			);
-			let newInfos: DirInfoMap = {};
-			navDirs.forEach((navDir, i) => {
-				if (results[i]) {
-					newInfos[navDir] = results[i] as any;
-				}
-			});
-			dispatch(addDirInfoCacheEntry({ id: dirInfoCacheId, entry: newInfos }));
-		} catch (err: any) {
-			logError('DatabaseFileList.invalidateCache', err);
-		}
-	}, [
-		dispatch,
-		dirInfoCacheId,
-		navDirs,
-	]);
+	// Files may have been added since the folders were read.
+	useEffect(() => refresh(), [refresh]);
 
 	const filesByDir = useMemo(() => {
 		const result: Record<string, NavChild[]> = {};
@@ -176,14 +142,14 @@ const DatabaseFileList: FC<{ style?: ViewStyle }> = ({ style }) => {
 									isSelected={file.name === dbPath}
 									allDirs={navDirs}
 									currentDir={dir}
-									onFileChanged={invalidateCache}
+									onFileChanged={refresh}
 									fileNamesByDir={fileNamesByDir}
 								/>
 							))}
 
 							<RowCreateNew
 								dir={dir}
-								onCreated={invalidateCache}
+								onCreated={refresh}
 							/>
 						</View>
 					</View>

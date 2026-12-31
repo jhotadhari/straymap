@@ -159,5 +159,62 @@
 		"title": "Mapa de todo el mundo",
 		"missing": "Al alejar, ningún mapa cubre todo el mundo, así que el globo queda vacío.",
 		"info": "El globo necesita una capa de mapa que cubra todo el mundo y esté activada para niveles de zoom bajos, aproximadamente de 1 a 6.\n\nPuede ser un mapa en línea o un archivo MBTiles que descargues. Añádela arriba, en «Capas»."
+	},
+	"onlineAccess": {
+		"rasterTiles": {
+			"purpose": "Capa de mapa en línea (teselas ráster)",
+			"sends": "la zona del mapa y el nivel de zoom que miras"
+		},
+		"mapDownloads": {
+			"purpose": "Listas y descargas de mapas y del tema Elevate",
+			"sends": "qué lista abres y qué archivo descargas"
+		},
+		"altiTheme": {
+			"purpose": "Descarga del tema Alti",
+			"sends": "que lo descargas"
+		}
+	},
+	"downloads": {
+		"search": "Buscar",
+		"licence": "Licencia",
+		"donate": "Donar a OpenAndroMaps",
+		"done": "%s se ha descargado.",
+		"askLayer": "¿Añadirlo como capa?",
+		"askProfile": "¿Crear un perfil con él?",
+		"yes": "Sí",
+		"no": "No",
+		"group": {
+			"europe": "Europa",
+			"germany": "Alemania",
+			"asia": "Asia y Oriente Medio",
+			"china": "China",
+			"russia": "Rusia",
+			"africa": "África",
+			"usa": "EE. UU.",
+			"canada": "Canadá",
+			"southamerica": "Sudamérica y Centroamérica",
+			"oceania": "Australia, Nueva Zelanda, Oceanía",
+			"world": "Mapas generales"
+		},
+		"button": {
+			"maps": "Descargar un mapa",
+			"world": "Descargar un mapa del mundo",
+			"theme": "Descargar un tema"
+		},
+		"state": {
+			"notInstalled": "no instalado",
+			"downloading": "descargando",
+			"installed": "instalado",
+			"newer": "versión más nueva"
+		},
+		"attribution": {
+			"oam": "Mapas y tema de OpenAndroMaps (CC BY-NC-ND 4.0). Datos del mapa © colaboradores de OpenStreetMap.",
+			"world": "Mapas del mundo de Michael Bechtold (CC BY-SA)."
+		},
+		"withTheme": "con el tema Elevate (%s)",
+		"support": "Información y apoyo",
+		"basedOn": "Basado en %s",
+		"world": "Mundo, zoom %d a %d",
+		"worldSmall": "Mundo, zoom %d a %d (archivo más pequeño)"
 	}
 }

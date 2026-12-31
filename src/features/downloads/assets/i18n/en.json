@@ -1,0 +1,32 @@
+{
+	"title": "Downloads",
+	"queue": "Running downloads",
+	"queueEmpty": "No downloads are running.",
+	"installed": "Installed",
+	"installedEmpty": "Nothing has been downloaded yet.",
+	"storage": "Storage",
+	"sdCard": "SD card",
+	"chooseStorage": "Where should downloads be stored?",
+	"storageFree": "%s: %s free",
+	"metered": "You are on a metered connection, for example mobile data. The download has %s.",
+	"spaceShort": "Space is short: about %s are needed, %s are free.",
+	"downloadAnyway": "Download anyway",
+	"blocked": "Downloads do not start, because “Never go online” is on.",
+	"continue": "Continue",
+	"status": {
+		"queued": "Waiting",
+		"downloading": "Downloading",
+		"unpacking": "Unpacking",
+		"interrupted": "Interrupted",
+		"failed": "Failed"
+	},
+	"error": {
+		"NETWORK": "The connection broke off.",
+		"HTTP": "The server did not send the file.",
+		"NO_SPACE": "There is not enough space.",
+		"BROKEN_ZIP": "The downloaded file is broken.",
+		"UNSAFE_ENTRY": "The downloaded file has unsafe entries.",
+		"FILE": "The file could not be written."
+	},
+	"ownFiles": "You can also get these files anywhere else: download them yourself and move them into this folder:"
+}

@@ -24,7 +24,7 @@
 		},
 		"privacy": {
 			"title": "Privacy",
-			"body": "Straymap contains **no trackers** of any kind. All data stays on-device — nothing is collected, uploaded, or shared.\n\nThe app works entirely offline, with one exception: the `online-raster-xyz` map layer, which requests raster tiles from an online source you choose yourself.\n\n[Full Privacy Policy](https://github.com/jhotadhari/straymap/blob/main/PRIVACY.md)\n"
+			"body": "Straymap contains **no trackers** of any kind. All data stays on-device — nothing is collected, uploaded, or shared.\n\nWorks offline. Some features go online, only if you use them: see [the list](https://github.com/jhotadhari/straymap/blob/main/PRIVACY.md#online-access).\n\n[Full Privacy Policy](https://github.com/jhotadhari/straymap/blob/main/PRIVACY.md)\n"
 		},
 		"whereToGetMaps": {
 			"title": "Where to get maps?",

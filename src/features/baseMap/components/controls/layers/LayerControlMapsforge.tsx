@@ -10,6 +10,7 @@ import { get } from 'lodash-es';
 /**
  * Internal dependencies
  */
+import MapDownloadButtons from '../../downloads/MapDownloadButtons';
 import { OptionBase } from '../../../../../types';
 import FileSourceRowControl from '../../../../../components/generic/controls/FileSourceRowControl';
 import InfoLabelRow from '../../../../../components/generic/infoWrapper/InfoLabelRow';
@@ -196,6 +197,8 @@ const extensions = ['map'];
 const validateZoom = (val: number) => val >= 0;
 const enabledZoomOptLabels = ['min', 'max'];
 
+const DOWNLOAD_LISTS: ['maps'] = ['maps'];
+
 const LayerControlMapsforge: FC<{}> = ({}) => {
 	const dispatch = useAppDispatch();
 	const { layerTemp, setOptions } = useLayerTemp<LayerConfigOptionsMapsforge>();
@@ -260,6 +263,8 @@ const LayerControlMapsforge: FC<{}> = ({}) => {
 				noFilesHeading={sprintf(t('noFilesIn'), '(.map)')}
 				warningIfUnset={true}
 			/>
+
+			<MapDownloadButtons lists={DOWNLOAD_LISTS} />
 
 			<ProfileRowControl
 				options={layerTemp.options}

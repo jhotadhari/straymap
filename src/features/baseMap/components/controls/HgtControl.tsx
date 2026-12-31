@@ -2,6 +2,7 @@
  * External dependencies
  */
 import { useCallback, useMemo, useState } from 'react';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { get } from 'lodash-es';
 
@@ -14,6 +15,7 @@ import { selectHgtDirPath } from '../../selectors';
 import { setHgtDirPath } from '../../slice';
 import { selectAppDirs } from '../../../dirs/selectors';
 import { EMPTY_STRING_ARRAY } from '../../../../constants';
+import DemDownloadButton from '../../../dem/components/DemDownloadButton';
 
 /** The elevation files of the whole app. Layers for hillshading can have their own. */
 const HgtControl = () => {
@@ -38,21 +40,24 @@ const HgtControl = () => {
 	const hgtOptions = useMemo(() => ({ hgtDirPath }), [hgtDirPath]);
 
 	return (
-		<HgtSourceRowControl
-			// The row keeps what was selected. The controls of the layers can
-			// change it, too.
-			key={hgtDirPath ?? ''}
-			label={t('baseMap.elevationFiles')}
-			options={hgtOptions}
-			setOptions={handleSetHgtDirPath}
-			optKey={'hgtDirPath'}
-			dirs={appDirs?.dem ?? EMPTY_STRING_ARRAY}
-			onlyThreeSeconds={true}
-			canDeselect={true}
-			warnIfNone={true}
-			modalVisible={isModalVisible}
-			setModalVisible={setIsModalVisible}
-		/>
+		<View>
+			<HgtSourceRowControl
+				// The row keeps what was selected. The controls of the layers can
+				// change it, too.
+				key={hgtDirPath ?? ''}
+				label={t('baseMap.elevationFiles')}
+				options={hgtOptions}
+				setOptions={handleSetHgtDirPath}
+				optKey={'hgtDirPath'}
+				dirs={appDirs?.dem ?? EMPTY_STRING_ARRAY}
+				onlyThreeSeconds={true}
+				canDeselect={true}
+				warnIfNone={true}
+				modalVisible={isModalVisible}
+				setModalVisible={setIsModalVisible}
+			/>
+			<DemDownloadButton />
+		</View>
 	);
 };
 

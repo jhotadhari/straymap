@@ -1,0 +1,17 @@
+{
+	"title": "Online-Zugriffe",
+	"intro": "Straymap funktioniert offline. Diese Funktionen gehen online, nur wenn du sie benutzt.",
+	"neverGoOnline": "Nie online gehen",
+	"neverGoOnlineHint": "Nichts aus dieser Liste geht online. Die Online-Kartenebene wird nicht geladen, und Downloads starten nicht.",
+	"server": "Server",
+	"serverYours": "Der, den du wählst",
+	"whenLabel": "Wann",
+	"when": {
+		"tap": "Nur nach einem Antippen",
+		"whileOn": "Solange etwas eingeschaltet ist"
+	},
+	"sent": "Gesendet",
+	"ipAddress": "IP-Adresse",
+	"layerBlocked": "Die Online-Kartenebene wird nicht geladen, weil „Nie online gehen“ eingeschaltet ist.",
+	"passesOnTo": "leitet weiter an"
+}

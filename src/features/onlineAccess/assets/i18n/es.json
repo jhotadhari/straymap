@@ -1,0 +1,17 @@
+{
+	"title": "Acceso en línea",
+	"intro": "Straymap funciona sin conexión. Estas funciones se conectan a internet solo si las usas.",
+	"neverGoOnline": "No conectarse nunca",
+	"neverGoOnlineHint": "Nada de esta lista se conecta a internet. La capa de mapa en línea no se carga y las descargas no empiezan.",
+	"server": "Servidor",
+	"serverYours": "El que tú elijas",
+	"whenLabel": "Cuándo",
+	"when": {
+		"tap": "Solo tras un toque",
+		"whileOn": "Mientras algo está activado"
+	},
+	"sent": "Se envía",
+	"ipAddress": "Dirección IP",
+	"layerBlocked": "La capa de mapa en línea no se carga porque «No conectarse nunca» está activado.",
+	"passesOnTo": "redirige a"
+}

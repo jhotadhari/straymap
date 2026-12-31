@@ -15,6 +15,7 @@ import ModalWrapper from '../../../components/generic/wrapper/ModalWrapper';
 import { useAppSelector } from '../../../store/hooks';
 import { selectLayerInfos, selectLayers } from '../selectors';
 import { hasWorldMap } from '../worldMap';
+import { selectNeverGoOnline } from '../../onlineAccess/selectors';
 import { sourceOptions } from './controls/layers/LayerControlOnlineRasterXYZ';
 
 const worldUrls = sourceOptions.flatMap(({ url }) => (url ? [url] : []));
@@ -26,10 +27,14 @@ const WorldMapHint: FC = () => {
 
 	const layers = useAppSelector((state) => selectLayers(state, { temp: true }));
 	const layerInfos = useAppSelector(selectLayerInfos);
-	const isMissing = useMemo(
-		() => hasWorldMap(layers, layerInfos, worldUrls) === false,
-		[layers, layerInfos]
-	);
+	const neverGoOnline = useAppSelector(selectNeverGoOnline);
+	const isMissing = useMemo(() => {
+		// Online maps are not drawn then.
+		const drawn = neverGoOnline
+			? layers.filter(({ type }) => type !== 'online-raster-xyz')
+			: layers;
+		return hasWorldMap(drawn, layerInfos, worldUrls) === false;
+	}, [layers, layerInfos, neverGoOnline]);
 
 	const [isModalVisible, setIsModalVisible] = useState(false);
 	const handleOpen = useCallback(() => setIsModalVisible(true), []);

@@ -7,6 +7,7 @@ import { LayerHillshading, LayerHillshadingProps } from 'react-native-mapsforge-
 /**
  * Internal dependencies
  */
+import useDemDirPath from '../../../dem/useDemDirPath';
 import { LayerConfig, LayerConfigOptionsHillshading } from '../../types';
 import {
 	getHillshadingCacheDirChild,
@@ -31,7 +32,10 @@ const LayerRendererHillshading: FC<{
 
 	const appHgtDirPath = useAppSelector(selectHgtDirPath);
 
-	const hasSource = !!(opts?.hgtDirPath ?? appHgtDirPath);
+	// Read again after elevation files were added.
+	const hgtDirPath = useDemDirPath(opts?.hgtDirPath ?? appHgtDirPath);
+
+	const hasSource = !!hgtDirPath;
 	useMakeLayerBusy(layer.key, 'hillshading', layer.visible && hasSource);
 
 	const handleCreateOrChange = useLayerChangeCallback(layer.key, onLayerChange);
@@ -53,7 +57,7 @@ const LayerRendererHillshading: FC<{
 	return (
 		<LayerHillshading
 			key={layer.key}
-			hgtDirPath={opts?.hgtDirPath ?? appHgtDirPath}
+			hgtDirPath={hgtDirPath}
 			zoomMin={opts.zoomMin}
 			zoomMax={opts.zoomMax}
 			enabledZoomMin={opts.enabledZoomMin}

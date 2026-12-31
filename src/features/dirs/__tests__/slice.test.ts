@@ -91,6 +91,14 @@ describe('dirs slice reducers', () => {
 		expect(state.dirInfoCache).toEqual({ key1: {} });
 	});
 
+	it('removes an entry whose id looks like a path', () => {
+		const id = '{"extensions":["map"],"navDirs":["/a.b"]}';
+		const added = dirsReducer(undefined, addDirInfoCacheEntry({ id, entry: {} }));
+		expect(Object.keys(added.dirInfoCache)).toEqual([id]);
+		const state = dirsReducer(added, removeDirInfoCacheEntry(id));
+		expect(state.dirInfoCache).toEqual({});
+	});
+
 	it('setCacheDirsCache replaces cache dirs', () => {
 		const caches = [{ path: '/cache', caches: [] }] as any;
 		const state = dirsReducer(undefined, setCacheDirsCache(caches));

@@ -8,6 +8,8 @@ Not on F-Droid or Play Store yet. Download the [latest APK](https://github.com/j
 
 ## Where to get maps?
 
+The app downloads OpenAndroMaps maps, the Elevate theme and elevation files itself. You can also get files elsewhere:
+
 - **Vector maps** (mapsforge) and **XML render styles**: [OpenAndroMaps](https://www.openandromaps.org/en/downloads)
 - **Raster overview maps** (MBtiles): [OpenAndroMaps general maps](https://www.openandromaps.org/en/downloads/general-maps)
 - **Digital elevation models** (hgt, 3 arc-second): [viewfinderpanoramas.org](https://viewfinderpanoramas.org/Coverage%20map%20viewfinderpanoramas_org3.htm)
@@ -41,7 +43,7 @@ Straymap is gratis, non-commercial, not intended for profit. If you can afford t
 
 Straymap contains **no trackers** of any kind. All data stays on-device — nothing is collected, uploaded, or shared.
 
-The app works entirely offline, with one exception: the `online-raster-xyz` map layer, which requests raster tiles from an online source you choose yourself.
+Works offline. Some features go online, only if you use them: see [the list](./PRIVACY.md#online-access).
 
 For a detailed explanation of permissions and data handling, see [PRIVACY.md](./PRIVACY.md).
 

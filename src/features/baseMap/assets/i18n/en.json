@@ -159,5 +159,62 @@
 		"title": "Map of the whole world",
 		"missing": "No map covers the whole world when zoomed out, so the globe stays empty.",
 		"info": "The globe needs a map layer that covers the whole world and is switched on for low zoom levels, about 1 to 6.\n\nThat can be an online map, or an MBTiles file that you download. Add it above, under \"Layers\"."
+	},
+	"onlineAccess": {
+		"rasterTiles": {
+			"purpose": "Online map layer (raster tiles)",
+			"sends": "the map area and zoom level you look at"
+		},
+		"mapDownloads": {
+			"purpose": "Lists and downloads of maps and the Elevate theme",
+			"sends": "which list you open and which file you download"
+		},
+		"altiTheme": {
+			"purpose": "Download of the Alti theme",
+			"sends": "that you download it"
+		}
+	},
+	"downloads": {
+		"search": "Search",
+		"licence": "Licence",
+		"donate": "Donate to OpenAndroMaps",
+		"done": "%s is downloaded.",
+		"askLayer": "Add it as a layer?",
+		"askProfile": "Create a profile with it?",
+		"yes": "Yes",
+		"no": "No",
+		"group": {
+			"europe": "Europe",
+			"germany": "Germany",
+			"asia": "Asia and Middle East",
+			"china": "China",
+			"russia": "Russia",
+			"africa": "Africa",
+			"usa": "USA",
+			"canada": "Canada",
+			"southamerica": "South and Middle America",
+			"oceania": "Australia, New Zealand, Oceania",
+			"world": "General Maps"
+		},
+		"button": {
+			"maps": "Download a map",
+			"world": "Download a world map",
+			"theme": "Download a theme"
+		},
+		"state": {
+			"notInstalled": "not installed",
+			"downloading": "downloading",
+			"installed": "installed",
+			"newer": "newer version"
+		},
+		"attribution": {
+			"oam": "Maps and theme by OpenAndroMaps (CC BY-NC-ND 4.0). Map data © OpenStreetMap contributors.",
+			"world": "World maps by Michael Bechtold (CC BY-SA)."
+		},
+		"withTheme": "with the Elevate theme (%s)",
+		"support": "About and support",
+		"basedOn": "Based on %s",
+		"world": "World, zoom %d to %d",
+		"worldSmall": "World, zoom %d to %d (smaller file)"
 	}
 }

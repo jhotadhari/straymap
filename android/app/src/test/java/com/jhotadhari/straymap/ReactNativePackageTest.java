@@ -34,6 +34,17 @@ public class ReactNativePackageTest {
     }
 
     @Test
+    public void getModule_downloadName() {
+        assertTrue(
+                reactNativePackage.getModule(DownloadModule.NAME, mockCtx) instanceof DownloadModule
+        );
+        assertTrue(
+                reactNativePackage.getReactModuleInfoProvider().getReactModuleInfos()
+                        .get(DownloadModule.NAME).isTurboModule()
+        );
+    }
+
+    @Test
     public void getModule_unknownName() {
         assertNull(
                 reactNativePackage.getModule("UnknownModule", mockCtx)

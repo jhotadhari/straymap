@@ -1,0 +1,32 @@
+{
+	"title": "Downloads",
+	"queue": "Laufende Downloads",
+	"queueEmpty": "Es laufen keine Downloads.",
+	"installed": "Installiert",
+	"installedEmpty": "Noch nichts heruntergeladen.",
+	"storage": "Speicher",
+	"sdCard": "SD-Karte",
+	"chooseStorage": "Wo sollen Downloads gespeichert werden?",
+	"storageFree": "%s: %s frei",
+	"metered": "Du nutzt eine getaktete Verbindung, zum Beispiel mobile Daten. Der Download hat %s.",
+	"spaceShort": "Der Platz ist knapp: etwa %s werden gebraucht, %s sind frei.",
+	"downloadAnyway": "Trotzdem herunterladen",
+	"blocked": "Downloads starten nicht, weil „Nie online gehen“ eingeschaltet ist.",
+	"continue": "Fortsetzen",
+	"status": {
+		"queued": "Wartet",
+		"downloading": "Wird heruntergeladen",
+		"unpacking": "Wird entpackt",
+		"interrupted": "Unterbrochen",
+		"failed": "Fehlgeschlagen"
+	},
+	"error": {
+		"NETWORK": "Die Verbindung ist abgebrochen.",
+		"HTTP": "Der Server hat die Datei nicht geschickt.",
+		"NO_SPACE": "Es ist nicht genug Platz.",
+		"BROKEN_ZIP": "Die heruntergeladene Datei ist beschädigt.",
+		"UNSAFE_ENTRY": "Die heruntergeladene Datei hat unsichere Einträge.",
+		"FILE": "Die Datei konnte nicht geschrieben werden."
+	},
+	"ownFiles": "Du kannst diese Dateien auch anderswo holen: Lade sie selbst herunter und verschiebe sie in diesen Ordner:"
+}

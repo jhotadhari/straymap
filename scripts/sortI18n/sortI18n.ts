@@ -1,6 +1,6 @@
 import { globSync } from 'glob';
 import path from 'path';
-import { readFileSync, writeFileSync, lstatSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync, lstatSync } from 'fs';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url); // get the resolved path to the file
@@ -46,7 +46,13 @@ export const sortI18n = () => {
 				? file.replace(path.resolve(__dirname, SLICES_PATH) + '/', '')
 				: undefined;
 		})
-		.filter((s) => !!s);
+		.filter((s) => !!s)
+		// Not every folder is a feature with texts.
+		.filter((s) =>
+			existsSync(
+				path.resolve(__dirname, SLICES_PATH, s!, 'assets/i18n', FALLBACK_LANGUAGE + '.json')
+			)
+		);
 
 	[
 		'../../src/assets/i18n/',

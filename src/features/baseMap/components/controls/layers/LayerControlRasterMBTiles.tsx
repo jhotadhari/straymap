@@ -10,6 +10,7 @@ import { sprintf } from 'sprintf-js';
 /**
  * Internal dependencies
  */
+import MapDownloadButtons from '../../downloads/MapDownloadButtons';
 import FileSourceRowControl from '../../../../../components/generic/controls/FileSourceRowControl';
 import HintLink from '../../../../../components/generic/primitives/HintLink';
 import { LayerConfig, LayerConfigOptionsRasterMBtiles } from '../../../types';
@@ -21,6 +22,7 @@ import { setLayerTemp } from '../../../slice';
 import NumericRowControlMulti from '../../../../../components/generic/controls/NumericRowControlMulti';
 
 const extensions = ['mbtiles'];
+const DOWNLOAD_LISTS: ['world'] = ['world'];
 const validateZoom = (val: number) => val >= 0;
 const zoomOptLabels = ['min', 'max'];
 
@@ -132,6 +134,8 @@ const LayerControlRasterMBTiles: FC<{}> = () => {
 				noFilesHeading={sprintf(t('noFilesIn'), '(.mbtiles)')}
 				warningIfUnset={true}
 			/>
+
+			<MapDownloadButtons lists={DOWNLOAD_LISTS} />
 
 			<NumericRowControlMulti
 				label={t('enabled')}

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-*Last updated: 2026-08-07*
+*Last updated: 2026-12-31*
 
 ## Overview
 
@@ -27,26 +27,41 @@ specific feature and none are used for tracking or advertising.
 
 | Permission | Purpose |
 |---|---|
-| `INTERNET` | Required only for the optional `online-raster-xyz` map layer. If you configure an online tile source, the app fetches raster tiles from that URL. Without this permission, the app works entirely offline. |
-| `ACCESS_FINE_LOCATION` | Used to display your current position on the map and to record GPS tracks (if you start a recording). Location data never leaves your device. |
+| `INTERNET` | Used only by the features listed under [Online access](#online-access), and only if you use them. Everything else works offline. |
+| `ACCESS_NETWORK_STATE` | Used to ask before a download on a metered connection, such as mobile data. |
+| `ACCESS_FINE_LOCATION` | Used to display your current position on the map and to record GPS tracks (if you start a recording). Recorded positions never leave your device. An online map layer is asked for the area you look at, which can be where you are, see [Online access](#online-access). |
 | `ACCESS_COARSE_LOCATION` | Fallback for approximate device location when fine location is unavailable or not granted. |
 | `FOREGROUND_SERVICE` | Required by Android for apps that need to continue work while not in the foreground. |
 | `FOREGROUND_SERVICE_LOCATION` | Required to access location while a foreground service is active (e.g., recording a GPS track with the screen off). |
-| `FOREGROUND_SERVICE_SPECIAL_USE` | Used by the `BackgroundTaskService` for importing geospatial data files (GPX, KML, GeoJSON) and recording GPS tracks. Android requires a visible, non-dismissible notification for any foreground service. |
+| `FOREGROUND_SERVICE_SPECIAL_USE` | Used by the `BackgroundTaskService` for importing geospatial data files (GPX, KML, GeoJSON), recording GPS tracks and downloading files you chose. Android requires a visible, non-dismissible notification for any foreground service. |
 | `POST_NOTIFICATIONS` | Required on Android 13+ to show the notification associated with foreground services. No other notifications are sent. |
 | `READ_EXTERNAL_STORAGE` | Required only on Android 9 (SDK 28) and below to read map files, elevation data, and render styles from shared storage. On Android 10+ the app uses scoped storage, which does not require this permission. |
 | `WRITE_EXTERNAL_STORAGE` | Required only on Android 9 (SDK 28) and below to export data (e.g., GPX files) to shared storage. On Android 10+ the app uses scoped storage. |
 
+## Online access
+
+Straymap works offline. Some features go online, only if you use them. The app
+never checks for anything in the background. The page "Online access" in the
+settings shows this list, and has the switch "Never go online", which stops
+all of it.
+
+<!-- online-access:start -->
+| What for | Server | When | What is sent |
+|---|---|---|---|
+| Online map layer (raster tiles) | The one you choose | While something is switched on | IP address, the map area and zoom level you look at |
+| Lists and downloads of maps and the Elevate theme | `ftp.gwdg.de` | Only after a tap | IP address, which list you open and which file you download |
+| Download of the Alti theme | `github.com` (passes on to `release-assets.githubusercontent.com`) | Only after a tap | IP address, that you download it |
+| Downloads of elevation files | `ftp-stud.hs-esslingen.de` | Only after a tap | IP address, which elevation tiles you download, which shows the area |
+<!-- online-access:end -->
+
+The table is written by `yarn onlineAccessTable` from what the features declare.
+
 ## Third-Party Services
 
-The app works entirely offline by default. The only third-party network
-interaction occurs when you explicitly enable the `online-raster-xyz` map layer
-and configure a tile server URL. In that case:
-
-- Tile requests (HTTP/HTTPS) are sent to the server you specify.
-- Any HTTP request inherently transmits your IP address to the target server —
-  this is a technical requirement of the protocol and is not under the app's
-  control.
+The servers in the table above are the only third parties the app talks to.
+Any HTTP request inherently transmits your IP address to the target server —
+this is a technical requirement of the protocol and is not under the app's
+control.
 
 The app does **not** integrate any third-party analytics, crash-reporting, or
 advertising SDKs.
@@ -64,7 +79,7 @@ sent to remote servers by Straymap or BRouter.
 All app data resides exclusively on your device.
 
 - **Map files, elevation models, and render styles**: Straymap does not generate
-  these — you download them externally and place them yourself. Stored under the
+  these. You download them in the app, or elsewhere and place them yourself. Stored under the
   app's directories on shared/external storage. The media directory is
   recommended.
 - **GPS tracks, routes, imported line data**: stored in a local SQLite/spatialite

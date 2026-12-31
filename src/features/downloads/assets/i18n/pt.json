@@ -1,0 +1,32 @@
+{
+	"title": "Downloads",
+	"queue": "Downloads em andamento",
+	"queueEmpty": "Nenhum download em andamento.",
+	"installed": "Instalado",
+	"installedEmpty": "Nada foi baixado ainda.",
+	"storage": "Armazenamento",
+	"sdCard": "Cartão SD",
+	"chooseStorage": "Onde salvar os downloads?",
+	"storageFree": "%s: %s livres",
+	"metered": "Você está em uma conexão limitada, por exemplo dados móveis. O download tem %s.",
+	"spaceShort": "Pouco espaço: são necessários cerca de %s e há %s livres.",
+	"downloadAnyway": "Baixar mesmo assim",
+	"blocked": "Os downloads não começam porque “Nunca ficar online” está ativado.",
+	"continue": "Continuar",
+	"status": {
+		"queued": "Aguardando",
+		"downloading": "Baixando",
+		"unpacking": "Descompactando",
+		"interrupted": "Interrompido",
+		"failed": "Falhou"
+	},
+	"error": {
+		"NETWORK": "A conexão caiu.",
+		"HTTP": "O servidor não enviou o arquivo.",
+		"NO_SPACE": "Não há espaço suficiente.",
+		"BROKEN_ZIP": "O arquivo baixado está corrompido.",
+		"UNSAFE_ENTRY": "O arquivo baixado tem entradas inseguras.",
+		"FILE": "Não foi possível gravar o arquivo."
+	},
+	"ownFiles": "Você também pode obter esses arquivos em outro lugar: baixe-os você mesmo e mova-os para esta pasta:"
+}

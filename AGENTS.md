@@ -65,6 +65,7 @@ The `AppFeature` interface (`src/types.ts`) is the contract each feature exposes
 | `mapComponents` | `MapComponentDescriptor[]` | `mapComponents/` | Inside MapContainer |
 | `appOverlays` | `AppOverlayDescriptor[]` | `appOverlays/` | Sibling overlays above map |
 | `mapCornerComponents` | `MapCornerComponentDescriptor[]` | `mapCornerComponents/` | Bottom right corner of the map |
+| `onlineAccess` | `OnlineAccessEntry[]` | `onlineAccess.ts` | Page "Online access" and the table in PRIVACY.md |
 
 The registry builds each of these lists once and shares it: call their getters without `useMemo`, and never change the
 result. The getters that take the `state` are not cached; components use the hooks in `src/store/hooks.ts` for them. In
@@ -186,6 +187,13 @@ const { centerSv, zoomSv, bearingSv, tiltSv, handleMapUpdate } = useMapPosition(
 - The projections in JS (`projectLngLatToCenterDpOffset`, the wrapper's Mercator math) don't know heights.
 - **Icons in a view that is tilted with the map** are text. They need `renderToHardwareTextureAndroid`, otherwise
   Android's text cache fills until the app freezes, and a `key` from their look, otherwise a change isn't drawn.
+
+### Online access
+
+Everything that goes online is declared in the `onlineAccess.ts` of its feature (only type imports there, a script reads
+these files), and checks `selectNeverGoOnline` before it connects. After a change run `yarn onlineAccessTable`, which
+writes the table in PRIVACY.md. Nothing goes online in the background: opening a list or starting a download is a user
+action.
 
 ### Test builds: commands from the computer
 

@@ -2,13 +2,16 @@
  * External dependencies
  */
 import { FC, useCallback, useMemo } from 'react';
-import { View, Linking } from 'react-native';
-import { useTheme, Text, Icon } from 'react-native-paper';
+import { View } from 'react-native';
+import { Text, Icon } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
-import { get, omit } from 'lodash-es';
+import { omit } from 'lodash-es';
 import { sprintf } from 'sprintf-js';
 
 import ButtonHighlight from '../../../../../components/generic/primitives/ButtonHighlight';
+import HintLink from '../../../../../components/generic/primitives/HintLink';
+import ThemeDownloadLinks from '../../ThemeDownloadLinks';
+import MapDownloadButtons from '../../downloads/MapDownloadButtons';
 import { useButtonProps } from '../../../../../compose/useButtonProps';
 
 /**
@@ -27,6 +30,7 @@ import { getDirInfoCacheId } from '../../../../dirs/utils';
 import { removeDirInfoCacheEntry } from '../../../../dirs/slice';
 
 const extensions = ['xml'];
+const DOWNLOAD_LISTS: ['theme'] = ['theme'];
 
 const renderLoadingIndicator = () => <LoadingIndicator />;
 
@@ -92,24 +96,19 @@ const themeInfoLinks = [
 		url: 'https://github.com/mapsforge/mapsforge/blob/master/docs/Rendertheme.md',
 	},
 ];
-const styleThemeInfoLink = { marginTop: 10 };
-const ThemeInfo: FC<{}> = () => {
+const styleThemeInfo = { gap: 10 };
+export const ThemeInfo: FC<{}> = () => {
 	const { t } = useTranslation();
-	const theme = useTheme();
-	const styleThemeInfoLinkText = useMemo(() => ({ color: get(theme.colors, 'link') }), [theme]);
 	return (
-		<View>
+		<View style={styleThemeInfo}>
 			<Text>{t('baseMap.hint.mapsforgeProfileFile')}</Text>
-			{themeInfoLinks.map((link) => (
-				<View style={styleThemeInfoLink}>
-					<Text>{t(link.label)}</Text>
-					<Text
-						style={styleThemeInfoLinkText}
-						onPress={() => Linking.openURL(link.url)}
-					>
-						{link.url}
-					</Text>
-				</View>
+			<ThemeDownloadLinks />
+			{themeInfoLinks.map(({ label, url }) => (
+				<HintLink
+					key={url}
+					label={t(label)}
+					url={url}
+				/>
 			))}
 		</View>
 	);
@@ -159,25 +158,29 @@ const ThemeControl: FC<{
 	}
 
 	return (
-		<FileSourceRowControl
-			AlternativeButton={isFetchingTheme ? renderLoadingIndicator : undefined}
-			label={t('baseMap.theme')}
-			header={t('baseMap.selectTheme')}
-			initialOptionsByPath={initialOptionsByPath}
-			value={profileTemp?.theme}
-			onSelect={handleSelect}
-			After={
-				<ResetCacheButton
-					renderStylesCache={renderStylesCache}
-					isFetchingTheme={isFetchingTheme}
-				/>
-			}
-			extensions={extensions}
-			dirs={appDirs.mapstyles}
-			Info={<ThemeInfo />}
-			filesHeading={sprintf(t('filesIn'), '(.xml)')}
-			noFilesHeading={sprintf(t('noFilesIn'), '(.xml)')}
-		/>
+		<View>
+			<FileSourceRowControl
+				AlternativeButton={isFetchingTheme ? renderLoadingIndicator : undefined}
+				label={t('baseMap.theme')}
+				header={t('baseMap.selectTheme')}
+				initialOptionsByPath={initialOptionsByPath}
+				value={profileTemp?.theme}
+				onSelect={handleSelect}
+				After={
+					<ResetCacheButton
+						renderStylesCache={renderStylesCache}
+						isFetchingTheme={isFetchingTheme}
+					/>
+				}
+				extensions={extensions}
+				dirs={appDirs.mapstyles}
+				Info={<ThemeInfo />}
+				filesHeading={sprintf(t('filesIn'), '(.xml)')}
+				noFilesHeading={sprintf(t('noFilesIn'), '(.xml)')}
+			/>
+
+			<MapDownloadButtons lists={DOWNLOAD_LISTS} />
+		</View>
 	);
 };
 

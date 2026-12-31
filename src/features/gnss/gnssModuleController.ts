@@ -84,6 +84,7 @@ export const resolveGnssFilter = (s: GnssControllerState): GnssFilterConfig | nu
 let surfacePresent = false;
 let lastFilterJson: string | null = null;
 let lastHgtDirPath: string | null = null;
+let lastDemRevision = 0;
 
 /**
  * Called by the app shell when the map surface mounts/unmounts. Flipping
@@ -129,8 +130,11 @@ const sync = (): void => {
 	// DEM source for the module's altitude resolution — the same global
 	// hgtDirPath the map uses. The module owns its own reader slot.
 	const hgtDirPath = state.baseMap.hgtDirPath ?? null;
-	if (hgtDirPath !== lastHgtDirPath) {
+	// The reader reads the folder once: create it again after files were added.
+	const demRevision = state.dem.revision;
+	if (hgtDirPath !== lastHgtDirPath || demRevision !== lastDemRevision) {
 		lastHgtDirPath = hgtDirPath;
+		lastDemRevision = demRevision;
 		try {
 			GnssModule.setHgtDirPath(hgtDirPath);
 		} catch (err) {

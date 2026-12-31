@@ -18,6 +18,13 @@ interface Spec extends TurboModule {
 		extensions: Array<string> | null,
 		recursive: boolean
 	): Promise<Array<string>>;
+	/**
+	 * Only path and size of the files, `{ paths, sizes }`, also in subfolders.
+	 * Much lighter than getInfo, for folders with thousands of files.
+	 */
+	listFileSizes(dir: string, extensions: Array<string>): Promise<UnsafeObject>;
+	/** How many files the running listFileSizes has found. */
+	getListedCount(): Promise<number>;
 	deleteDir(path: string): Promise<boolean>;
 	deleteFile(path: string): Promise<boolean>;
 	renameFile(oldPath: string, newPath: string): Promise<boolean>;

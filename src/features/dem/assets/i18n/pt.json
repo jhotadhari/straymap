@@ -1,0 +1,30 @@
+{
+	"title": "Baixar dados de altitude",
+	"attribution": "Dados de altitude: viewfinderpanoramas.org de Jonathan de Ferranti, em sua maioria da missão SRTM da NASA.",
+	"credits": "Créditos",
+	"chosenUnusable": "Não é possível gravar na pasta de altitude escolhida. Os arquivos vão para a pasta do aplicativo; escolha-a em “Arquivos de elevação” para usá-los.",
+	"noMaps": "Nenhum mapa encontrado.",
+	"noArea": "Nenhuma área para baixar.",
+	"present": "Já presentes: %d blocos, %s",
+	"missing": "Faltando: %d blocos, %s para baixar",
+	"download": "Baixar",
+	"area": {
+		"map": "Para o meu mapa",
+		"allMaps": "Para todos os meus mapas mapsforge",
+		"visible": "Para a área visível"
+	},
+	"onlineAccess": {
+		"purpose": "Downloads de dados de altitude",
+		"sends": "quais blocos de altitude você baixa, o que mostra a área"
+	},
+	"queue": "Arquivos de elevação: faltam %d blocos, %d deles parados",
+	"tooLargeVisible": "Grande demais. Aproxime o mapa ou escolha um mapa.",
+	"tooLargeMaps": "Grande demais. Escolha um mapa menor ou uma área.",
+	"installed": "Arquivos de elevação: %d blocos, %s",
+	"ownFiles": "Você também pode obter arquivos de elevação em outro lugar: baixe-os você mesmo e mova-os para esta pasta. Arquivos terminados em .hgt são encontrados, também em subpastas. O mapa lê a pasta escolhida em “Arquivos de elevação”.",
+	"status": {
+		"maps": "Lendo a área dos mapas (%d de %d)",
+		"files": "Procurando os arquivos de elevação que você tem (%d encontrados)",
+		"compare": "Comparando"
+	}
+}

@@ -38,7 +38,7 @@ import InfoButton from '../../../../../components/generic/infoWrapper/InfoButton
 import IconCustom from '../../../../../components/generic/primitives/IconCustom';
 import LabelRowControl from '../LabelRowControl';
 import LoadingIndicator from '../../../../../components/generic/primitives/LoadingIndicator';
-import HintLink from '../../../../../components/generic/primitives/HintLink';
+import ThemeDownloadLinks from '../../ThemeDownloadLinks';
 import { MapsforgeProfile, LayerConfigOptionsMapsforge } from '../../../types';
 import { getNewProfile } from '../../../utils';
 import { selectElementExpanded } from '../../../../ui/selectors';
@@ -282,40 +282,13 @@ const ControlIcon: (props: { color: string; style: Style }) => ReactNode = (prop
 	</View>
 );
 
-const themeDownloadLinks = [
-	{
-		label: 'OpenAndroMaps Elevate & Elements by Tobias Kuehn',
-		url: 'https://www.openandromaps.org/en/downloads',
-	},
-	{
-		label: 'Outdoor & Desert by Bernard Mai',
-		url: 'https://www.maiwolf.de/locus/',
-	},
-	{
-		label: 'Tiramisù by Maki',
-		url: 'https://github.com/IgorMagellan/Tiramisu',
-	},
-	{
-		label: 'Alti by jhotadhari. Just a copy of elevate and andromaps_hike with landscape names copy of Desert',
-		url: 'https://github.com/jhotadhari/Alti',
-	},
-];
-
 const ControlInfo: FC<{}> = () => {
 	const { t } = useTranslation();
-	const theme = useTheme();
 
 	return (
 		<View style={styles.controlInfo}>
 			<Text>{t('baseMap.hint.profiles')}</Text>
-			<Text style={theme.fonts.bodyLarge}>{t('renderThemeDownloads') + ':'}</Text>
-			{themeDownloadLinks.map(({ label, url }) => (
-				<HintLink
-					key={url}
-					label={label}
-					url={url}
-				/>
-			))}
+			<ThemeDownloadLinks />
 		</View>
 	);
 };

@@ -1,0 +1,30 @@
+{
+	"title": "Download elevation files",
+	"attribution": "Elevation data: viewfinderpanoramas.org by Jonathan de Ferranti, mostly from the NASA SRTM mission.",
+	"credits": "Credits",
+	"chosenUnusable": "The chosen elevation folder cannot be written to. The files go to the app's folder; choose it under “Elevation files” to use them.",
+	"noMaps": "No maps found.",
+	"noArea": "No area to download for.",
+	"present": "Already there: %d tiles, %s",
+	"missing": "Missing: %d tiles, %s to download",
+	"download": "Download",
+	"area": {
+		"map": "For my map",
+		"allMaps": "For all my mapsforge maps",
+		"visible": "For the visible area"
+	},
+	"onlineAccess": {
+		"purpose": "Downloads of elevation files",
+		"sends": "which elevation tiles you download, which shows the area"
+	},
+	"queue": "Elevation files: %d tiles left, %d of them stopped",
+	"tooLargeVisible": "Too large. Zoom in or choose a map.",
+	"tooLargeMaps": "Too large. Choose a smaller map or an area.",
+	"installed": "Elevation files: %d tiles, %s",
+	"ownFiles": "You can also get elevation files anywhere else: download them yourself and move them into this folder. Files ending in .hgt are found, also in subfolders. The map reads the folder chosen under “Elevation files”.",
+	"status": {
+		"maps": "Reading the area of the maps (%d of %d)",
+		"files": "Looking for elevation files you have (%d found)",
+		"compare": "Comparing"
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"title": "Online access",
+	"intro": "Straymap works offline. These features go online, only if you use them.",
+	"neverGoOnline": "Never go online",
+	"neverGoOnlineHint": "Nothing in this list goes online. The online map layer is not loaded, and downloads do not start.",
+	"server": "Server",
+	"serverYours": "The one you choose",
+	"whenLabel": "When",
+	"when": {
+		"tap": "Only after a tap",
+		"whileOn": "While something is switched on"
+	},
+	"sent": "Sent",
+	"ipAddress": "IP address",
+	"layerBlocked": "The online map layer is not loaded, because “Never go online” is on.",
+	"passesOnTo": "passes on to"
+}

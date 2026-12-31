@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The maps of OpenAndroMaps, world maps and the Elevate theme can be downloaded
+  in the app. A broken download can be continued. The page "Downloads" on the
+  page "Maps" shows what is running and installed. The first
+  map can bring the Elevate theme along. The theme Alti can be downloaded too.
+- Elevation files can be downloaded for a map, for all maps or for the visible
+  area, with the number of tiles and their size shown before. At most 500 tiles at
+  once.
+- A page "Online access" in the settings lists what goes online, and has the
+  switch "Never go online". PRIVACY.md has the same list.
 - For developers: a test build (Gradle property `straymapTestCommands`) takes
   commands from the computer, to move the camera and play camera flights. A
   normal build doesn't contain this.
@@ -51,6 +60,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   background".
 - The buttons at the sides of the map have a light edge, to be visible in front
   of dark maps.
+- File pickers and the database list read the folders again when they are
+  opened, so new files are listed without restarting the app.
+- The info of the "Theme" row has the links to download themes.
 
 ### Fixed
 
