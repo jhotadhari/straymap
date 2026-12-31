@@ -36,6 +36,7 @@ import {
 	shippedFiles,
 } from '../../downloads/catalog';
 import type { ListKey } from '../../downloads/files';
+import { ELEVATE, ThemeSource } from '../../downloads/themes';
 
 const MAP_EXTENSIONS = ['map', 'mbtiles'];
 const THEME_EXTENSIONS = ['xml'];
@@ -50,7 +51,7 @@ const fetchText = async (url: string) => {
 };
 
 /** Who made the files, under which licence, and how to support them. */
-const Attribution: FC<{ list: ListKey }> = ({ list }) => {
+const Attribution: FC<{ list: 'maps' | 'world' }> = ({ list }) => {
 	const { t } = useTranslation();
 
 	return (
@@ -61,12 +62,31 @@ const Attribution: FC<{ list: ListKey }> = ({ list }) => {
 				url={
 					list === 'world'
 						? 'https://www.openandromaps.org/en/downloads/general-maps'
-						: 'https://www.openandromaps.org/en/new-licensing-model-for-openandromaps'
+						: ELEVATE.licenceUrl
 				}
 			/>
 			<HintLink
 				label={t('baseMap.downloads.donate')}
-				url="https://www.openandromaps.org/projektkosten"
+				url={ELEVATE.linkUrl}
+			/>
+		</View>
+	);
+};
+
+const ThemeAttribution: FC<{ theme: ThemeSource }> = ({ theme }) => {
+	const { t } = useTranslation();
+
+	return (
+		<View>
+			<Text>{sprintf('%s · %s', theme.author, theme.licence)}</Text>
+			{theme.basedOn && <Text>{sprintf(t('baseMap.downloads.basedOn'), theme.basedOn)}</Text>}
+			<HintLink
+				label={t('baseMap.downloads.licence')}
+				url={theme.licenceUrl}
+			/>
+			<HintLink
+				label={t('baseMap.downloads.support')}
+				url={theme.linkUrl}
 			/>
 		</View>
 	);
@@ -137,7 +157,7 @@ const MapDownloadList: FC<{
 	);
 
 	const themeEntry = useMemo(
-		() => (withTheme ? getEntries('theme', files)[0] : undefined),
+		() => (withTheme ? getEntries('theme', files, [ELEVATE])[0] : undefined),
 		[withTheme, files]
 	);
 	const startMap = (job: DownloadJob, volume?: string) => {
@@ -193,6 +213,7 @@ const MapDownloadList: FC<{
 						</Text>
 					</View>
 				</TouchableHighlight>
+				{entry.theme && <ThemeAttribution theme={entry.theme} />}
 				{item && (
 					<DownloadStatus
 						item={item}
@@ -206,7 +227,7 @@ const MapDownloadList: FC<{
 	return (
 		<View style={styles.content}>
 			{dialog}
-			<Attribution list={list} />
+			{list !== 'theme' && <Attribution list={list} />}
 			{neverGoOnline && <Text>{t('downloads.blocked')}</Text>}
 
 			{list === 'maps' && (

@@ -22,6 +22,8 @@ import ensureNotificationPermission from '../../lib/notificationPermission';
 import { logError } from '../../lib/utils';
 import { setDirInfoCache } from '../dirs/slice';
 import { selectNeverGoOnline } from '../onlineAccess/selectors';
+import { getRedirectHosts } from '../onlineAccess/utils';
+import { featureRegistry } from '../FeatureRegistry';
 import { createRunner } from './runner';
 import { selectItems } from './selectors';
 import { enqueue, finishItem, interruptItems, removeItems, updateItem } from './slice';
@@ -35,6 +37,7 @@ const getRunner = (dispatch: Dispatch, getState: () => RootState) =>
 		native: NativeDownloadModule,
 		getItems: () => selectItems(getState()),
 		isBlocked: () => selectNeverGoOnline(getState()),
+		getRedirectHosts: (url) => getRedirectHosts(url, featureRegistry.getOnlineAccess()),
 		update: (changes) => dispatch(updateItem(changes)),
 		remove: (ids) => dispatch(removeItems(ids)),
 		interruptItems: (ids, error) => dispatch(interruptItems({ ids, error })),

@@ -49,6 +49,13 @@ describe('after a download', () => {
 		]);
 	});
 
+	it('only appends a theme that must not become the standard', () => {
+		expect(keys(addThemeProfile([profile('Default')], profile('Alti'), false))).toEqual([
+			'Default',
+			'Alti',
+		]);
+	});
+
 	it('leaves a profile of the user the first', () => {
 		expect(
 			keys(addThemeProfile([profile('Default', 'MOTORIDER')], profile('Elevate')))

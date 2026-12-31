@@ -53,7 +53,7 @@ const CompletedDownloadPrompt: FC = () => {
 	const category = record?.job.category;
 	const path =
 		category === 'theme'
-			? record?.paths.find((p) => p.endsWith('/Elevate.xml'))
+			? record?.paths.find((p) => p.endsWith(`/${record.job.mainFile}`))
 			: record?.paths.find((p) => p.endsWith('.map') || p.endsWith('.mbtiles'));
 
 	// Nothing to ask for an update of a file that is used already.
@@ -83,7 +83,8 @@ const CompletedDownloadPrompt: FC = () => {
 	const accept = () => {
 		if (category === 'theme') {
 			const profile = { ...getNewProfile(), name: record.job.title, theme: path! };
-			const add = (list: MapsforgeProfile[]) => addThemeProfile(list, profile);
+			const add = (list: MapsforgeProfile[]) =>
+				addThemeProfile(list, profile, !!record.job.mayBecomeStandard);
 			dispatch(setMapsforgeProfiles({ temp: false, mapsforgeProfiles: add(profiles) }));
 			if (editedProfiles) {
 				dispatch(

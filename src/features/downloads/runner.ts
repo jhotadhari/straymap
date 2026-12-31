@@ -10,7 +10,13 @@ import { getDestDir, getTargetPath } from './storage';
 import type { DownloadErrorCode, DownloadItem, InstalledRecord } from './types';
 
 export interface RunnerNative {
-	download: (id: string, url: string, target: string, taskId: number) => Promise<unknown>;
+	download: (
+		id: string,
+		url: string,
+		target: string,
+		taskId: number,
+		redirectHosts: string[]
+	) => Promise<unknown>;
 	unpack: (id: string, zip: string, destDir: string, taskId: number) => Promise<string[]>;
 	cancel: (id: string) => void;
 	deleteDownload: (target: string, isZip: boolean) => Promise<unknown>;
@@ -26,6 +32,8 @@ export interface RunnerDeps {
 	native: RunnerNative;
 	getItems: () => DownloadItem[];
 	isBlocked: () => boolean;
+	/** Other hosts that may answer for an address. */
+	getRedirectHosts: (url: string) => string[];
 	update: (changes: { id: string } & Partial<Omit<DownloadItem, 'job'>>) => void;
 	remove: (ids: string[]) => void;
 	interruptItems: (ids: string[], error?: DownloadErrorCode) => void;
@@ -81,7 +89,13 @@ export const createRunner = (deps: RunnerDeps) => {
 			}
 			if (!isDownloaded) {
 				deps.update({ id, status: 'downloading', error: undefined });
-				await native.download(id, job.url, target, task.taskId);
+				await native.download(
+					id,
+					job.url,
+					target,
+					task.taskId,
+					deps.getRedirectHosts(job.url)
+				);
 				deps.update({ id, isDownloaded: true });
 			}
 			let paths = [target];

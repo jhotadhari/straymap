@@ -13,3 +13,4 @@ offers files has its own list of sources and calls `useStartDownload()` with a `
 - Sources: `<feature>/downloads/sources.json`, written by `yarn downloadSources`. Their `server` has to be declared in
   the feature's `onlineAccess.ts`, a test checks that.
 - A finished download is in `completed` until the feature that offered it asked what to do with it.
+- A download is passed on to another host only if the entry of its server declares it (`redirectsTo`).

@@ -12,5 +12,6 @@
 	},
 	"sent": "Gesendet",
 	"ipAddress": "IP-Adresse",
-	"layerBlocked": "Die Online-Kartenebene wird nicht geladen, weil „Nie online gehen“ eingeschaltet ist."
+	"layerBlocked": "Die Online-Kartenebene wird nicht geladen, weil „Nie online gehen“ eingeschaltet ist.",
+	"passesOnTo": "leitet weiter an"
 }

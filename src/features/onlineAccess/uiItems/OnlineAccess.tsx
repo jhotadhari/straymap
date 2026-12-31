@@ -25,6 +25,9 @@ const Entry: FC<{ entry: OnlineAccessEntry }> = ({ entry }) => {
 			<Text style={theme.fonts.titleMedium}>{t(entry.purpose)}</Text>
 			<Text>
 				{t('onlineAccess.server') + ': ' + (entry.server ?? t('onlineAccess.serverYours'))}
+				{entry.redirectsTo?.length
+					? ` (${t('onlineAccess.passesOnTo')} ${entry.redirectsTo.join(', ')})`
+					: ''}
 			</Text>
 			<Text>{t('onlineAccess.whenLabel') + ': ' + t(`onlineAccess.when.${entry.when}`)}</Text>
 			<Text>

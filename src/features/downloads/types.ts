@@ -8,12 +8,18 @@ export interface DownloadJob {
 	kind: 'zip' | 'file';
 	/** The app folder of the storage, for example `mapfiles`. */
 	folder: 'mapfiles' | 'mapstyles' | 'dem';
+	/** A folder of its own inside `folder`. */
+	subFolder?: string;
 	/** Version of the file on the server. */
 	date: string;
 	/** Bytes to download. */
 	size: number;
 	/** Decides what is offered when the download is done. */
 	category: 'map' | 'worldMap' | 'theme' | 'dem';
+	/** The file of a theme that a profile uses. */
+	mainFile?: string;
+	/** The profile of a theme can take the place of an untouched one. */
+	mayBecomeStandard?: boolean;
 }
 
 export type DownloadStatus = 'queued' | 'downloading' | 'unpacking' | 'interrupted' | 'failed';

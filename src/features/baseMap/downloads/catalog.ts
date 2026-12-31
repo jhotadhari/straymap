@@ -11,6 +11,7 @@ import { getNeededBytes } from '../../downloads/storage';
 import type { DownloadItem, DownloadJob, InstalledRecord } from '../../downloads/types';
 import { FOLDERS, ListKey, selectFiles } from './files';
 import sources from './sources.json';
+import { ThemeSource, THEMES } from './themes';
 
 export type FolderFiles = { [key: string]: ListingFile[] };
 
@@ -21,12 +22,14 @@ export interface CatalogEntry {
 	group: string;
 	/** The file that is there once it is unpacked. */
 	installedName: string;
+	/** Set for themes. */
+	theme?: ThemeSource;
 }
 
 const stem = (name: string) => name.replace(/\.[^.]*$/, '');
 
 const toEntry = (
-	list: ListKey,
+	list: Exclude<ListKey, 'theme'>,
 	group: string,
 	folder: string,
 	{ name, date, size }: ListingFile
@@ -34,29 +37,68 @@ const toEntry = (
 	const isZip = name.endsWith('.zip');
 	return {
 		group,
-		installedName:
-			list === 'maps'
-				? `${stem(name)}_oam.osm.map`
-				: list === 'theme'
-					? `${stem(name)}.xml`
-					: `${stem(name)}.mbtiles`,
+		installedName: list === 'maps' ? `${stem(name)}_oam.osm.map` : `${stem(name)}.mbtiles`,
 		job: {
 			id: folder + name,
 			title: stem(name).replace(/_/g, ' '),
 			url: sources.server + folder + encodeURIComponent(name),
 			kind: isZip ? 'zip' : 'file',
-			folder: list === 'theme' ? 'mapstyles' : 'mapfiles',
+			folder: 'mapfiles',
 			date,
 			size,
-			category: list === 'maps' ? 'map' : list === 'world' ? 'worldMap' : 'theme',
+			category: list === 'maps' ? 'map' : 'worldMap',
 		},
 	};
 };
 
-export const getEntries = (list: ListKey, files: FolderFiles): CatalogEntry[] =>
-	FOLDERS.filter((folder) => folder.list === list).flatMap(({ key, path }) =>
-		(files[key] ?? []).map((file) => toEntry(list, key, path, file))
-	);
+/** Nothing for a theme whose file the listing doesn't have. */
+const toThemeEntry = (theme: ThemeSource, files: FolderFiles): CatalogEntry[] => {
+	const { file } = theme;
+	let found: { id: string; url: string; size: number; date: string } | undefined;
+	if ('url' in file) {
+		found = { ...file, id: `themes/${theme.name}` };
+	} else {
+		const folder = FOLDERS.find(({ key }) => key === file.folder)!.path;
+		const listed = files[file.folder]?.find(({ name }) => name === file.name);
+		found = listed && {
+			id: folder + file.name,
+			url: sources.server + folder + encodeURIComponent(file.name),
+			size: listed.size,
+			date: listed.date,
+		};
+	}
+	return found
+		? [
+				{
+					group: 'theme',
+					installedName: theme.mainFile,
+					theme,
+					job: {
+						...found,
+						title: theme.name,
+						kind: 'zip',
+						folder: 'mapstyles',
+						// Themes have folders with the same names.
+						subFolder: theme.name,
+						category: 'theme',
+						mainFile: theme.mainFile,
+						mayBecomeStandard: theme.mayBecomeStandard,
+					},
+				},
+			]
+		: [];
+};
+
+export const getEntries = (
+	list: ListKey,
+	files: FolderFiles,
+	themes: readonly ThemeSource[] = THEMES
+): CatalogEntry[] =>
+	list === 'theme'
+		? themes.flatMap((theme) => toThemeEntry(theme, files))
+		: FOLDERS.filter((folder) => folder.list === list).flatMap(({ key, path }) =>
+				(files[key] ?? []).map((file) => toEntry(list, key, path, file))
+			);
 
 export const searchEntries = (entries: CatalogEntry[], search: string) => {
 	const words = search.toLowerCase().split(/\s+/).filter(Boolean);

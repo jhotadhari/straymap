@@ -12,5 +12,6 @@
 	},
 	"sent": "Se envía",
 	"ipAddress": "Dirección IP",
-	"layerBlocked": "La capa de mapa en línea no se carga porque «No conectarse nunca» está activado."
+	"layerBlocked": "La capa de mapa en línea no se carga porque «No conectarse nunca» está activado.",
+	"passesOnTo": "redirige a"
 }

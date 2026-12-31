@@ -242,4 +242,25 @@ public class UnpackerTest {
 
 		assertEquals(Arrays.asList("a.map"), files(dest));
 	}
+
+	@Test
+	public void twoThemesWithTheSameFolderNameStayApart() throws Exception {
+		byte[] elevate = randomBytes(10, 3);
+		File elevateDir = new File(dest, "Elevate");
+		File altiDir = new File(dest, "Alti");
+		zip("Elevate.xml", elevate, "ele-res/a.svg", elevate);
+		new Unpacker(dir -> usable).unpack(zip, elevateDir, (done, total) -> {}, cancelled);
+
+		// Installing and then updating the other one.
+		for (int version = 4; version < 6; version++) {
+			byte[] alti = randomBytes(10, version);
+			zip("Alti.xml", alti, "ele-res/a.svg", alti);
+			new Unpacker(dir -> usable).unpack(zip, altiDir, (done, total) -> {}, cancelled);
+			assertArrayEquals(alti, read(new File(altiDir, "ele-res/a.svg")));
+		}
+		Unpacker.deleteTempFiles(zip, altiDir);
+
+		assertArrayEquals(elevate, read(new File(elevateDir, "ele-res/a.svg")));
+		assertEquals(Arrays.asList("Elevate.xml", "ele-res/a.svg"), files(elevateDir));
+	}
 }

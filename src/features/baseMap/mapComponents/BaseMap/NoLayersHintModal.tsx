@@ -11,6 +11,7 @@ import { sprintf } from 'sprintf-js';
  * Internal dependencies
  */
 import { getEntries, shippedFiles } from '../../downloads/catalog';
+import { ELEVATE } from '../../downloads/themes';
 import { formatBytes } from '../../../downloads/storage';
 import MapDownloadButtons from '../../components/downloads/MapDownloadButtons';
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
@@ -27,7 +28,7 @@ import InfoLabelRow from '../../../../components/generic/infoWrapper/InfoLabelRo
 const LISTS: ['maps'] = ['maps'];
 
 /** As shipped: nothing goes online before a list is opened. */
-const themeSize = formatBytes(getEntries('theme', shippedFiles)[0]!.job.size);
+const themeSize = formatBytes(getEntries('theme', shippedFiles, [ELEVATE])[0]!.job.size);
 
 const NoLayersHintModal: FC<{ layersLength: number }> = ({ layersLength }) => {
 	const dispatch = useAppDispatch();

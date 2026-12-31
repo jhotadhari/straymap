@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactMethod;
+import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.bridge.WritableArray;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.bridge.WritableNativeArray;
@@ -19,8 +20,10 @@ import com.jhotadhari.straymap.download.FileDownloader;
 import com.jhotadhari.straymap.download.Unpacker;
 
 import java.io.File;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -61,13 +64,18 @@ public class DownloadModule extends NativeDownloadModuleSpec {
 	}
 
 	@ReactMethod
-	public void download(String id, String url, String target, double taskId, Promise promise) {
+	public void download(String id, String url, String target, double taskId, ReadableArray redirectHosts,
+			Promise promise) {
 		if (!url.startsWith("https://")) {
 			promise.reject(DownloadException.Code.HTTP.name(), "Only https addresses");
 			return;
 		}
+		Set<String> hosts = new HashSet<>();
+		for (int i = 0; i < redirectHosts.size(); i++) {
+			hosts.add(redirectHosts.getString(i));
+		}
 		run(id, taskId, promise, (progress, cancelled) -> {
-			new FileDownloader(space).download(url, new File(target), progress, cancelled);
+			new FileDownloader(space, hosts).download(url, new File(target), progress, cancelled);
 			promise.resolve(true);
 		});
 	}

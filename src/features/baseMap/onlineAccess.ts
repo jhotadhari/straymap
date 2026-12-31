@@ -18,6 +18,14 @@ const onlineAccess: OnlineAccessEntry[] = [
 		when: 'tap',
 		sends: 'baseMap.onlineAccess.mapDownloads.sends',
 	},
+	{
+		key: 'altiTheme',
+		purpose: 'baseMap.onlineAccess.altiTheme.purpose',
+		server: 'github.com',
+		redirectsTo: ['release-assets.githubusercontent.com'],
+		when: 'tap',
+		sends: 'baseMap.onlineAccess.altiTheme.sends',
+	},
 ];
 
 export default onlineAccess;

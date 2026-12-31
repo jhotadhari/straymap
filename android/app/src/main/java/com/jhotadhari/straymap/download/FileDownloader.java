@@ -9,6 +9,9 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLConnection;
+import java.util.Collections;
+import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -36,8 +39,16 @@ public class FileDownloader {
 
 	private final Space space;
 
+	/** Besides the host of the address. */
+	private final Set<String> redirectHosts;
+
 	public FileDownloader(Space space) {
+		this(space, Collections.<String>emptySet());
+	}
+
+	public FileDownloader(Space space, Set<String> redirectHosts) {
 		this.space = space;
+		this.redirectHosts = redirectHosts;
 	}
 
 	public static void deletePartFiles(File target) {
@@ -169,7 +180,8 @@ public class FileDownloader {
 			}
 			URL next = new URL(url, location);
 			if (!next.getProtocol().equalsIgnoreCase(url.getProtocol())
-					|| !next.getHost().equalsIgnoreCase(url.getHost())) {
+					|| !(next.getHost().equalsIgnoreCase(url.getHost())
+							|| redirectHosts.contains(next.getHost().toLowerCase(Locale.ROOT)))) {
 				throw new DownloadException(DownloadException.Code.HTTP, "Redirect to another server");
 			}
 			url = next;

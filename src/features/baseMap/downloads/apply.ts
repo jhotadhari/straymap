@@ -45,8 +45,9 @@ const isUntouched = ({ name, theme, renderStyle, renderOverlays }: MapsforgeProf
  */
 export const addThemeProfile = (
 	profiles: MapsforgeProfile[],
-	profile: MapsforgeProfile
+	profile: MapsforgeProfile,
+	mayBecomeStandard = true
 ): MapsforgeProfile[] =>
-	profiles.length === 1 && isUntouched(profiles[0]!)
+	mayBecomeStandard && profiles.length === 1 && isUntouched(profiles[0]!)
 		? [profile, ...profiles]
 		: [...profiles, profile];

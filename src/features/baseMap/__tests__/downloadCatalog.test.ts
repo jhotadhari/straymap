@@ -22,6 +22,7 @@ import {
 } from '../downloads/catalog';
 import { FOLDERS, selectFiles } from '../downloads/files';
 import { THEMES } from '../downloads/themes';
+import { getDestDir, getTargetPath } from '../../downloads/storage';
 
 const listing = fs.readFileSync(
 	path.join(__dirname, '../../downloads/__fixtures__/listing.html'),
@@ -151,8 +152,12 @@ describe('the theme list', () => {
 	const entries = getEntries('theme', shippedFiles, [...THEMES, other]);
 
 	it('holds themes from different servers', () => {
-		expect(entries.map(({ job }) => job.title)).toEqual(['Elevate', 'Other']);
-		expect(entries[1]).toMatchObject({
+		expect(entries.map(({ job }) => job.title)).toEqual([
+			'Elevate',
+			'Alti',
+			'Other',
+		]);
+		expect(entries[2]).toMatchObject({
 			installedName: 'Other.xml',
 			job: {
 				id: 'themes/Other',
@@ -167,6 +172,7 @@ describe('the theme list', () => {
 	it('has author, licence and link for each', () => {
 		expect(entries.map(({ theme }) => theme?.author)).toEqual([
 			'Tobias Kühn, OpenAndroMaps',
+			'jhotadhari',
 			'Someone',
 		]);
 		for (const { theme } of entries) {
@@ -198,5 +204,59 @@ describe('the theme that comes with a map', () => {
 		expect(getThemeState(theme!, { existingPaths: ['/media/mapstyles/Elevate.xml'] })).toBe(
 			'installed'
 		);
+	});
+});
+
+describe('Elevate and Alti', () => {
+	const [elevate, alti] = getEntries('theme', shippedFiles);
+	const VOLUME = '/media';
+	const dirOf = (entry: typeof elevate) => getDestDir(VOLUME, entry!.job);
+	const paths = (entry: typeof elevate) => [
+		`${dirOf(entry)}/${entry!.installedName}`,
+		`${dirOf(entry)}/ele-res/a.svg`,
+	];
+
+	it('has Alti from its release', () => {
+		expect(alti).toMatchObject({
+			installedName: 'Alti.xml',
+			theme: { licence: 'CC BY-NC-SA 4.0', linkUrl: 'https://github.com/jhotadhari/Alti' },
+			job: {
+				url: 'https://github.com/jhotadhari/Alti/releases/download/v1.0.0/Alti.zip',
+				size: 497921,
+			},
+		});
+	});
+
+	it('are unpacked into folders of their own', () => {
+		expect([dirOf(elevate), dirOf(alti)]).toEqual([
+			`${VOLUME}/mapstyles/Elevate`,
+			`${VOLUME}/mapstyles/Alti`,
+		]);
+		expect(getTargetPath(VOLUME, alti!.job)).toBe(`${VOLUME}/mapstyles/Alti/.Alti.zip`);
+	});
+
+	it('keep their own state when one is removed or updated', () => {
+		const records = [elevate, alti].map((entry) => ({ job: entry!.job, paths: paths(entry) }));
+		const newer = { ...alti!, job: { ...alti!.job, date: '2030-01-01T00:00' } };
+
+		// Alti was deleted from the storage.
+		const left = paths(elevate);
+		expect(getEntryState(elevate!, { record: records[0], existingPaths: left })).toBe(
+			'installed'
+		);
+		expect(getEntryState(alti!, { record: records[1], existingPaths: left })).toBe(
+			'notInstalled'
+		);
+
+		const both = [...paths(elevate), ...paths(alti)];
+		expect(getEntryState(newer, { record: records[1], existingPaths: both })).toBe('newer');
+		expect(getEntryState(elevate!, { record: records[0], existingPaths: both })).toBe(
+			'installed'
+		);
+	});
+
+	it('only lets Elevate become the standard profile by itself', () => {
+		expect(elevate!.job.mayBecomeStandard).toBe(true);
+		expect(alti!.job.mayBecomeStandard).toBeFalsy();
 	});
 });

@@ -50,6 +50,7 @@ all of it.
 |---|---|---|---|
 | Online map layer (raster tiles) | The one you choose | While something is switched on | IP address, the map area and zoom level you look at |
 | Lists and downloads of maps and the Elevate theme | `ftp.gwdg.de` | Only after a tap | IP address, which list you open and which file you download |
+| Download of the Alti theme | `github.com` (passes on to `release-assets.githubusercontent.com`) | Only after a tap | IP address, that you download it |
 | Downloads of elevation files | `ftp-stud.hs-esslingen.de` | Only after a tap | IP address, which elevation tiles you download, which shows the area |
 <!-- online-access:end -->
 

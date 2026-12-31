@@ -12,5 +12,6 @@
 	},
 	"sent": "Enviado",
 	"ipAddress": "Endereço IP",
-	"layerBlocked": "A camada de mapa online não é carregada porque “Nunca ficar online” está ativado."
+	"layerBlocked": "A camada de mapa online não é carregada porque “Nunca ficar online” está ativado.",
+	"passesOnTo": "redireciona para"
 }

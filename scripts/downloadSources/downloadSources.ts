@@ -15,6 +15,9 @@ import path from 'path';
  */
 import { parseListing } from '../../src/features/downloads/listing';
 import { FOLDERS, SERVER, selectFiles } from '../../src/features/baseMap/downloads/files';
+import { THEMES } from '../../src/features/baseMap/downloads/themes';
+import onlineAccess from '../../src/features/baseMap/onlineAccess';
+import { getRedirectHosts } from '../../src/features/onlineAccess/utils';
 import { parseFolders, parseTiles } from '../../src/features/dem/downloads/listing';
 
 const root = path.resolve(__dirname, '../..');
@@ -54,6 +57,27 @@ const readOamFolders = async () => {
 	return folders;
 };
 
+/** The themes with a fixed file: there, the size is right, and every host is declared. */
+const checkThemes = async () => {
+	for (const { name, file } of THEMES) {
+		if (!('url' in file)) {
+			continue;
+		}
+		const response = await request(file.url, 'HEAD');
+		if (Number(response.headers.get('content-length')) !== file.size) {
+			throw new Error(`Size of ${name} differs: ${file.url}`);
+		}
+		const host = new URL(response.url).host;
+		if (
+			host !== new URL(file.url).host &&
+			!getRedirectHosts(file.url, onlineAccess).includes(host)
+		) {
+			throw new Error(`${name} is passed on to the undeclared host ${host}`);
+		}
+		console.log(`${name}: ok`);
+	}
+};
+
 /**
  * The sizes of all elevation tiles. They never change, so this is only needed
  * once. One tile per folder is checked.
@@ -86,6 +110,7 @@ export const downloadSources = async (which: string = 'maps') => {
 		});
 		return;
 	}
+	await checkThemes();
 	write('src/features/baseMap/downloads/sources.json', {
 		server: SERVER,
 		folders: await readOamFolders(),

@@ -10,7 +10,14 @@ export interface Spec extends TurboModule {
 	 * Downloads to `target`, continuing a part that is there. Shows the
 	 * progress in the notification of `taskId`. Rejects with an error code.
 	 */
-	download(id: string, url: string, target: string, taskId: number): Promise<boolean>;
+	download(
+		id: string,
+		url: string,
+		target: string,
+		taskId: number,
+		/** Hosts, besides that of the url, that it may be passed on to. */
+		redirectHosts: Array<string>
+	): Promise<boolean>;
 	/** Unpacks into `destDir`, and returns the files. Rejects with an error code. */
 	unpack(id: string, zip: string, destDir: string, taskId: number): Promise<Array<string>>;
 	/** Stops the download or unpacking of `id`. What is there is kept. */

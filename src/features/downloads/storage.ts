@@ -14,7 +14,14 @@ export const getVolumes = (appDirs: AbsPathsMap): string[] => appDirs.externalMe
 
 export const isSdCard = (volume: string) => !volume.includes('/emulated/');
 
-export const getDestDir = (volume: string, job: DownloadJob) => `${volume}/${job.folder}`;
+export const getDestDir = (volume: string, { folder, subFolder }: DownloadJob) =>
+	[
+		volume,
+		folder,
+		subFolder,
+	]
+		.filter(Boolean)
+		.join('/');
 
 export const getFileName = (url: string) => decodeURIComponent(url.split('/').pop()!);
 

@@ -12,5 +12,6 @@
 	},
 	"sent": "Sent",
 	"ipAddress": "IP address",
-	"layerBlocked": "The online map layer is not loaded, because “Never go online” is on."
+	"layerBlocked": "The online map layer is not loaded, because “Never go online” is on.",
+	"passesOnTo": "passes on to"
 }

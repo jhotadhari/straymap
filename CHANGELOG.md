@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - The maps of OpenAndroMaps, world maps and the Elevate theme can be downloaded
   in the app. A broken download can be continued. The page "Downloads" on the
   page "Maps" shows what is running and installed. The first
-  map can bring the Elevate theme along.
+  map can bring the Elevate theme along. The theme Alti can be downloaded too.
 - Elevation files can be downloaded for a map, for all maps or for the visible
   area, with the number of tiles and their size shown before. At most 500 tiles at
   once.

@@ -168,6 +168,10 @@
 		"mapDownloads": {
 			"purpose": "Lists and downloads of maps and the Elevate theme",
 			"sends": "which list you open and which file you download"
+		},
+		"altiTheme": {
+			"purpose": "Download of the Alti theme",
+			"sends": "that you download it"
 		}
 	},
 	"downloads": {
@@ -195,7 +199,7 @@
 		"button": {
 			"maps": "Download a map",
 			"world": "Download a world map",
-			"theme": "Download the Elevate theme"
+			"theme": "Download a theme"
 		},
 		"state": {
 			"notInstalled": "not installed",
@@ -207,6 +211,8 @@
 			"oam": "Maps and theme by OpenAndroMaps (CC BY-NC-ND 4.0). Map data © OpenStreetMap contributors.",
 			"world": "World maps by Michael Bechtold (CC BY-SA)."
 		},
-		"withTheme": "with the Elevate theme (%s)"
+		"withTheme": "with the Elevate theme (%s)",
+		"support": "About and support",
+		"basedOn": "Based on %s"
 	}
 }
