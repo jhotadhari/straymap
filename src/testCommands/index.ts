@@ -16,7 +16,11 @@ import { Linking } from 'react-native';
  */
 import { store } from '../store/store';
 import { altitudeService } from '../lib/AltitudeService';
+import { setVersionSuffix } from '../lib/buildInfo';
 import { createCommandHandler } from './handler';
+
+// As the Android version name has it, see build.gradle.
+setVersionSuffix('-test');
 
 const handleLink = createCommandHandler({
 	// The app's handle of the map for code outside of React.

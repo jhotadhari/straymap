@@ -25,12 +25,14 @@ import {
 	selectIsTiltEnabled,
 } from '../../features/view3d/selectors';
 import { saveToStorage } from '../../features/view3d/connectStorage';
+import gnssReducer, { setIsCenterActive } from '../../features/gnss/slice';
 
 const createStore = () =>
 	configureStore({
 		reducer: {
 			view3d: view3dReducer,
 			baseMap: (state: { hgtDirPath?: string } = { hgtDirPath: '/dem' }) => state,
+			gnss: gnssReducer,
 		},
 	});
 
@@ -246,6 +248,64 @@ describe('test commands', () => {
 		const state = store.getState() as any;
 		expect(selectIsTerrainShown(state)).toBe(true);
 		expect(selectIsTiltEnabled(state)).toBe(false);
+	});
+
+	describe('center mode', () => {
+		const setupCentered = () => {
+			const context = setup();
+			context.store.dispatch(setIsCenterActive(true));
+			const gnss = () => (context.store.getState() as any).gnss;
+			return { ...context, gnss };
+		};
+
+		it('is paused during a flight, and not switched off', async () => {
+			const { handle, frame, gnss } = setupCentered();
+			await handle(`straymaptest://flight?keys=${keys}`);
+			await frame(1000);
+			expect(gnss()).toMatchObject({ isCenterPaused: true, isCenterActive: true });
+
+			await frame(3000);
+
+			expect(gnss()).toMatchObject({ isCenterPaused: false, isCenterActive: true });
+			expect(DefaultPreference.set).not.toHaveBeenCalled();
+		});
+
+		it.each(['stop', 'jump?zoom=3'])('runs again after %s', async (command) => {
+			const { handle, gnss } = setupCentered();
+			await handle(`straymaptest://flight?keys=${keys}`);
+			await handle(`straymaptest://${command}`);
+			expect(gnss().isCenterPaused).toBe(false);
+		});
+
+		it('runs again when a flight fails', async () => {
+			const { handle, map, frame, gnss } = setupCentered();
+			map.jumpTo.mockRejectedValue(new Error('gone'));
+			await handle(`straymaptest://flight?keys=${keys}`);
+			await frame(1000);
+			expect(gnss().isCenterPaused).toBe(false);
+		});
+
+		it('stays paused when a new flight replaces the running one', async () => {
+			const { handle, gnss } = setupCentered();
+			await handle(`straymaptest://flight?keys=${keys}`);
+			await handle(`straymaptest://flight?keys=${keys}`);
+			expect(gnss().isCenterPaused).toBe(true);
+		});
+
+		it('is not paused by a flight which is refused', async () => {
+			const { handle, gnss } = setupCentered();
+			await handle('straymaptest://flight?name=nowhere');
+			expect(gnss().isCenterPaused).toBe(false);
+		});
+
+		it('keeps what the user chose during a flight', async () => {
+			const { handle, frame, store, gnss } = setupCentered();
+			await handle(`straymaptest://flight?keys=${keys}`);
+			await frame(1000);
+			store.dispatch(setIsCenterActive(false));
+			await frame(3000);
+			expect(gnss()).toMatchObject({ isCenterPaused: false, isCenterActive: false });
+		});
 	});
 
 	it('reports the state', async () => {

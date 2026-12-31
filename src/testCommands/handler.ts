@@ -2,7 +2,8 @@
  * The commands for tests and videos. Each is answered with one line in the log,
  * a flight with two: when it starts and when it ends.
  *
- * They move the camera and switch things for this run of the app. They never
+ * They move the camera and switch things for this run of the app (a flight also
+ * pauses center mode). They never
  * write lines, tags, points or settings, and never start or stop a recording.
  */
 
@@ -24,6 +25,7 @@ import {
 } from '../features/view3d/selectors';
 import { setSessionOverrides, View3dState } from '../features/view3d/slice';
 import { selectHgtDirPath } from '../features/baseMap/selectors';
+import { setIsCenterPaused } from '../features/gnss/slice';
 import { CameraPose, createFlightPath, FlightKey, isLngLat, parseFlightKeys } from './flightPath';
 import { FLIGHTS } from './flights';
 import { parseCommandLink } from './link';
@@ -196,6 +198,7 @@ export const createCommandHandler = ({
 			}
 			isEnded = true;
 			stopFlight = null;
+			store.dispatch(setIsCenterPaused(false));
 			answer({
 				ok: undefined === error,
 				event: 'ended',
@@ -232,6 +235,8 @@ export const createCommandHandler = ({
 			}
 		};
 		stopFlight = () => end(true);
+		// It would pull the camera back to the own position.
+		store.dispatch(setIsCenterPaused(true));
 		answer({ ok: true, event: 'started', seconds: path.seconds / speed });
 		requestFrame(step);
 	};

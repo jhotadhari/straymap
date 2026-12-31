@@ -191,7 +191,8 @@ const { centerSv, zoomSv, bearingSv, tiltSv, handleMapUpdate } = useMapPosition(
 
 The Gradle property `straymapTestCommands` (off by default, debug and release builds) makes a test build:
 `./gradlew assembleRelease -PstraymapTestCommands=true`. Its version name ends in `-test`, and `release.config.ts`
-stops while the property is set in a `gradle.properties` or the environment.
+stops while the property is set in a `gradle.properties` or the environment. The About page shows the version with
+`-test`, too; the updater compares the plain version.
 
 - The code is in `src/testCommands/`. Only `indexTestCommands.js` imports it, which is the JavaScript entry of test
   builds (`react.entryFile` for bundled builds, `BuildConfig.JS_MAIN_MODULE` for Metro). **Nothing else of the app may
@@ -203,7 +204,9 @@ stops while the property is set in a `gradle.properties` or the environment.
 - They never write lines, tags, points or settings, and never start or stop a recording. The app saves the map
   position as always, so it starts where a command left the camera.
 - The app has to be running and its map shown; a command which starts the app is too early.
-- With GNSS center mode on, the map goes back to the own position. Switch it off before a flight.
+- A flight pauses GNSS center mode (`gnss.isCenterPaused`, never saved): the setting stays, and what the user chooses
+  meanwhile counts. After the flight, and after a `jump`, center mode goes back to the own position after its usual
+  delay.
 
 | Command  | Values                                                                                                       |
 | -------- | ------------------------------------------------------------------------------------------------------------ |
