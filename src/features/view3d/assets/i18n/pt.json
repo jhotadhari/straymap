@@ -1,0 +1,19 @@
+{
+	"projection": "Projeção",
+	"hintProjection": "Como a Terra redonda é mostrada na tela.\n\nMercator é sempre plano. Muito afastado, mostra grandes demais as áreas próximas dos polos.\n\nGlobo mostra uma Terra redonda quando o mapa é muito afastado e se torna Mercator ao aproximar. Precisa de um mapa do mundo inteiro, por exemplo um mapa online ou um arquivo MBTiles para níveis de zoom baixos, e de mais memória enquanto o globo está visível.",
+	"projections": {
+		"globe": "Globo",
+		"mercator": "Mercator"
+	},
+	"tilt": "Inclinar o mapa",
+	"hintTilt": "O mapa pode ser inclinado movendo dois dedos para cima ou para baixo.\n\nUma seta no mapa mostra como ele está inclinado e girado. Tocar nela leva de volta à vista de cima, com o norte para cima.",
+	"rotate": "Girar o mapa",
+	"hintRotate": "O mapa pode ser girado com dois dedos.\n\nEnquanto está girado, uma seta no mapa mostra onde fica o norte. Tocar nela leva de volta ao norte.",
+	"terrain": "Terreno 3D",
+	"hintTerrain": "O mapa mostra montanhas e vales, mais visíveis quando ele está inclinado.\n\nPrecisa de arquivos de elevação; sem eles o terreno é plano. Também precisa de mais memória. Os edifícios não são mostrados em 3D.\n\nSe o aplicativo parar ao iniciar com o terreno 3D ou o globo, na próxima vez ele inicia sem eles.",
+	"heightMultiplier": "Multiplicador de altura",
+	"hintHeightMultiplier": "Desenha as montanhas mais altas do que são, de 1 (em escala real) a 3.\n\nSó muda a aparência. Altitude, subida e inclinação continuam reais.",
+	"resetView": "Vista de cima, norte para cima",
+	"lowMemory": "Memória insuficiente. O terreno 3D e o globo ficam desativados até o próximo início.",
+	"suspended": "O terreno 3D e o globo estão desativados até o próximo início, porque o último início falhou ou não havia memória suficiente."
+}

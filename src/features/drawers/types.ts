@@ -31,6 +31,8 @@ export interface DrawerPanel {
 	IconComponent?: ElementType<{
 		color?: TextStyle['color'];
 		size?: number;
+		/** Drawn behind the icon as its edge: use {@link color} in any case. */
+		isEdge?: boolean;
 	}>;
 }
 

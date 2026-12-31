@@ -25,7 +25,6 @@
 	"layerEdit": "Editar camada do mapa",
 	"layerRemove": "Remover camada",
 	"layersNone": "Atualmente não há camadas de mapa",
-	"mapsforgeGeneral": "Configurações gerais do Mapsforge",
 	"drawerPanel": "Painel de mapas",
 	"drawerPanelSide": {
 		"none": "Sem painel",
@@ -146,5 +145,19 @@
 	"noLayersHintBody": "Para começar, adicione uma camada de mapa.",
 	"note": "Nota",
 	"noteBody": "Rótulos sublinhados têm mais informações — toque neles.",
-	"noteHint": "Sempre que vir rótulos sublinhados, pode tocá-los para ver mais informações."
+	"noteHint": "Sempre que vir rótulos sublinhados, pode tocá-los para ver mais informações.",
+	"sections": {
+		"layers": "Camadas",
+		"view": "Visualização",
+		"memory": "Arquivos e memória",
+		"drawer": "Painel"
+	},
+	"elevationFiles": "Arquivos de elevação",
+	"scales": "Tamanho de linhas, textos e símbolos",
+	"backgroundMemory": "Memória em segundo plano",
+	"worldMap": {
+		"title": "Mapa do mundo inteiro",
+		"missing": "Ao afastar, nenhum mapa cobre o mundo inteiro, por isso o globo fica vazio.",
+		"info": "O globo precisa de uma camada de mapa que cubra o mundo inteiro e esteja ativada para níveis de zoom baixos, cerca de 1 a 6.\n\nPode ser um mapa online ou um arquivo MBTiles que você baixa. Adicione-a acima, em \"Camadas\"."
+	}
 }

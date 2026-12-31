@@ -80,6 +80,15 @@ import { altitudeService } from '../lib/AltitudeService';
 import { mapMemoryService } from '../lib/MapMemoryService';
 import { initMapMemoryManager } from '../features/baseMap/mapMemoryManager';
 import { addBusyKey, removeBusyKey } from '../features/ui/slice';
+import {
+	selectHeightMultiplier,
+	selectIsGlobeShown,
+	selectIsRotationEnabled,
+	selectIsTerrainShown,
+	selectIsTiltEnabled,
+} from '../features/view3d/selectors';
+import { suspend as suspend3d } from '../features/view3d/slice';
+import { TILT_MAX } from '../features/view3d/constants';
 
 const zoomMin = 2;
 const zoomMax = 20;
@@ -111,6 +120,21 @@ const AppView = ({
 	const isRecording = useAppSelector(selectIsRecording);
 	const useDemAltitude = useAppSelector(selectUseDemAltitude);
 	const isRouting = useAppSelector(selectIsRouting);
+
+	const isTiltEnabled = useAppSelector(selectIsTiltEnabled);
+	const isRotationEnabled = useAppSelector(selectIsRotationEnabled);
+	const isTerrainShown = useAppSelector(selectIsTerrainShown);
+	const isGlobeShown = useAppSelector(selectIsGlobeShown);
+	const heightMultiplier = useAppSelector(selectHeightMultiplier);
+
+	const handleTerrainLowMemory = useCallback(() => {
+		dispatch(suspend3d());
+		showError(t('view3d.lowMemory'));
+	}, [
+		dispatch,
+		showError,
+		t,
+	]);
 
 	const gnssIsActive = useAppSelector(selectGnssIsActive);
 	const markerDirection = useAppSelector(selectMarkerDirection);
@@ -272,6 +296,12 @@ const AppView = ({
 	const insideMapComponents = featureRegistry.getMapComponents();
 	const siblingOverlayComponents = featureRegistry.getAppOverlays();
 
+	const isTiltEnabledRef = useRef(isTiltEnabled);
+	isTiltEnabledRef.current = isTiltEnabled;
+	const isRotationEnabledRef = useRef(isRotationEnabled);
+	isRotationEnabledRef.current = isRotationEnabled;
+	const initialViewRef = useRef({ tilt: 0, bearing: 0 });
+
 	const [showMap, setShowMap] = useState(false);
 	const mapsforgeGeneral = useAppSelector(selectMapsforgeGeneral);
 	const mapsforgeGeneralPrevRef = useRef<typeof mapsforgeGeneral | undefined>(undefined);
@@ -295,8 +325,16 @@ const AppView = ({
 			initialPositionRef.current = {
 				center: currentMapEventRef.current.center,
 				zoomLevel: currentMapEventRef.current.zoomLevel,
+				tilt: currentMapEventRef.current.tilt,
+				bearing: currentMapEventRef.current.bearing,
 			};
 		}
+		// The tilt and the direction of a new map. They must not change
+		// afterwards: from then on the user moves the map.
+		initialViewRef.current = {
+			tilt: isTiltEnabledRef.current ? (initialPositionRef.current?.tilt ?? 0) : 0,
+			bearing: isRotationEnabledRef.current ? (initialPositionRef.current?.bearing ?? 0) : 0,
+		};
 		setShowMap(false);
 		setTimeout(() => {
 			CanvasAdapterModule.setLineScale(mapsforgeGeneral.lineScale);
@@ -465,6 +503,8 @@ const AppView = ({
 				windowY,
 				...(mapEvent?.zoomLevel != null && { zoomLevel: mapEvent.zoomLevel }),
 				...(mapEvent?.tileSize != null && { tileSize: mapEvent.tileSize }),
+				bearing: mapEvent?.bearing,
+				tilt: mapEvent?.tilt,
 				hits,
 			});
 		},
@@ -544,8 +584,18 @@ const AppView = ({
 							zoomMin={zoomMin}
 							zoomMax={zoomMax}
 							moveEnabled={moveEnabled ?? true}
-							tiltEnabled={false}
-							rotationEnabled={false}
+							tilt={initialViewRef.current.tilt}
+							maxTilt={TILT_MAX}
+							bearing={initialViewRef.current.bearing}
+							tiltEnabled={isTiltEnabled}
+							rotationEnabled={isRotationEnabled}
+							// Without elevation files the ground is flat, but would
+							// still take memory and hide the buildings.
+							terrainEnabled={isTerrainShown && !!hgtDirPathStore}
+							globeEnabled={isGlobeShown}
+							heightMultiplier={heightMultiplier}
+							terrainHgtDirPath={hgtDirPathStore}
+							onTerrainLowMemory={handleTerrainLowMemory}
 							zoomEnabled={true}
 							onPause={saveCurrentPositionToInitial}
 							onError={handleMapError}

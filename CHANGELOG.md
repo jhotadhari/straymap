@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- 3D terrain: the map shows mountains and valleys. The heights can be drawn up
+  to three times as high. Needs elevation files. Buildings are not shown in 3D
+  then.
+- Projection: zoomed far out the map becomes a globe, or stays flat with
+  Mercator.
+- The map can be tilted and rotated with two fingers. An arrow shows how it
+  lies, and leads back to the view from above with north up.
+- When a start with terrain or globe fails or the memory runs low, both stay
+  off until the next start.
+- All of this is switched on, and has its own settings on the page "Maps".
+- In the tilted map the cursor lies flat on the ground. With a setting of the
+  cursor it stands upright, or follows the shape of the ground. The lines from
+  the cursor when measuring and to the own position follow the ground, and are
+  faint behind mountains.
+- A hint in the settings when no map covers the whole world for the globe, and
+  a warning icon when no elevation files are chosen.
 - BaseMap: background map memory pruning — while the app is backgrounded
   the map's in-memory tile caches are pruned to a viewport-sized budget
   (immediately without a recording; after a configurable timeout while
@@ -16,13 +32,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   destroying the hidden activity under memory pressure (`low-mem`),
   which used to restart the app after long screen-off periods while the
   recording kept running. On-disk caches are untouched. Settings in
-  Mapsforge General (on/off + timeout, default 3 min).
+  Maps, Memory in the background (on/off + timeout, default 3 min).
 - Lines: per-line slope color ramp assignment — the map context menu
   color picker and the selected-lines list color column offer toggling a
   slope color ramp (single lines only, requires elevation data).
 
+### Changed
+
+- Settings: the page "Maps" has everything about the map, with headings. The
+  cursor and the elevation files moved there from "General". "Mapsforge General
+  Settings" is now "Size of lines, text and symbols" and "Memory in the
+  background".
+- The buttons at the sides of the map have a light edge, to be visible in front
+  of dark maps.
+
 ### Fixed
 
+- Battery: the app no longer wakes up with every refresh of the screen while it
+  is in the background.
+- Settings: a folder with elevation files that is missing for a while, for
+  example on a memory card, is no longer forgotten when its setting is opened.
+- Cursor: the map can be dragged and pressed right at the cursor. Before, its
+  icon caught the touch.
 - Database: when saving fails halfway, nothing is changed. Before, the
   part that had already been written stayed.
 - Lines, routing: very long lines no longer crash the app. Lines with more

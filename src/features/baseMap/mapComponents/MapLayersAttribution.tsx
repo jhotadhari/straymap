@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import React, { FC, ReactElement, useMemo } from 'react';
+import React, { FC, ReactElement, useCallback, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Icon, Text, useTheme } from 'react-native-paper';
 import { get } from 'lodash-es';
@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 /**
  * react-native-mapsforge-vtm dependencies
  */
+import ContrastIcon from '../../../components/generic/primitives/ContrastIcon';
 import InfoButton from '../../../components/generic/infoWrapper/InfoButton';
 import { sourceOptions } from '../components/controls/layers/LayerControlOnlineRasterXYZ';
 import { useAppSelector } from '../../../store/hooks';
@@ -24,6 +25,14 @@ type AttributionConf = {
 	Component: () => ReactElement;
 };
 
+/** What is shown of a {@link LayerInfo}, the rest is not for users. */
+const ATTRIBUTION_KEYS = [
+	'attribution',
+	'description',
+	'comment',
+	'createdBy',
+] as const;
+
 const LayerInfoComponent = ({ layerInfo }: { layerInfo: null | LayerInfo }) => {
 	const { t } = useTranslation();
 	if (!layerInfo) {
@@ -31,7 +40,7 @@ const LayerInfoComponent = ({ layerInfo }: { layerInfo: null | LayerInfo }) => {
 	}
 	return (
 		<View>
-			{Object.keys(layerInfo).map((key) => {
+			{ATTRIBUTION_KEYS.map((key) => {
 				if (!get(layerInfo, key)) {
 					return null;
 				}
@@ -123,7 +132,14 @@ const Inner = ({ layerInfos }: { layerInfos: { [value: string]: LayerInfo } }) =
 
 const buttonSize = 18;
 
-const renderInfoButtonIcon = ({ color }: { color: string }) => (
+/** Of Paper's IconButton: the icon with its padding, and the margin at the sides. */
+const outerSize = buttonSize + 2 * 8;
+const marginHorizontal = 6;
+
+/** One pixel more on each side of the button's line */
+const edgeSize = outerSize + 2;
+
+const renderIcon = (color: string) => (
 	<Icon
 		source="information-variant"
 		color={color}
@@ -137,9 +153,24 @@ const MapLayersAttribution: FC<{}> = () => {
 
 	const layerInfos = useAppSelector(selectLayerInfos);
 
+	// Dark lines with a light edge, visible in front of light maps and dark space.
+	const lineColor = theme.dark ? theme.colors.background : theme.colors.onBackground;
+	const edgeColor = theme.dark ? theme.colors.onBackground : theme.colors.background;
+
 	const buttonStyle = useMemo(
-		() => ({ borderColor: theme.colors.background, marginTop: 0, marginBottom: 0 }),
-		[theme]
+		() => ({ borderColor: lineColor, marginTop: 0, marginBottom: 0 }),
+		[lineColor]
+	);
+
+	const renderButtonIcon = useCallback(
+		({ color }: { color: string }) => (
+			<ContrastIcon
+				renderIcon={renderIcon}
+				color={color}
+				edgeColor={edgeColor}
+			/>
+		),
+		[edgeColor]
 	);
 
 	const buttonProps = useMemo(
@@ -147,29 +178,55 @@ const MapLayersAttribution: FC<{}> = () => {
 			style: buttonStyle,
 			stylePressing: { backgroundColor: theme.colors.backdrop },
 			size: buttonSize,
-			icon: renderInfoButtonIcon,
+			icon: renderButtonIcon,
 			mode: 'outlined' as const,
-			iconColor: theme.dark ? theme.colors.background : theme.colors.onBackground,
+			iconColor: lineColor,
 		}),
-		[buttonStyle, theme]
+		[
+			buttonStyle,
+			renderButtonIcon,
+			lineColor,
+			theme,
+		]
 	);
 
 	const InnerElement = useMemo(() => <Inner layerInfos={layerInfos} />, [layerInfos]);
 
 	return (
-		<InfoButton
-			labelPattern={t('baseMap.layerAttributions')}
-			headerPlural={true}
-			backgroundBlur={true}
-			Info={InnerElement}
-			buttonProps={buttonProps}
-		/>
+		<View style={styles.button}>
+			<View
+				pointerEvents="none"
+				style={[styles.edge, { borderColor: edgeColor }]}
+			/>
+			<InfoButton
+				labelPattern={t('baseMap.layerAttributions')}
+				headerPlural={true}
+				backgroundBlur={true}
+				Info={InnerElement}
+				buttonProps={buttonProps}
+			/>
+		</View>
 	);
 };
 
 const styles = StyleSheet.create({
 	attributionSpacing: {
 		marginBottom: 25,
+	},
+	// Needs a fixed size: InfoButton has `flex: 1` and would be stretched to the
+	// height of all buttons in the corner.
+	button: {
+		width: outerSize + 2 * marginHorizontal,
+		height: outerSize,
+	},
+	edge: {
+		position: 'absolute',
+		top: -1,
+		left: marginHorizontal - 1,
+		width: edgeSize,
+		height: edgeSize,
+		borderRadius: edgeSize / 2,
+		borderWidth: 3,
 	},
 	componentWrapper: {
 		marginLeft: 10,

@@ -67,6 +67,7 @@ const useLineIdUnderCenter = (): Set<number> => {
 		const zoom = event.zoomLevel;
 		const tileSize = event.tileSize ?? 576;
 		const density = PixelRatio.get();
+		const view = { bearing: event.bearing, tilt: event.tilt };
 		const centerLngLat: [number, number] = [center[0], center[1]];
 		const thresholdDp = LINES_HOVER_THRESHOLD_DP;
 
@@ -92,7 +93,8 @@ const useLineIdUnderCenter = (): Set<number> => {
 						[ring[i][0], ring[i][1]],
 						zoom,
 						tileSize,
-						density
+						density,
+						view
 					);
 					if (dx < minX) minX = dx;
 					if (dx > maxX) maxX = dx;
@@ -117,7 +119,8 @@ const useLineIdUnderCenter = (): Set<number> => {
 					[coord[0], coord[1]],
 					zoom,
 					tileSize,
-					density
+					density,
+					view
 				);
 				if (prevX !== undefined && prevY !== undefined) {
 					const abx = dx - prevX;

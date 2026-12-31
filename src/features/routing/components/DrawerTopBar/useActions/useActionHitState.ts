@@ -108,6 +108,7 @@ const useActionHitState = ({
 			const zoom = event.zoomLevel;
 			const tileSize = event.tileSize ?? 576;
 			const density = PixelRatio.get();
+			const view = { bearing: event.bearing, tilt: event.tilt };
 			return {
 				cutHit: getNearestSegmentHit({
 					points,
@@ -117,6 +118,7 @@ const useActionHitState = ({
 					tileSize,
 					density,
 					thresholdDp: ROUTING_GESTURE_THRESHOLD_DP,
+					view,
 				}),
 				pointHit: getNearestPointHit({
 					points,
@@ -125,6 +127,7 @@ const useActionHitState = ({
 					tileSize,
 					density,
 					thresholdDp: ROUTING_GESTURE_THRESHOLD_DP,
+					view,
 				}),
 			};
 		},

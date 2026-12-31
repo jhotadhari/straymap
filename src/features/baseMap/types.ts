@@ -25,6 +25,10 @@ export type LayerInfo = {
 	description?: string | null;
 	comment?: string | null;
 	createdBy?: string | null;
+	/** `[west, south, east, north]`, what the file says that it covers. */
+	bbox?: number[];
+	/** The lowest zoom level in the file. */
+	zoomMin?: number;
 };
 
 export type LayerInfos = { [value: string]: LayerInfo };

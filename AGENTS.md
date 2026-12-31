@@ -32,7 +32,7 @@ yarn drizzle-kit generate   # generate a new migration from schema changes (chec
 
 ### Redux store and the "feature" convention
 
-`src/store/store.ts` wires together one reducer per slice in `src/features/`: `appearance`, `general`, `dbLoader`, `dirs`, `ui`, `dashboard`, `baseMap`, `drawers`, `routing`, `updater`, `lang`, `lines`. `devTools` is disabled (doesn't work in RN). A custom `listenerMiddleware` (`src/store/listenerMiddleware.ts`) is prepended before the serializability check middleware, since listener effects can carry functions — this is the mechanism for side effects like persisting to storage or reacting to other slices' state changes.
+`src/store/store.ts` wires together one reducer per slice in `src/features/`: `appearance`, `general`, `dbLoader`, `dirs`, `ui`, `dashboard`, `baseMap`, `drawers`, `routing`, `updater`, `lang`, `lines`, `view3d` and more. `devTools` is disabled (doesn't work in RN). A custom `listenerMiddleware` (`src/store/listenerMiddleware.ts`) is prepended before the serializability check middleware, since listener effects can carry functions — this is the mechanism for side effects like persisting to storage or reacting to other slices' state changes.
 
 Each feature directory follows a consistent shape:
 
@@ -64,6 +64,7 @@ The `AppFeature` interface (`src/types.ts`) is the contract each feature exposes
 | `drawerPanels` | `DrawerPanel[]` | `drawerPanels/` | Side drawers |
 | `mapComponents` | `MapComponentDescriptor[]` | `mapComponents/` | Inside MapContainer |
 | `appOverlays` | `AppOverlayDescriptor[]` | `appOverlays/` | Sibling overlays above map |
+| `mapCornerComponents` | `MapCornerComponentDescriptor[]` | `mapCornerComponents/` | Bottom right corner of the map |
 
 The registry builds each of these lists once and shares it: call their getters without `useMemo`, and never change the
 result. The getters that take the `state` are not cached; components use the hooks in `src/store/hooks.ts` for them. In
@@ -171,6 +172,19 @@ const { centerSv, zoomSv, bearingSv, tiltSv, handleMapUpdate } = useMapPosition(
 ```
 `centerSv` is a `SharedValue<[number, number] | null>` readable from worklets at 60fps with zero bridge crossings.
 
+#### 3D terrain, globe, tilting and rotating (`view3d`)
+
+- `src/features/view3d/` has the state, the arrow (`CompassButton`) and the controls. The controls are shown on the
+  page "Maps" of `baseMap`. Terrain and globe are props of `MapContainer`, set in `AppView`.
+- The settings say what the user wants. What is really drawn are `selectIsTerrainShown` and `selectIsGlobeShown`:
+  both are off while `isSuspended`, after a failed start or low memory, until the next start.
+- **Guarded start** (`connectStorage.ts`): a flag is on disk while the app starts with terrain or globe, and goes when
+  the map was shown for 10 s or the app goes to the background. If it is still there, the next start is without them.
+- `tilt` and `bearing` of `MapContainer` are only for a new map (`initialViewRef`). Afterwards the user moves it.
+- The projections in JS (`projectLngLatToCenterDpOffset`, the wrapper's Mercator math) don't know heights.
+- **Icons in a view that is tilted with the map** are text. They need `renderToHardwareTextureAndroid`, otherwise
+  Android's text cache fills until the app freezes, and a `key` from their look, otherwise a change isn't drawn.
+
 ### i18n
 
 `src/assets/i18n/i18n.ts` configures i18next with `en`/`de` resources, falling back to `en`; `'system'` as a language selection resolves to the device locale. Each feature contributes its own translations via its `AppFeature.translation` export, merged into the i18next resources at init. Run `yarn sortI18n` (`scripts/sortI18n/index.js`) after editing any translation JSON — it keeps every language file's key order in sync with the fallback language, across both `src/assets/i18n/` and each feature's `assets/i18n/`.
@@ -277,7 +291,8 @@ pattern applies to `onMutate`, `onError`, and `onSettled` callbacks.
 
 - **Per-layer DEM is invisible to the map-level altitude API.** A DEM
   directory configured only per-layer (hillshading
-  `baseMapSettings.layers[].hgtDirPath`) never reaches `MapContainer`:
+  `baseMapSettings.layers[].hgtDirPath`) never reaches `MapContainer`,
+  so the 3D terrain is flat then, too (`terrainHgtDirPath`):
   `AppView` passes only the global `baseMap.hgtDirPath`
   (`selectHgtDirPath`). It is passed when an active dashboard widget
   declares `shouldSetHgtDirPath` (currently just `centerAltitude`) or

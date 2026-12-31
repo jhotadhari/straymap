@@ -10,6 +10,7 @@ import { sprintf } from 'sprintf-js';
  * Internal dependencies
  */
 import MarkerControl from '../../../../components/generic/controls/MarkerControl';
+import CursorIn3dControl from './CursorIn3dControl';
 import { CenterInner } from '../../appOverlays/Center';
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
 import { initialSettings, setCursor } from '../../slice';
@@ -101,6 +102,7 @@ const CenterControl = () => {
 			sizeLabel={t('sizePx')}
 			colorLabel={t('appearance.color')}
 			previewLabel={t('appearance.preview')}
+			extraRows={<CursorIn3dControl />}
 		/>
 	);
 };

@@ -1,0 +1,19 @@
+{
+	"projection": "Projection",
+	"hintProjection": "How the round Earth is shown on the screen.\n\nMercator is always flat. Zoomed far out, it shows areas near the poles much too large.\n\nGlobe shows a round Earth when the map is zoomed far out, and turns into Mercator when zoomed in. It needs a map of the whole world, for example an online map or an MBTiles file for low zoom levels, and more memory while the globe is visible.",
+	"projections": {
+		"globe": "Globe",
+		"mercator": "Mercator"
+	},
+	"tilt": "Tilt the map",
+	"hintTilt": "The map can be tilted by moving two fingers up or down.\n\nAn arrow on the map shows how it is tilted and rotated. Tapping it leads back to the view from above, with north up.",
+	"rotate": "Rotate the map",
+	"hintRotate": "The map can be rotated with two fingers.\n\nAs long as it is rotated, an arrow on the map shows where north is. Tapping it leads back to north.",
+	"terrain": "3D terrain",
+	"hintTerrain": "The map shows mountains and valleys, best when it is tilted.\n\nNeeds elevation files, without them the ground is flat. Needs more memory, too. Buildings are not shown in 3D.\n\nIf the app stops while it starts with 3D terrain or the globe, it starts without them the next time.",
+	"heightMultiplier": "Height multiplier",
+	"hintHeightMultiplier": "Draws the mountains higher than they are, from 1 (true to scale) to 3.\n\nOnly the look changes. Altitude, ascent and slope stay true.",
+	"resetView": "View from above, north up",
+	"lowMemory": "Not enough memory. 3D terrain and globe are off until the next start.",
+	"suspended": "3D terrain and globe are off until the next start, because the last start failed or there was not enough memory."
+}

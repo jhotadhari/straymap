@@ -50,6 +50,7 @@ interface MapContextMenuContext {
 	x: number; y: number;          // press position (physical px, map-local)
 	windowX: number; windowY: number; // press position (window dp) — overlay anchoring
 	zoomLevel?: number; tileSize?: number; // live map state for zoom-aware resolution
+	bearing?: number; tilt?: number; // how the map is turned and tilted, in degrees
 	hits: MapTapHit[];             // library hit-aggregation (paths/shapes/markers/…)
 }
 ```

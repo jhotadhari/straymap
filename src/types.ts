@@ -29,6 +29,10 @@ export interface SliceSettingsBase {
 export type InitialPosition = {
 	center: Position;
 	zoomLevel: number;
+	/** Only used while the map can be tilted. */
+	tilt?: number;
+	/** Only used where the map can be turned. */
+	bearing?: number;
 };
 
 export type BottomBarHeight = { [value: string]: number };
@@ -79,6 +83,9 @@ export interface MapContextMenuContext {
 	zoomLevel?: number;
 	/** Live map tile size at press time. */
 	tileSize?: number;
+	/** How the map was turned and tilted at press time, in degrees. */
+	bearing?: number;
+	tilt?: number;
 	/** All layer hits under the tap (from the library's HitTestLayer). */
 	hits: MapTapHit[];
 	/**

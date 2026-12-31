@@ -323,7 +323,8 @@ The routing drawer has no true drag gestures — actions are driven by the
 **map center** (crosshair) plus menu buttons in `DrawerTopBar`:
 
 - **Hit-testing** (`utils.ts`): `projectLngLatToCenterDpOffset` (plain Web
-  Mercator, dp offset from center), `getNearestSegmentHit` (nearest rendered
+  Mercator, dp offset from center; with `view` also bearing and tilt, but no
+  perspective and no heights, so it is only right close to the center), `getNearestSegmentHit` (nearest rendered
   segment within `ROUTING_GESTURE_THRESHOLD_DP` = 30dp, returns the snapped
   `[lng, lat]` and the `insertIndex` in `point_order`), `getNearestPointHit`
   (nearest waypoint), and `getAdjacentSegmentRecordIds` (the two segment keys

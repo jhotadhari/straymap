@@ -8,6 +8,7 @@ import {
 	useContext,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 } from 'react';
 import { StyleSheet, TextProps, View } from 'react-native';
@@ -58,6 +59,8 @@ const HgtSourceRowControl = ({
 	setModalVisible: setModalVisibleProp,
 	modalHeader: modalHeaderProp,
 	hasCustom = false,
+	label,
+	warnIfNone = false,
 }: {
 	dirs: AbsPath[];
 	options: object;
@@ -68,6 +71,10 @@ const HgtSourceRowControl = ({
 	canDeselect?: boolean;
 	modalOnly?: boolean;
 	hasCustom?: boolean;
+	/** Label of the row. Default: DEM directory */
+	label?: string;
+	/** Show a warning icon while nothing is selected, or the folder is missing. */
+	warnIfNone?: boolean;
 
 	modalVisible?: boolean;
 	setModalVisible?: Dispatch<SetStateAction<boolean>>;
@@ -94,7 +101,11 @@ const HgtSourceRowControl = ({
 					},
 				]
 			: [];
-		[...dirs].forEach((dir: AbsPath) => {
+		// Also a folder that is missing right now, so that it can be deselected
+		const current = get(options, optKey) as undefined | AbsPath;
+		const allDirs =
+			current?.startsWith('/') && !dirs.includes(current) ? [...dirs, current] : dirs;
+		allDirs.forEach((dir: AbsPath) => {
 			result.push({
 				key: dir,
 				label: labelFromAppPath(dir),
@@ -112,14 +123,18 @@ const HgtSourceRowControl = ({
 		dirs,
 		t,
 		hasCustom,
+		options,
+		optKey,
 	]);
 
 	const appHgtDirPath = useAppSelector(selectHgtDirPath);
 
 	const getInitialSelectedOpt = (): null | 'custom' | 'appHgt' | HgtDirPath => {
 		if (get(options, optKey)) {
-			const opt = opts.find((opt) => opt.key === get(options, optKey));
-			return opt ? (get(opt, 'key', null) as null | HgtDirPath) : 'custom';
+			// Also a folder that isn't in the list, for example on a card that
+			// is missing right now. Otherwise it would be lost.
+			const path = get(options, optKey) as string;
+			return path.startsWith('content://') ? 'custom' : (path as HgtDirPath);
 		} else if (fallbackAppHgt) {
 			return 'appHgt';
 		} else {
@@ -138,7 +153,13 @@ const HgtSourceRowControl = ({
 			: undefined
 	);
 
+	// Only what the user selects is set, not what is there already.
+	const isFirstRef = useRef(true);
 	useEffect(() => {
+		if (isFirstRef.current) {
+			isFirstRef.current = false;
+			return;
+		}
 		let newValue;
 		switch (selectedOpt) {
 			case 'custom':
@@ -212,17 +233,20 @@ const HgtSourceRowControl = ({
 
 	const buttonPropsAny = useButtonProps({});
 
-	const buttonIconGlobal: undefined | IconSource = useMemo(() => {
-		return appHgtDirPath
-			? undefined
-			: ({ size }) => (
-					<LucideIcons
-						size={size}
-						color={theme.colors.error}
-						name="triangle-alert"
-					/>
-				);
-	}, [theme, appHgtDirPath]);
+	const warningIcon: IconSource = useCallback(
+		({ size }: { size: number }) => (
+			<LucideIcons
+				size={size}
+				color={theme.colors.error}
+				name="triangle-alert"
+			/>
+		),
+		[theme]
+	);
+	const buttonIconGlobal = appHgtDirPath ? undefined : warningIcon;
+	const isMissing =
+		!selectedOpt || (selectedOpt.startsWith('/') && !dirs.includes(selectedOpt as AbsPath));
+	const buttonIcon = warnIfNone && isMissing ? warningIcon : undefined;
 
 	const controlNode = useMemo(() => {
 		let label;
@@ -248,6 +272,7 @@ const HgtSourceRowControl = ({
 				<ButtonHighlight
 					{...buttonPropsAny}
 					onPress={handleOpenModal}
+					icon={buttonIcon}
 				>
 					{label}
 				</ButtonHighlight>
@@ -274,6 +299,7 @@ const HgtSourceRowControl = ({
 		fallbackAppHgt,
 		appHgtDirPath,
 		buttonPropsAny,
+		buttonIcon,
 		buttonIconGlobal,
 	]);
 
@@ -346,7 +372,7 @@ const HgtSourceRowControl = ({
 
 	return (
 		<InfoLabelRow
-			label={t('map.demDir')}
+			label={label ?? t('map.demDir')}
 			Info={
 				<View>
 					<Text>{t('hint.maps.demDir')}</Text>

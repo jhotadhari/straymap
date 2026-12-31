@@ -1,0 +1,19 @@
+{
+	"projection": "Projektion",
+	"hintProjection": "Wie die runde Erde auf dem Bildschirm dargestellt wird.\n\nMercator ist immer flach. Weit herausgezoomt zeigt es Gebiete nahe der Pole viel zu groß.\n\nGlobus zeigt eine runde Erde, wenn man weit herauszoomt, und wird beim Hineinzoomen zu Mercator. Braucht eine Karte der ganzen Welt, zum Beispiel eine Online-Karte oder eine MBTiles-Datei für niedrige Zoomstufen, und mehr Speicher, solange der Globus zu sehen ist.",
+	"projections": {
+		"globe": "Globus",
+		"mercator": "Mercator"
+	},
+	"tilt": "Karte neigen",
+	"hintTilt": "Die Karte lässt sich neigen, indem man zwei Finger nach oben oder unten bewegt.\n\nEin Pfeil auf der Karte zeigt, wie sie geneigt und gedreht ist. Antippen führt zurück zur Ansicht von oben, mit Norden oben.",
+	"rotate": "Karte drehen",
+	"hintRotate": "Die Karte lässt sich mit zwei Fingern drehen.\n\nSolange sie gedreht ist, zeigt ein Pfeil auf der Karte, wo Norden ist. Antippen führt zurück nach Norden.",
+	"terrain": "3D-Gelände",
+	"hintTerrain": "Die Karte zeigt Berge und Täler, am besten sichtbar, wenn sie geneigt ist.\n\nBraucht Höhendaten, ohne sie ist der Boden flach. Braucht auch mehr Speicher. Gebäude werden nicht in 3D angezeigt.\n\nBricht die App beim Start mit 3D-Gelände oder Globus ab, startet sie das nächste Mal ohne beides.",
+	"heightMultiplier": "Überhöhung",
+	"hintHeightMultiplier": "Zeichnet die Berge höher, als sie sind, von 1 (maßstabsgetreu) bis 3.\n\nDas ändert nur das Aussehen. Höhe, Anstieg und Steigung bleiben richtig.",
+	"resetView": "Ansicht von oben, Norden oben",
+	"lowMemory": "Nicht genug Speicher. 3D-Gelände und Globus sind bis zum nächsten Start aus.",
+	"suspended": "3D-Gelände und Globus sind bis zum nächsten Start aus, weil der letzte Start fehlschlug oder der Speicher nicht reichte."
+}

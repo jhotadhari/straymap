@@ -1,12 +1,14 @@
 /**
  * External dependencies
  */
-import React, { memo, useContext, useEffect, useMemo, useState } from 'react';
+import React, { FC, memo, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { Dimensions, Image, StyleSheet, View } from 'react-native';
 import { Icon } from 'react-native-paper';
 import { SvgXml } from 'react-native-svg';
 import { readFile } from 'react-native-fs';
-import Animated from 'react-native-reanimated';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { TerrainCursor } from 'react-native-mapsforge-vtm';
+import type { MapPositionSharedValues } from 'react-native-mapsforge-vtm/reanimated';
 
 /**
  * Internal dependencies
@@ -14,8 +16,12 @@ import Animated from 'react-native-reanimated';
 import { useAppSelector } from '../../../store/hooks';
 import { selectCursor } from '../selectors';
 import { CursorConfig } from '../types';
-import { AppContext } from '../../../Context';
+import { AppContext, MapContext } from '../../../Context';
 import useBottomDrawerAwareHeights from '../../drawers/hooks/useBottomDrawerAwareHeights';
+
+/** Whether it is an icon of the font, otherwise it is a file. */
+const isFontIcon = (iconSource: string) =>
+	!iconSource.startsWith('content://') && !iconSource.startsWith('/');
 
 const CenterInnerComponent = ({ cursor }: { cursor?: CursorConfig }) => {
 	const cursorConfigFromStore = useAppSelector(selectCursor);
@@ -59,15 +65,13 @@ const CenterInnerComponent = ({ cursor }: { cursor?: CursorConfig }) => {
 
 	return (
 		<View>
-			{cursorConfig &&
-				!cursorConfig.iconSource.startsWith('content://') &&
-				!cursorConfig.iconSource.startsWith('/') && (
-					<Icon
-						source={cursorConfig.iconSource}
-						color={cursorConfig.color}
-						size={cursorConfig.size}
-					/>
-				)}
+			{cursorConfig && isFontIcon(cursorConfig.iconSource) && (
+				<Icon
+					source={cursorConfig.iconSource}
+					color={cursorConfig.color}
+					size={cursorConfig.size}
+				/>
+			)}
 
 			{cursorConfig && cursorConfig.iconSource.toLowerCase().endsWith('.svg') && xml && (
 				<View style={styleSize}>
@@ -95,8 +99,48 @@ CenterInnerComponent.displayName = 'CenterInner';
 
 export const CenterInner = memo(CenterInnerComponent);
 
+/** Distance of the viewer in vtm, as a multiple of the width of the map. */
+const VIEW_DISTANCE = 3;
+
+/**
+ * Lies on the ground like a coin: tilted with the map, but not with each slope.
+ * The ground below the center of the map is always at the center of the screen.
+ *
+ * As a texture it needs another key when the content changes: while a dialog
+ * blurs the app, Android doesn't draw changes inside of a texture.
+ */
+const LyingCenter: FC<{
+	position: MapPositionSharedValues;
+	isTexture: boolean;
+	children: ReactNode;
+}> = ({ position, isTexture, children }) => {
+	const { tiltSv, viewportWidthSv } = position;
+	const style = useAnimatedStyle(() => ({
+		transform: [
+			{ perspective: VIEW_DISTANCE * (viewportWidthSv.value || 400) },
+			{ rotateX: `${tiltSv.value}deg` },
+		],
+	}));
+	return (
+		<Animated.View
+			style={[styles.lying, style]}
+			// Icons of the font are text. Drawn with another matrix in each frame, it
+			// fills Android's text cache until the app freezes. So only a texture is tilted.
+			renderToHardwareTextureAndroid={isTexture}
+		>
+			{children}
+		</Animated.View>
+	);
+};
+
 const Center = () => {
-	const { mapHeight } = useContext(AppContext);
+	const { mapPositionSvRef } = useContext(MapContext);
+	const cursor = useAppSelector(selectCursor);
+	const in3d = cursor?.in3d;
+	// Files are no text, and are loaded later than their view is there.
+	const isTexture = !!cursor && isFontIcon(cursor.iconSource);
+	const position = mapPositionSvRef.current;
+	const { mapHeight, mapViewNativeNodeHandle } = useContext(AppContext);
 	const { width } = useMemo(() => Dimensions.get('window'), []);
 
 	// Map height without the bottom drawer's (settled) contribution. The
@@ -116,9 +160,26 @@ const Center = () => {
 	return (
 		<Animated.View
 			style={styleWrapper}
-			pointerEvents="box-none"
+			pointerEvents="none"
 		>
-			<CenterInner />
+			{position && in3d !== 'upright' ? (
+				<LyingCenter
+					key={isTexture ? `${cursor.iconSource} ${cursor.color} ${cursor.size}` : 'file'}
+					position={position}
+					isTexture={isTexture}
+				>
+					{in3d === 'projected' ? (
+						// Without terrain it is an ordinary view, and lies flat, too.
+						<TerrainCursor nativeNodeHandle={mapViewNativeNodeHandle}>
+							<CenterInner />
+						</TerrainCursor>
+					) : (
+						<CenterInner />
+					)}
+				</LyingCenter>
+			) : (
+				<CenterInner />
+			)}
 		</Animated.View>
 	);
 };
@@ -130,6 +191,10 @@ const styles = StyleSheet.create({
 		left: 0,
 		justifyContent: 'center',
 		alignItems: 'center',
+	},
+	// Room around icons that reach to their edge: the texture ends with the view.
+	lying: {
+		padding: 1,
 	},
 });
 
