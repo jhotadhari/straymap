@@ -10,3 +10,5 @@ project(':react-native-default-preference').projectDir = new File(rootProject.pr
 // react-native-fs
 include ':react-native-fs'
 project(':react-native-fs').projectDir = new File(settingsDir, '../node_modules/react-native-fs/android')
+// SQLite extension that replaces leaking functions of SpatiaLite
+include ':linestringheights'

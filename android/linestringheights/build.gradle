@@ -1,0 +1,28 @@
+// The SQLite extension liblinestringheights.so, see src/main/cpp/linestringheights.c.
+apply plugin: "com.android.library"
+
+def architectures = (findProperty("reactNativeArchitectures") ?: "armeabi-v7a,arm64-v8a,x86,x86_64").toString()
+
+android {
+    namespace "com.jhotadhari.straymap.linestringheights"
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        minSdkVersion rootProject.ext.minSdkVersion
+        ndk {
+            abiFilters(*architectures.split(",")*.trim())
+        }
+        externalNativeBuild {
+            cmake {
+                arguments "-DOP_SQLITE_DIR=${rootDir}/../node_modules/@op-engineering/op-sqlite"
+            }
+        }
+    }
+    externalNativeBuild {
+        cmake {
+            path "src/main/cpp/CMakeLists.txt"
+        }
+    }
+}

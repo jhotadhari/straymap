@@ -152,6 +152,9 @@ dependencies {
     // react-native-default-preference
     implementation project(':react-native-default-preference')
 
+    // SQLite extension, loaded in src/features/dbLoader/DBConnection.ts
+    implementation project(':linestringheights')
+
     // https://commons.apache.org/proper/commons-io/dependency-info.html
     implementation 'commons-io:commons-io:2.18.0'
 

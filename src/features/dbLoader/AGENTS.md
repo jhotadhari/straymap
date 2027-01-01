@@ -25,6 +25,9 @@ Each layer has one job:
   `UphillHeight`, `ST_Envelope`, the R\*Tree-backed `CreateSpatialIndex`, etc). It's a SQL
   extension, not something the JS code talks to directly — drizzle just emits SQL that calls
   these functions.
+- **liblinestringheights** (`android/linestringheights`) is our own small SQLite extension, loaded after
+  libspatialite. It replaces `UphillHeight`, `DownhillHeight` and `UpDownHeight`: those of SpatiaLite 5.0 leak
+  the size of each line they read. It can go when libspatialite is 5.1 or newer.
 - **drizzle-orm** is the only thing that talks to op-sqlite. It owns: the table schema
   (`db/schema/schema.ts` per feature, aggregated in `dbLoader/schema.ts`), the migration
   runner (`drizzle-kit generate` → `/drizzle/*.sql`, applied by `migrate()` in
