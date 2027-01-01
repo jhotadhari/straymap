@@ -20,6 +20,7 @@ import { get, omit } from 'lodash-es';
 import { lineString } from '@turf/turf';
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { sprintf } from 'sprintf-js';
 import LucideIcons from '@react-native-vector-icons/lucide/static';
 
 /**
@@ -188,6 +189,7 @@ const Segment: FC<{
 								{...buttonPropsText}
 								compact={true}
 								onPress={refreshSegment}
+								accessibilityLabel={t('routing.a11y.recalculateSegment')}
 							>
 								<Icon
 									source="refresh"
@@ -213,6 +215,7 @@ const Segment: FC<{
 						{...buttonPropsText}
 						compact={true}
 						onPress={handleSetEdit}
+						accessibilityLabel={t('routing.a11y.editPoint')}
 					>
 						<LucideIcons
 							size={DRAWER_ICON_SIZE - 2}
@@ -331,6 +334,7 @@ const DraggableItem: FC<{
 					{...buttonPropsText}
 					compact={true}
 					onPress={handleDeletePoint}
+					accessibilityLabel={sprintf(t('routing.a11y.deletePointN'), order + 1)}
 				>
 					<Icon
 						source="delete-outline"

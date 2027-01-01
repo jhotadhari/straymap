@@ -5,6 +5,7 @@ import { FC, memo, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { Dimensions, StyleSheet, View } from 'react-native';
 import { Text, useTheme, Switch } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
+import { sprintf } from 'sprintf-js';
 import uuid from 'react-native-uuid';
 import Sortable, { DragStartParams, SortableFlexDragEndParams } from 'react-native-sortables';
 
@@ -33,6 +34,7 @@ const DraggableItem: FC<{
 	onEdit: () => void;
 }> = memo(({ pattern, enabled, onToggle, onDuplicate, onEdit }) => {
 	const theme = useTheme();
+	const { t } = useTranslation();
 
 	const { width: screenW } = useMemo(() => Dimensions.get('window'), []);
 
@@ -83,6 +85,7 @@ const DraggableItem: FC<{
 							icon="cog"
 							size={20}
 							onPress={onEdit}
+							accessibilityLabel={sprintf(t('edit"X"'), pattern.label)}
 							style={styles.control}
 
 						/>
@@ -91,6 +94,7 @@ const DraggableItem: FC<{
 						icon="content-duplicate"
 						size={20}
 						onPress={onDuplicate}
+						accessibilityLabel={sprintf(t('import.a11y.duplicateX'), pattern.label)}
 						style={styles.control}
 					/>
 				</View>

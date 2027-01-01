@@ -108,5 +108,9 @@
 	"resultTagsAppliedN": "%s etiquetas aplicadas",
 	"resultRegexNoMatch": "Regex de título sin coincidencia",
 	"resultTracksOf": "%s de %s tracks importados",
-	"resultTracksMerged": "%s tracks combinados en 1 ruta"
+	"resultTracksMerged": "%s tracks combinados en 1 ruta",
+	"a11y": {
+		"editDatePatterns": "Editar patrones de fecha",
+		"duplicateX": "Duplicar \"%s\""
+	}
 }

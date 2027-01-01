@@ -59,6 +59,9 @@
 	"lineWidthDefaultSuffix": "(Standard)",
 	"a11y": {
 		"routeActions": "Routenaktionen",
-		"editRoute": "Route bearbeiten"
+		"editRoute": "Route bearbeiten",
+		"recalculateSegment": "Segment neu berechnen",
+		"editPoint": "Punkt bearbeiten",
+		"deletePointN": "Punkt %s löschen"
 	}
 }

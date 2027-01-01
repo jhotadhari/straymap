@@ -108,5 +108,9 @@
 	"resultTagsAppliedN": "%s Tags zugewiesen",
 	"resultRegexNoMatch": "Titel-Regex ohne Treffer",
 	"resultTracksOf": "%s von %s Tracks importiert",
-	"resultTracksMerged": "%s Tracks zu 1 Route zusammengeführt"
+	"resultTracksMerged": "%s Tracks zu 1 Route zusammengeführt",
+	"a11y": {
+		"editDatePatterns": "Datumsmuster bearbeiten",
+		"duplicateX": "„%s“ duplizieren"
+	}
 }

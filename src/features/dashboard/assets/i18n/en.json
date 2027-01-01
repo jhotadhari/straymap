@@ -59,5 +59,9 @@
 			"showNumber": "Whether to show the compass direction value in degrees next to the icon.\n\nIf nothing is displayed, the icon may be turned off — you can enable it again in this item's settings.",
 			"showNumberCourse": "Whether to show the course over ground value in degrees next to the icon.\n\nIf nothing is displayed, the icon may be turned off — you can enable it again in this item's settings."
 		}
+	},
+	"a11y": {
+		"moveLeft": "Move left",
+		"moveRight": "Move right"
 	}
 }

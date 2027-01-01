@@ -617,18 +617,20 @@ const ChartContent: FC<ChartContentProps> = ({
 					<View style={styles.headerActions}>
 						<IconButtonHighlight
 							icon={renderRouteCogIcon}
-							accessibilityLabel={t('lines.line')}
+							accessibilityLabel={t('lines.routeDetails')}
 							onPress={handleOpenLineEdit}
 						/>
 						<IconButtonHighlight
 							icon="cog"
 							onPress={handleOpenSettings}
+							accessibilityLabel={t('chart.settingsTitle')}
 						/>
 					</View>
 				) : (
 					<IconButtonHighlight
 						icon="cog"
 						onPress={handleOpenSettings}
+						accessibilityLabel={t('chart.settingsTitle')}
 					/>
 				)}
 			</View>

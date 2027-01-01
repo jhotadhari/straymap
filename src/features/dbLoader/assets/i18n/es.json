@@ -19,5 +19,8 @@
 	"requireReload": "Reinicio requerido para aplicar los cambios.\n\nDesliza la aplicación fuera de la lista de aplicaciones recientes para cerrarla por completo, luego toca el ícono para iniciarla de nuevo.",
 	"willRequireReload": "Cambiar la base de datos activa requiere reiniciar la aplicación.",
 	"fileAlreadyExists": "Ya existe un archivo llamado \"%s\".",
-	"fileOperationError": "Error en la operación de archivo: %s"
+	"fileOperationError": "Error en la operación de archivo: %s",
+	"a11y": {
+		"databaseActions": "Acciones para \"%s\""
+	}
 }

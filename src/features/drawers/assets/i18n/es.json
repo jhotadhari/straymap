@@ -21,5 +21,9 @@
 	"sortableHandle": "Ordenable",
 	"hintSortableHandle": "Cuando está activado, los paneles se pueden reordenar arrastrándolos. Cuando está desactivado, el orden está bloqueado.",
 	"sortableEnabled": "Ordenable",
-	"sortableDisabled": "No ordenable"
+	"sortableDisabled": "No ordenable",
+	"a11y": {
+		"showOnLeft": "Mostrar \"%s\" en el lado izquierdo",
+		"showOnRight": "Mostrar \"%s\" en el lado derecho"
+	}
 }

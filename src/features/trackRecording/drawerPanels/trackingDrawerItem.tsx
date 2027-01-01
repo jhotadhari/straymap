@@ -610,6 +610,7 @@ const TrackingDrawerContent: FC<{
 						<ButtonHighlight
 							{...editButtonProps}
 							onPress={handleEditLine}
+							accessibilityLabel={t('lines.routeDetails')}
 							compact={true}
 						>
 							<IconCustom

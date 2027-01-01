@@ -4,6 +4,7 @@
 import { Dimensions, StyleSheet, TouchableHighlight, View } from 'react-native';
 import { Dispatch, FC, SetStateAction, useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { sprintf } from 'sprintf-js';
 import { Icon, Text, useTheme } from 'react-native-paper';
 import { get } from 'lodash-es';
 import Sortable, { DragStartParams, SortableFlexDragEndParams } from 'react-native-sortables';
@@ -43,7 +44,8 @@ const SECTION_SPACER_HEIGHT = 10;
 const CircleButton: FC<{
 	checked: boolean;
 	onPress: () => void;
-}> = ({ checked, onPress }) => {
+	accessibilityLabel: string;
+}> = ({ checked, onPress, accessibilityLabel }) => {
 	const theme = useTheme();
 
 	const styleCircle = useMemo(
@@ -62,6 +64,8 @@ const CircleButton: FC<{
 			style={styleCircle}
 			underlayColor={theme.colors.elevation.level3}
 			onPress={onPress}
+			accessibilityLabel={accessibilityLabel}
+			accessibilityState={{ checked }}
 		>
 			<Icon
 				source="check"
@@ -122,10 +126,18 @@ const Item: FC<{
 	handleToggle: (side: 'left' | 'right') => void;
 	width: number;
 }> = ({ itemKey, isOnLeft, isOnRight, handleToggle, width }) => {
+	const { t } = useTranslation();
+
+	const label = get(featureRegistry.getDrawerPanels() as { [itemKey: string]: DrawerPanel }, [
+		itemKey,
+	])?.label;
+	const name = label ? t(label) : itemKey;
+
 	return (
 		<View style={[styles.itemRow, { width }]}>
 			<CircleButton
 				checked={isOnLeft}
+				accessibilityLabel={sprintf(t('drawers.a11y.showOnLeft'), name)}
 				onPress={() => handleToggle('left')}
 			/>
 
@@ -138,6 +150,7 @@ const Item: FC<{
 
 			<CircleButton
 				checked={isOnRight}
+				accessibilityLabel={sprintf(t('drawers.a11y.showOnRight'), name)}
 				onPress={() => handleToggle('right')}
 			/>
 		</View>
