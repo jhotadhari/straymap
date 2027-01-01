@@ -3,12 +3,14 @@
  */
 import { ReactNode, useCallback, useState } from 'react';
 import { IconButtonProps } from 'react-native-paper';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Internal dependencies
  */
 import IconButtonHighlight from '../primitives/IconButtonHighlight';
 import InfoWrapper from './InfoWrapper';
+import { getInfoButtonName } from './infoTitle';
 
 const InfoButton = ({
 	label,
@@ -27,6 +29,7 @@ const InfoButton = ({
 	headerPlural?: boolean;
 	buttonProps: IconButtonProps;
 }) => {
+	const { t } = useTranslation();
 	const [modalVisible, setModalVisible] = useState(false);
 
 	const handlePress = useCallback(() => setModalVisible(true), []);
@@ -43,6 +46,7 @@ const InfoButton = ({
 			setModalVisible={setModalVisible}
 		>
 			<IconButtonHighlight
+				accessibilityLabel={getInfoButtonName(t, { label, labelPattern, headerPlural })}
 				{...buttonProps}
 				onPress={handlePress}
 			/>

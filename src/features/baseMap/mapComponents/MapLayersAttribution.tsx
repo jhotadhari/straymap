@@ -181,14 +181,12 @@ const MapLayersAttribution: FC<{}> = () => {
 			icon: renderButtonIcon,
 			mode: 'outlined' as const,
 			iconColor: lineColor,
-			accessibilityLabel: t('baseMap.layerAttributions'),
 		}),
 		[
 			buttonStyle,
 			renderButtonIcon,
 			lineColor,
 			theme,
-			t,
 		]
 	);
 
