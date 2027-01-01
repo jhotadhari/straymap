@@ -1,4 +1,4 @@
-import { parseSpatiaLiteBlob, partSizes } from '../db/repairGiantGeometries';
+import { parseSpatiaLiteBlob, partRanges } from '../db/repairGiantGeometries';
 import { LINE_MAX_POINTS } from '../utils/limitPoints';
 
 /** Build a synthetic SpatiaLite internal blob (little-endian LINESTRINGZ). */
@@ -100,39 +100,33 @@ describe('parseSpatiaLiteBlob', () => {
 	});
 });
 
-describe('partSizes', () => {
-	it('returns the count itself when under the limit', () => {
-		expect(partSizes(10)).toEqual([10]);
-		expect(partSizes(LINE_MAX_POINTS)).toEqual([LINE_MAX_POINTS]);
+describe('partRanges', () => {
+	const sizes = (count: number) => partRanges(count).map(({ start, end }) => end - start);
+
+	it('returns the whole line when under the limit', () => {
+		expect(partRanges(10)).toEqual([{ start: 0, end: 10 }]);
+		expect(partRanges(LINE_MAX_POINTS)).toEqual([{ start: 0, end: LINE_MAX_POINTS }]);
 	});
 
-	it('splits into full-sized parts with a tail', () => {
-		const sizes = partSizes(LINE_MAX_POINTS * 2 + 100);
-		expect(sizes).toEqual([
-			LINE_MAX_POINTS,
-			LINE_MAX_POINTS,
-			100,
+	it('starts each part with the end point of the part before', () => {
+		expect(partRanges(LINE_MAX_POINTS * 2 + 100)).toEqual([
+			{ start: 0, end: LINE_MAX_POINTS },
+			{ start: LINE_MAX_POINTS - 1, end: LINE_MAX_POINTS * 2 - 1 },
+			{ start: LINE_MAX_POINTS * 2 - 2, end: LINE_MAX_POINTS * 2 + 100 },
 		]);
 	});
 
-	it('never leaves a single point over, nor exceeds the limit', () => {
-		expect(partSizes(LINE_MAX_POINTS + 1)).toEqual([LINE_MAX_POINTS - 1, 2]);
-		expect(partSizes(LINE_MAX_POINTS * 2 + 1)).toEqual([
-			LINE_MAX_POINTS,
-			LINE_MAX_POINTS - 1,
-			2,
-		]);
-	});
-
-	it('sums back to the original count', () => {
+	it('covers every segment once, with parts of 2 points up to the limit', () => {
 		for (const count of [
-			5,
-			50000,
-			LINE_MAX_POINTS * 2 + 1,
+			LINE_MAX_POINTS + 1,
+			LINE_MAX_POINTS * 2 - 1,
+			LINE_MAX_POINTS * 2,
 			LINE_MAX_POINTS * 6 + 999,
 		]) {
-			const sizes = partSizes(count);
-			expect(sizes.reduce((a, b) => a + b, 0)).toBe(count);
+			const parts = sizes(count);
+			expect(parts.reduce((sum, size) => sum + size - 1, 0)).toBe(count - 1);
+			expect(Math.min(...parts)).toBeGreaterThanOrEqual(2);
+			expect(Math.max(...parts)).toBeLessThanOrEqual(LINE_MAX_POINTS);
 		}
 	});
 });

@@ -9,7 +9,7 @@ import dayjs from '../../lib/dayjs';
  */
 import { haversineDistance } from '../../lib/formatting';
 import { LinePointInput } from '../lines/db/actionsLinePoints';
-import { partSizes } from '../lines/db/repairGiantGeometries';
+import { partRanges } from '../lines/db/repairGiantGeometries';
 import { DatePattern } from './types';
 
 const MONTH_NAME_MAP: Record<string, string> = {
@@ -148,7 +148,8 @@ export const firstTimeIso = (times: number[] | null): string | null => {
  * A single unit the import writes to the DB.  Features larger than
  * LINE_MAX_POINTS are split into consecutive parts (shared properties,
  * same trackIndexInFile, sliced per-point times) so no stored LineString
- * ever exceeds the size libspatialite/Hermes can handle.
+ * ever exceeds the size libspatialite/Hermes can handle.  Each part starts
+ * with the end point of the part before.
  */
 export type ImportWriteItem = {
 	feature: Feature<LineString, GeoJsonProperties>;
@@ -168,24 +169,22 @@ export const expandToWriteItems = (
 	features.forEach((feature, idx) => {
 		const coords = feature.geometry.coordinates;
 		const featureTimes = times[idx];
-		const sizes = partSizes(coords.length);
-		let offset = 0;
-		sizes.forEach((size, p) => {
+		const ranges = partRanges(coords.length);
+		ranges.forEach(({ start, end }, p) => {
 			items.push({
 				feature: {
 					type: 'Feature',
 					properties: feature.properties,
 					geometry: {
 						type: 'LineString',
-						coordinates: coords.slice(offset, offset + size),
+						coordinates: coords.slice(start, end),
 					},
 				},
-				times: featureTimes ? featureTimes.slice(offset, offset + size) : null,
+				times: featureTimes ? featureTimes.slice(start, end) : null,
 				trackIndex: idx,
 				part: p + 1,
-				partCount: sizes.length,
+				partCount: ranges.length,
 			});
-			offset += size;
 		});
 	});
 	return items;

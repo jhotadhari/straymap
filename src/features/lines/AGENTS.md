@@ -51,7 +51,10 @@ rendered in `LineStatsModal` as a "Track time" section.
 Single LineStrings may hold at most `LINE_MAX_POINTS` (30,000) points —
 larger geometries crash the prebuilt libspatialite on read (SIGSEGV in
 `gaiaFromSpatiaLiteBlobWkbEx`) and overflow Hermes on JSON
-round-trips. The import feature enforces the cap for new data.
+round-trips. The import feature enforces the cap for new data, and a
+recording goes on in a new line when its line is full
+(`trackRecording/db/recordingParts.ts`; `data.recordingPart` holds what the
+earlier lines add up to, for the live statistics).
 `repairGiantGeometries()` repairs EXISTING oversized lines: it runs
 once per app start from dbLoader init (after migrations, before any
 feature queries geometry) and probes with a cheap
@@ -59,7 +62,8 @@ feature queries geometry) and probes with a cheap
 which crash on these blobs). Oversized blobs are decoded in JS
 (`parseSpatiaLiteBlob` — 47-byte header + little-endian LINESTRINGZ
 points, verified against production data) and split into parts titled
-like `name (2/3)`. The last part keeps the original row (id, route and
+like `name (2/3)`. Each part starts with the end point of the part before
+(`partRanges`), and that point's metadata row is in both. The last part keeps the original row (id, route and
 track references, so "continue last recording" goes on at the real end);
 the parts before it are inserted as new rows with the same tags and, for
 recordings, their own `tracks` row. `line_points` and `track_points` move

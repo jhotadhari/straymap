@@ -97,27 +97,58 @@ export const parseSpatiaLiteBlob = (
 	return decodeCoordinates(bytes, count);
 };
 
-/** Split a point count into part sizes, all ≥ 2 points and ≤ LINE_MAX_POINTS. */
-export const partSizes = (count: number): number[] => {
-	if (count <= LINE_MAX_POINTS) return [count];
-	const sizes: number[] = [];
-	for (let remaining = count; remaining > 0; remaining -= LINE_MAX_POINTS) {
-		sizes.push(Math.min(remaining, LINE_MAX_POINTS));
+/**
+ * Split a line of `count` points into parts of 2 to LINE_MAX_POINTS points,
+ * as ranges to `slice` with.  Each part starts with the end point of the part
+ * before, so no segment is lost between them.
+ */
+export const partRanges = (count: number): { start: number; end: number }[] => {
+	const ranges: { start: number; end: number }[] = [];
+	let start = 0;
+	while (count - start > LINE_MAX_POINTS) {
+		ranges.push({ start, end: start + LINE_MAX_POINTS });
+		start += LINE_MAX_POINTS - 1;
 	}
-	// A LineString needs two points: a single one left over takes one from
-	// the part before.  Adding it to that part would exceed the limit, and
-	// the startup repair would find the line again every time.
-	const last = sizes.length - 1;
-	if (sizes[last] < 2) {
-		sizes[last - 1]--;
-		sizes[last]++;
-	}
-	return sizes;
+	ranges.push({ start, end: count });
+	return ranges;
+};
+
+/**
+ * Copy the metadata of the point two parts share to the earlier one.  The
+ * row itself stays where it is, for the later part.
+ */
+const copySharedPoint = (
+	table: 'line_points' | 'track_points',
+	from: { lineId: number; pointIndex: number },
+	to: { lineId: number; pointIndex: number; trackId?: number }
+) => {
+	const columns =
+		table === 'line_points'
+			? 'timestamp, speed, data'
+			: 'timestamp, speed, accuracy, bearing, gnss_altitude, elevation_source, data';
+	const ids =
+		to.trackId === undefined
+			? { names: 'line_id', values: [to.lineId] }
+			: { names: 'track_id, line_id', values: [to.trackId, to.lineId] };
+	return {
+		toSQL: () => ({
+			sql: `INSERT INTO ${table} (${ids.names}, point_index, ${columns})
+				SELECT ${ids.values.map(() => '?').join(', ')}, ?, ${columns} FROM ${table}
+				WHERE line_id = ? AND point_index = ?`,
+			params: [
+				...ids.values,
+				to.pointIndex,
+				from.lineId,
+				from.pointIndex,
+			],
+		}),
+	};
 };
 
 /**
  * One-time repair: split stored LineStrings that exceed LINE_MAX_POINTS
- * into multiple line rows (same source, parts titled "name (k/n)").
+ * into multiple line rows (same source, parts titled "name (k/n)", each
+ * starting with the end point of the part before).
  *
  * Exception: the line of a planned route.  It must stay one line, because
  * the route refers to it and writes it as a whole, and it can be computed
@@ -186,7 +217,7 @@ export const repairGiantGeometries = async (): Promise<number> => {
 				continue;
 			}
 
-			const sizes = partSizes(coordinates.length);
+			const ranges = partRanges(coordinates.length);
 
 			// Row metadata (raw reads — no geometry involved).
 			const metaRows = await dbConnection.op.execute(
@@ -211,26 +242,28 @@ export const repairGiantGeometries = async (): Promise<number> => {
 			const track = trackRows.rows[0] as
 				{ title: string | null; settings: string | null } | undefined;
 
-			const getPart = (index: number, offset: number) => ({
-				title: meta.title ? `${meta.title} (${index + 1}/${sizes.length})` : meta.title,
+			const getPart = (index: number) => ({
+				title: meta.title ? `${meta.title} (${index + 1}/${ranges.length})` : meta.title,
 				geometry: {
 					type: 'LineString',
-					coordinates: coordinates.slice(offset, offset + sizes[index]),
+					coordinates: coordinates.slice(ranges[index].start, ranges[index].end),
 				} as LineString,
 			});
 
 			await withDbTransaction(async (exec) => {
 				const drizzle = dbConnection.drizzle!;
-				const lastIndex = sizes.length - 1;
-				let offset = 0;
+				const lastIndex = ranges.length - 1;
 
 				for (let p = 0; p < lastIndex; p++) {
+					const { start, end } = ranges[p];
+					// The last point of this part is also the first of the next one.
+					const shared = end - 1;
 					const [part] = parseReturningIds(
 						await exec(
 							drizzle
 								.insert(linesTable)
 								.values({
-									...getPart(p, offset),
+									...getPart(p),
 									created_at: meta.created_at,
 									custom_date: meta.custom_date,
 									data: meta.data ? JSON.parse(meta.data) : null,
@@ -255,15 +288,22 @@ export const repairGiantGeometries = async (): Promise<number> => {
 							.update(linePointsTable)
 							.set({
 								line_id: part.id,
-								point_index: sql`${linePointsTable.point_index} - ${offset}`,
+								point_index: sql`${linePointsTable.point_index} - ${start}`,
 							})
 							.where(
 								and(
 									eq(linePointsTable.line_id, lineId),
-									gte(linePointsTable.point_index, offset),
-									lt(linePointsTable.point_index, offset + sizes[p])
+									gte(linePointsTable.point_index, start),
+									lt(linePointsTable.point_index, shared)
 								)
 							)
+					);
+					await exec(
+						copySharedPoint(
+							'line_points',
+							{ lineId, pointIndex: shared },
+							{ lineId: part.id, pointIndex: shared - start }
+						)
 					);
 
 					if (track) {
@@ -293,38 +333,48 @@ export const repairGiantGeometries = async (): Promise<number> => {
 								.set({
 									track_id: partTrack.id,
 									line_id: part.id,
-									point_index: sql`${trackPointsTable.point_index} - ${offset}`,
+									point_index: sql`${trackPointsTable.point_index} - ${start}`,
 								})
 								.where(
 									and(
 										eq(trackPointsTable.line_id, lineId),
-										gte(trackPointsTable.point_index, offset),
-										lt(trackPointsTable.point_index, offset + sizes[p])
+										gte(trackPointsTable.point_index, start),
+										lt(trackPointsTable.point_index, shared)
 									)
 								)
 						);
+						await exec(
+							copySharedPoint(
+								'track_points',
+								{ lineId, pointIndex: shared },
+								{
+									lineId: part.id,
+									pointIndex: shared - start,
+									trackId: partTrack.id,
+								}
+							)
+						);
 					}
-
-					offset += sizes[p];
 				}
 
 				// What is left on the original row belongs to the last part.
+				const { start: lastStart } = ranges[lastIndex];
 				await exec(
 					drizzle
 						.update(linePointsTable)
-						.set({ point_index: sql`${linePointsTable.point_index} - ${offset}` })
+						.set({ point_index: sql`${linePointsTable.point_index} - ${lastStart}` })
 						.where(eq(linePointsTable.line_id, lineId))
 				);
 				await exec(
 					drizzle
 						.update(trackPointsTable)
-						.set({ point_index: sql`${trackPointsTable.point_index} - ${offset}` })
+						.set({ point_index: sql`${trackPointsTable.point_index} - ${lastStart}` })
 						.where(eq(trackPointsTable.line_id, lineId))
 				);
 				await exec(
 					drizzle
 						.update(linesTable)
-						.set(getPart(lastIndex, offset))
+						.set(getPart(lastIndex))
 						.where(eq(linesTable.id, lineId))
 				);
 			});

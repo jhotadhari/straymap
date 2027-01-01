@@ -67,6 +67,9 @@ import { queryLineGeom } from '../../lines/db/queryFns';
 import { setLineTemp } from '../../lines/slice';
 import { queryTrackByLineId, queryTrackPointsStats } from '../db/queryFns';
 import { getTrackSummary } from '../db/actionsTrack';
+import { queryRecordingPart } from '../db/recordingParts';
+import useEarlierParts from '../hooks/useEarlierParts';
+import { withEarlierParts } from '../utils';
 import { setUiItemKeys } from '../../ui/slice';
 import { itemStyles, DRAWER_HANDLE_SIZE, DRAWER_ICON_SIZE } from '../../drawers/constants';
 import { useButtonProps, useDestructiveColor } from '../../../compose/useButtonProps';
@@ -327,6 +330,8 @@ const TrackingDrawerContent: FC<{
 		gcTime: 1000 * 10,
 	});
 
+	const before = useEarlierParts(activeLineId);
+
 	// Last recording's cached summary (tracks.data) for the idle view.
 	// getTrackSummary verifies freshness and recomputes when stale.
 	const { data: lastTrackSummary } = useQuery({
@@ -339,7 +344,9 @@ const TrackingDrawerContent: FC<{
 			if (!track?.id) {
 				return null;
 			}
-			return getTrackSummary(track.id, lastRecordedLineId);
+			const summary = await getTrackSummary(track.id, lastRecordedLineId);
+			const earlier = await queryRecordingPart(lastRecordedLineId);
+			return summary && withEarlierParts(summary, earlier?.before);
 		},
 		enabled: !isRecording && typeof lastRecordedLineId === 'number',
 		staleTime: Infinity,
@@ -350,7 +357,7 @@ const TrackingDrawerContent: FC<{
 	// (O(1) per fix) — no rescan of the growing geometry.
 	const distance = useAppSelector(selectRecordedDistanceM) ?? 0;
 
-	const pointCount = line?.geometry?.coordinates?.length ?? 0;
+	const pointCount = (before?.pointCount ?? 0) + (line?.geometry?.coordinates?.length ?? 0);
 	const distUnit = unitPrefs?.distance;
 
 	const coords = line?.geometry?.coordinates;
@@ -371,7 +378,7 @@ const TrackingDrawerContent: FC<{
 		return { uphill: up, downhill: down };
 	}, [coords]);
 
-	const movingMs = pointsStats?.movingDurationMs ?? 0;
+	const movingMs = (before?.movingDurationMs ?? 0) + (pointsStats?.movingDurationMs ?? 0);
 	const avgSpeed = movingMs > 0 ? distance / (movingMs / 1000) : null;
 
 	// Duration, moving and pause all come from the SAME fetched stats
@@ -379,9 +386,10 @@ const TrackingDrawerContent: FC<{
 	// stay internally consistent and can never step backwards.  Falls
 	// back to the session timer only before the first metadata rows
 	// exist (the first two fixes).
+	const startTs = before?.startTime ?? pointsStats?.startTs;
 	const statsDurationMs =
-		pointsStats?.startTs != null && pointsStats?.endTs != null
-			? Math.max(0, pointsStats.endTs - pointsStats.startTs)
+		startTs != null && pointsStats?.endTs != null
+			? Math.max(0, pointsStats.endTs - startTs)
 			: null;
 	const liveDurationSec = statsDurationMs != null ? Math.floor(statsDurationMs / 1000) : elapsed;
 	const livePauseSec =
@@ -392,10 +400,13 @@ const TrackingDrawerContent: FC<{
 		durationSec: liveDurationSec,
 		distanceM: distance,
 		pointCount,
-		uphill,
-		downhill,
+		uphill: (before?.ascentM ?? 0) + uphill,
+		downhill: (before?.descentM ?? 0) + downhill,
 		avgSpeedMps: avgSpeed,
-		maxSpeedMps: pointsStats?.maxSpeed ?? null,
+		maxSpeedMps:
+			before?.maxSpeedMps == null
+				? (pointsStats?.maxSpeed ?? null)
+				: Math.max(before.maxSpeedMps, pointsStats?.maxSpeed ?? 0),
 		movingSec: pointsStats ? Math.floor(movingMs / 1000) : null,
 		pauseSec: pointsStats ? livePauseSec : null,
 	};

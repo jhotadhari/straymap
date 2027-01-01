@@ -24,6 +24,7 @@ import {
 } from '../../../../lib/formatting';
 import { selectUnitPrefs } from '../../../general/selectors';
 import STATS from './STATS';
+import useEarlierParts from '../../hooks/useEarlierParts';
 
 const Display: FC<DashboardWidgetProps> = ({ item, style = {}, onPress }) => {
 	const { fontSize, minWidth, textAlign, showLabel, showIcon } = useItemStyle(item);
@@ -60,8 +61,12 @@ const Display: FC<DashboardWidgetProps> = ({ item, style = {}, onPress }) => {
 		gcTime: 1000 * 10,
 	});
 
+	const before = useEarlierParts(trackLineId);
+
 	const statValue = useMemo(() => {
 		const coords = line?.geometry?.coordinates;
+		const getDistanceM = (part: number[][]) =>
+			(before?.distanceM ?? 0) + haversineLineLength(part);
 
 		// Stop is pause: while tracking is off the parked line is still
 		// on the map, and the distance widget keeps showing its total
@@ -70,7 +75,7 @@ const Display: FC<DashboardWidgetProps> = ({ item, style = {}, onPress }) => {
 			if (statKey !== 'trackingDistance' || !coords) {
 				return null;
 			}
-			return formatDistance(haversineLineLength(coords), get(unitPrefs, ['distance']));
+			return formatDistance(getDistanceM(coords), get(unitPrefs, ['distance']));
 		}
 
 		switch (statKey) {
@@ -78,17 +83,17 @@ const Display: FC<DashboardWidgetProps> = ({ item, style = {}, onPress }) => {
 				if (!coords) {
 					return null;
 				}
-				const total = haversineLineLength(coords);
-				return formatDistance(total, get(unitPrefs, ['distance']));
+				return formatDistance(getDistanceM(coords), get(unitPrefs, ['distance']));
 			}
 			case 'trackingPointCount':
-				return coords ? `${coords.length}` : null;
+				return coords ? `${(before?.pointCount ?? 0) + coords.length}` : null;
 			case 'trackingUphill':
 			case 'trackingDownhill': {
 				if (!coords) {
 					return null;
 				}
-				let delta = 0;
+				let delta =
+					('trackingUphill' === statKey ? before?.ascentM : before?.descentM) ?? 0;
 				for (let i = 1; i < coords.length; i++) {
 					const dz = (coords[i][2] ?? 0) - (coords[i - 1][2] ?? 0);
 					if ('trackingUphill' === statKey && dz > 0) {
@@ -106,10 +111,7 @@ const Display: FC<DashboardWidgetProps> = ({ item, style = {}, onPress }) => {
 				if (!coords || !recordingStartTime || !elapsed) {
 					return null;
 				}
-				return formatSpeed(
-					haversineLineLength(coords) / elapsed,
-					get(unitPrefs, ['speed'])
-				);
+				return formatSpeed(getDistanceM(coords) / elapsed, get(unitPrefs, ['speed']));
 			}
 			default:
 				return null;
@@ -118,6 +120,7 @@ const Display: FC<DashboardWidgetProps> = ({ item, style = {}, onPress }) => {
 		isRecording,
 		statKey,
 		line,
+		before,
 		unitPrefs,
 		recordingStartTime,
 		elapsed,

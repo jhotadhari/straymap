@@ -13,11 +13,12 @@ import { AppThunk } from '../../store/store';
 import { selectActiveLineId, selectIsRecording } from './selectors';
 import { logError } from '../../lib/utils';
 import { setIsActive } from '../gnss/slice';
-import { setLineSelected } from '../lines/slice';
+import { setLineColor, setLineRamp, setLineSelected } from '../lines/slice';
 import { selectFollowingLineId } from '../lineFollow/selectors';
 import { startRecordingTask, stopRecordingTask } from './backgroundTask';
 import { createTrack, finalizeTrackSummary } from './db/actionsTrack';
 import { queryTrackByLineId, queryLineExists } from './db/queryFns';
+import { queryNextPartLineId, queryRecordingPart } from './db/recordingParts';
 import { clampLineWidth } from '../../lib/lineWidth';
 import { TrackPointMeta } from './types';
 import { queryLineGeom } from '../lines/db/queryFns';
@@ -226,6 +227,48 @@ export const {
 	writeGnssPosition,
 } = trackRecordingSlice.actions;
 
+/** Put a new part on the map, looking like the one it follows. */
+export const showNextPart =
+	(previousLineId: number, lineId: number): AppThunk =>
+	(dispatch, getState) => {
+		const { lineColors, lineRamps } = getState().lines;
+		if (lineColors[previousLineId]) {
+			dispatch(setLineColor({ lineId, color: lineColors[previousLineId] }));
+		}
+		if (lineRamps[previousLineId]) {
+			dispatch(setLineRamp({ lineId, rampKey: lineRamps[previousLineId] }));
+		}
+		dispatch(setLineSelected(lineId, true));
+	};
+
+/**
+ * The app may be killed after a new part was created and before it was stored
+ * as the recording's line.  Go on in that part then.  One which is older than
+ * this recording stays: the user chose to continue the line before it.
+ */
+const recoverNextPart =
+	(lineId: number): AppThunk<Promise<number>> =>
+	async (dispatch, getState) => {
+		const { recordingStartTime } = getState().trackRecording;
+		if (recordingStartTime == null) {
+			return lineId;
+		}
+		try {
+			const nextId = await queryNextPartLineId(lineId, recordingStartTime);
+			if (nextId == null) {
+				return lineId;
+			}
+			const track = await queryTrackByLineId(nextId);
+			dispatch(setActiveTrackId(track?.id ?? null));
+			dispatch(setActiveLineId(nextId));
+			dispatch(showNextPart(lineId, nextId));
+			return nextId;
+		} catch (err) {
+			logError('trackRecording/recoverNextPart', err);
+			return lineId;
+		}
+	};
+
 /**
  * One O(n) pass over the line's stored geometry to (re)initialize the
  * running distance — used by continue / resume.  Display-only head
@@ -239,12 +282,14 @@ const initRecordedDistanceFromGeometry =
 	async (dispatch, getState) => {
 		try {
 			const line = await queryLineGeom({ queryKey: ['lineGeom', lineId] });
+			const earlier = await queryRecordingPart(lineId);
 			const trk = getState().trackRecording;
 			if (trk.activeLineId !== lineId || trk.recordedDistanceM != null) {
 				return;
 			}
 			const coords = line?.geometry?.coordinates;
-			dispatch(setRecordedDistanceM(coords?.length ? haversineLineLength(coords) : 0));
+			const lengthM = coords?.length ? haversineLineLength(coords) : 0;
+			dispatch(setRecordedDistanceM((earlier?.before.distanceM ?? 0) + lengthM));
 		} catch (err) {
 			logError('trackRecording/initRecordedDistance', err);
 		}
@@ -331,12 +376,10 @@ export const continueRecording =
 			// another line) while the DB round-trip was in flight —
 			// resolving the stale track id now would clobber the current
 			// session's activeTrackId.
-			if (getState().trackRecording.activeLineId !== lineId) {
-				return;
-			}
-			if (existing?.id != null) {
+			const isStillActive = () => getState().trackRecording.activeLineId === lineId;
+			if (isStillActive() && existing?.id != null) {
 				dispatch(setActiveTrackId(existing.id));
-			} else {
+			} else if (isStillActive()) {
 				const trackResult = await createTrack({
 					line_id: lineId,
 					settings: {
@@ -345,10 +388,7 @@ export const continueRecording =
 						minPrecision: state.minPrecision,
 					},
 				});
-				if (getState().trackRecording.activeLineId !== lineId) {
-					return;
-				}
-				if (trackResult?.id != null) {
+				if (isStillActive() && trackResult?.id != null) {
 					dispatch(setActiveTrackId(trackResult.id));
 				}
 			}
@@ -358,7 +398,9 @@ export const continueRecording =
 		}
 
 		// Register the foreground task. Non-fatal.
-		await startRecordingTask();
+		if (getState().trackRecording.isRecording) {
+			await startRecordingTask();
+		}
 	};
 
 /**
@@ -403,13 +445,15 @@ export const confirmRecordingResume =
 			return false;
 		}
 
+		const lineId = await dispatch(recoverNextPart(activeLineId));
+
 		dispatch(setResumePending(true));
 		dispatch(setIsActive(true));
 		// Killed-and-restored recording: the runtime distance is gone —
 		// rebuild it from the stored geometry (activeLineId is already
 		// restored, so the init's guard passes).
 		dispatch(setRecordedDistanceM(null));
-		dispatch(initRecordedDistanceFromGeometry(activeLineId));
+		dispatch(initRecordedDistanceFromGeometry(lineId));
 
 		// Register the location foreground task now — the app is
 		// foreground here (the user just tapped Continue).  Starting it
@@ -420,6 +464,19 @@ export const confirmRecordingResume =
 		await startRecordingTask();
 		return true;
 	};
+
+/**
+ * The resume prompt's Discard button: stop the restored recording, at the end
+ * of its track.
+ */
+export const discardRecordingResume = (): AppThunk => async (dispatch, getState) => {
+	dispatch(setResumePromptPending(false));
+	const { activeLineId } = getState().trackRecording;
+	if (activeLineId != null) {
+		await dispatch(recoverNextPart(activeLineId));
+	}
+	await dispatch(stopRecording());
+};
 
 /**
  * Stop recording. Finalizes the track and unregisters the foreground

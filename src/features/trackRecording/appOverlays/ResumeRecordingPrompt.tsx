@@ -16,7 +16,7 @@ import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { ErrorToastContext } from '../../../components/ErrorToast/Context';
 import ensureLocationPermission from '../../../lib/locationPermission';
 import { selectResumePromptPending } from '../selectors';
-import { confirmRecordingResume, stopRecording } from '../slice';
+import { confirmRecordingResume, discardRecordingResume } from '../slice';
 
 /**
  * Shown once after startup when the app was killed while a recording was
@@ -55,7 +55,7 @@ const ResumeRecordingPrompt: FC = () => {
 	]);
 
 	const handleDiscard = useCallback(() => {
-		dispatch(stopRecording());
+		dispatch(discardRecordingResume());
 	}, [dispatch]);
 
 	// Plain outlined for both — the isDestructive/isSuccess presets pass a

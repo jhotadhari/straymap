@@ -2,7 +2,7 @@
  * Internal dependencies
  */
 import { deriveSpeedMps, haversineDistance } from '../../lib/formatting';
-import { TrackSummary } from './types';
+import { PartTotals, TrackSummary } from './types';
 
 export { deriveSpeedMps };
 
@@ -174,5 +174,45 @@ export const computeTrackSummary = (
 		pointCount: coords.length,
 		minElevation,
 		maxElevation,
+	};
+};
+
+const pickDefined = (pick: (...values: number[]) => number, ...values: (number | null)[]) => {
+	const defined = values.filter((value) => value != null);
+	return defined.length ? pick(...defined) : null;
+};
+
+/**
+ * The summary of a whole track: the one of its current part plus what the
+ * earlier parts add up to.
+ */
+export const withEarlierParts = (
+	summary: TrackSummary,
+	before: PartTotals | null | undefined
+): TrackSummary => {
+	if (!before) {
+		return summary;
+	}
+	const startTime = before.startTime ?? summary.startTime;
+	const { endTime } = summary;
+	const distanceM = before.distanceM + summary.distanceM;
+	const movingDurationMs = before.movingDurationMs + (summary.movingDurationMs ?? 0);
+	const totalDurationMs =
+		startTime != null && endTime != null ? Math.max(0, endTime - startTime) : null;
+	return {
+		startTime,
+		endTime,
+		totalDurationMs,
+		movingDurationMs,
+		pauseDurationMs:
+			totalDurationMs != null ? Math.max(0, totalDurationMs - movingDurationMs) : null,
+		distanceM,
+		avgSpeedMps: movingDurationMs > 0 ? distanceM / (movingDurationMs / 1000) : null,
+		maxSpeedMps: pickDefined(Math.max, before.maxSpeedMps, summary.maxSpeedMps),
+		ascentM: before.ascentM + summary.ascentM,
+		descentM: before.descentM + summary.descentM,
+		pointCount: before.pointCount + summary.pointCount,
+		minElevation: pickDefined(Math.min, before.minElevation, summary.minElevation),
+		maxElevation: pickDefined(Math.max, before.maxElevation, summary.maxElevation),
 	};
 };
