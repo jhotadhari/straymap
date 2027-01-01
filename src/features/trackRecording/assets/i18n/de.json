@@ -1,6 +1,6 @@
 {
-	"title": "Spuraufzeichnung",
-	"trackRecording": "Spuraufzeichnung",
+	"title": "Routenaufzeichnung",
+	"trackRecording": "Routenaufzeichnung",
 	"notRecording": "Keine Aufzeichnung",
 	"minDistance": "Mindestabstand [{{unit}}]",
 	"minTime": "Mindestzeit (s)",
@@ -23,7 +23,7 @@
 	"resume": "Fortsetzen",
 	"resumeDiscard": "Verwerfen",
 	"resumeLineMissing": "Die aufgezeichnete Route existiert nicht mehr. Aufnahme verworfen.",
-	"sectionTrackRecording": "Spuraufzeichnung",
+	"sectionTrackRecording": "Routenaufzeichnung",
 	"useDemAltitude": "DEM-Höhe verwenden",
 	"hintUseDemAltitude": "Bevorzugt Höhen aus DEM-Dateien statt GNSS-Höhe. Nutzt einen Cache — bei einem Cache-Fehltreffer wird die GNSS-Höhe verwendet, spätere Punkte nutzen die geladene Kachel. Erfordert ein DEM-Verzeichnis in den Karteneinstellungen.",
 	"stopConfirmBody": "Die aktuelle Aufnahme beenden?",

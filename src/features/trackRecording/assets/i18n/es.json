@@ -1,6 +1,6 @@
 {
-	"title": "Grabación de tracks",
-	"trackRecording": "Grabación de tracks",
+	"title": "Grabación de rutas",
+	"trackRecording": "Grabación de rutas",
 	"notRecording": "Sin grabar",
 	"minDistance": "Distancia mínima [{{unit}}]",
 	"minTime": "Tiempo mínimo (s)",
@@ -23,7 +23,7 @@
 	"resume": "Continuar",
 	"resumeDiscard": "Descartar",
 	"resumeLineMissing": "La ruta grabada ya no existe. Grabación descartada.",
-	"sectionTrackRecording": "Grabación de tracks",
+	"sectionTrackRecording": "Grabación de rutas",
 	"useDemAltitude": "Usar elevación DEM",
 	"hintUseDemAltitude": "Preferir elevación de archivos DEM sobre la altitud GNSS. Usa caché — si falla la caché se usa la altitud GNSS y los puntos posteriores usan el mosaico cargado. Requiere un directorio DEM en los ajustes del mapa.",
 	"stopConfirmBody": "¿Detener la grabación actual?",

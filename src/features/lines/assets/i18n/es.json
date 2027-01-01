@@ -180,7 +180,7 @@
 	"lineBusy": {
 		"any": "Esta ruta no se puede modificar porque está en uso.",
 		"routing": "Esta ruta no se puede modificar porque se está usando para navegación.",
-		"trackRecording": "Esta ruta no se puede modificar porque se está usando para la grabación de tracks."
+		"trackRecording": "Esta ruta no se puede modificar porque se está usando para la grabación de rutas."
 	},
 	"rowImportSource": "Origen de importación",
 	"rowImportSourceHint": "El archivo desde el que se importó esta ruta.",

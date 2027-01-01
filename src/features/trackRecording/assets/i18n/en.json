@@ -1,6 +1,6 @@
 {
-	"title": "Track recording",
-	"trackRecording": "Track recording",
+	"title": "Route recording",
+	"trackRecording": "Route recording",
 	"notRecording": "Not recording",
 	"minDistance": "Minimum distance [{{unit}}]",
 	"minTime": "Minimum time (s)",
@@ -23,7 +23,7 @@
 	"resume": "Continue",
 	"resumeDiscard": "Discard",
 	"resumeLineMissing": "The recorded route no longer exists. Recording discarded.",
-	"sectionTrackRecording": "Track recording",
+	"sectionTrackRecording": "Route recording",
 	"useDemAltitude": "Use DEM elevation",
 	"hintUseDemAltitude": "Prefer elevation from DEM files over GNSS altitude. Uses a cache — on a cache miss the point falls back to GNSS altitude and later points use the loaded tile. Requires a DEM directory in the map settings.",
 	"stopConfirmBody": "Stop the current recording?",

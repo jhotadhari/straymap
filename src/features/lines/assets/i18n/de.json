@@ -180,7 +180,7 @@
 	"lineBusy": {
 		"any": "Diese Route kann nicht geändert werden, weil sie gerade verwendet wird.",
 		"routing": "Diese Route kann nicht geändert werden, weil sie aktuell für die Navigation verwendet wird.",
-		"trackRecording": "Diese Route kann nicht geändert werden, weil sie aktuell für die Spuraufzeichnung verwendet wird."
+		"trackRecording": "Diese Route kann nicht geändert werden, weil sie aktuell für die Routenaufzeichnung verwendet wird."
 	},
 	"rowImportSource": "Importquelle",
 	"rowImportSourceHint": "Die Datei, aus der diese Route importiert wurde.",
