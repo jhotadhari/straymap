@@ -196,5 +196,18 @@
 	"tableErrorBoundary": "Beim Rendern der Tabelle ist ein Fehler aufgetreten.",
 	"tableErrorRetry": "Erneut versuchen",
 	"bottomDrawerChartButton": "Panel-Diagramm",
-	"openFullscreenChartButton": "Vollbild-Diagramm"
+	"openFullscreenChartButton": "Vollbild-Diagramm",
+	"a11y": {
+		"showOnMapX": "„%s“ auf der Karte anzeigen",
+		"removeFromMapX": "„%s“ von der Karte entfernen",
+		"changeColorOfX": "Farbe von „%s“ ändern",
+		"openRoutePlanning": "Routenplanung öffnen",
+		"centerOnRecording": "Karte auf Aufzeichnung zentrieren",
+		"invertSelection": "Auswahl umkehren",
+		"removeAllFilters": "Alle Filter entfernen",
+		"chooseMinDate": "Frühestes Datum wählen",
+		"chooseMaxDate": "Spätestes Datum wählen",
+		"clearMinDate": "Frühestes Datum löschen",
+		"clearMaxDate": "Spätestes Datum löschen"
+	}
 }

@@ -22,14 +22,31 @@ import { sharedStyles as appSharedStyles } from '../../../../sharedStyles';
 import { sharedStyles } from './sharedDeps';
 import { DateColumnFilter, getFilterKey } from '../../types';
 
-const EditIconAnchor = memo<{ onPress: () => void }>(({ onPress }) => (
-	<IconButtonHighlight
-		style={localStyles.editIcon}
-		icon="calendar-edit"
-		onPress={onPress}
-		size={20}
-	/>
-));
+const EditMinIconAnchor = memo<{ onPress: () => void }>(({ onPress }) => {
+	const { t } = useTranslation();
+	return (
+		<IconButtonHighlight
+			style={localStyles.editIcon}
+			icon="calendar-edit"
+			onPress={onPress}
+			size={20}
+			accessibilityLabel={t('lines.a11y.chooseMinDate')}
+		/>
+	);
+});
+
+const EditMaxIconAnchor = memo<{ onPress: () => void }>(({ onPress }) => {
+	const { t } = useTranslation();
+	return (
+		<IconButtonHighlight
+			style={localStyles.editIcon}
+			icon="calendar-edit"
+			onPress={onPress}
+			size={20}
+			accessibilityLabel={t('lines.a11y.chooseMaxDate')}
+		/>
+	);
+});
 
 const dateToString = (d: Date | undefined, opts?: { endOfDay?: boolean }): string | undefined => {
 	if (!d) {
@@ -152,6 +169,7 @@ const FilterDateModal: FC<{
 								style={localStyles.iconDelete}
 								icon="delete-outline"
 								onPress={handleClearMin}
+								accessibilityLabel={t('lines.a11y.clearMinDate')}
 								size={20}
 							/>
 						)}
@@ -160,7 +178,7 @@ const FilterDateModal: FC<{
 							onUpdate={setMinDate}
 							format={dateTimeFormat}
 							locale={locale}
-							anchor={EditIconAnchor}
+							anchor={EditMinIconAnchor}
 							onBeforeOpen={minDate ? undefined : handleMinNow}
 						/>
 					</View>
@@ -184,6 +202,7 @@ const FilterDateModal: FC<{
 								style={localStyles.iconDelete}
 								icon="delete-outline"
 								onPress={handleClearMax}
+								accessibilityLabel={t('lines.a11y.clearMaxDate')}
 								size={20}
 							/>
 						)}
@@ -192,7 +211,7 @@ const FilterDateModal: FC<{
 							onUpdate={setMaxDate}
 							format={dateTimeFormat}
 							locale={locale}
-							anchor={EditIconAnchor}
+							anchor={EditMaxIconAnchor}
 							onBeforeOpen={maxDate ? undefined : handleMaxNow}
 						/>
 					</View>

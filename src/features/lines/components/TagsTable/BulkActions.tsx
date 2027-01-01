@@ -2,6 +2,7 @@
  * External dependencies
  */
 import { FC, Fragment, useContext, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Internal dependencies
@@ -11,6 +12,7 @@ import useTagBulkActions from './useBulkActions';
 import { FooterContext } from './Context';
 
 const TagBulkActions: FC = () => {
+	const { t } = useTranslation();
 	const { checkedIds } = useContext(FooterContext);
 
 	const actions = useTagBulkActions();
@@ -36,6 +38,7 @@ const TagBulkActions: FC = () => {
 			<ButtonHighlightMenuControl
 				options={actionList}
 				anchorIconNested="square-edit-outline"
+				accessibilityLabel={t('lines.bulkActions')}
 				compact
 				buttonPropsProps={buttonPropsProps}
 			/>

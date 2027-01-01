@@ -196,5 +196,18 @@
 	"tableErrorBoundary": "Something went wrong while rendering the table.",
 	"tableErrorRetry": "Retry",
 	"bottomDrawerChartButton": "Bottom drawer chart",
-	"openFullscreenChartButton": "Fullscreen chart"
+	"openFullscreenChartButton": "Fullscreen chart",
+	"a11y": {
+		"showOnMapX": "Show \"%s\" on map",
+		"removeFromMapX": "Remove \"%s\" from map",
+		"changeColorOfX": "Change color of \"%s\"",
+		"openRoutePlanning": "Open route planning",
+		"centerOnRecording": "Center map on recording",
+		"invertSelection": "Invert selection",
+		"removeAllFilters": "Remove all filters",
+		"chooseMinDate": "Choose minimum date",
+		"chooseMaxDate": "Choose maximum date",
+		"clearMinDate": "Clear minimum date",
+		"clearMaxDate": "Clear maximum date"
+	}
 }

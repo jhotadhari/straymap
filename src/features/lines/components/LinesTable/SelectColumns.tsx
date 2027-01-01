@@ -4,6 +4,7 @@
 import { FC, Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { sprintf } from 'sprintf-js';
 import Sortable, { DragStartParams, SortableFlexDragEndParams } from 'react-native-sortables';
 
 /**
@@ -61,6 +62,10 @@ const DraggableItem: FC<{
 				{...buttonPropsText}
 				compact={true}
 				onPress={toggleColumnVisible}
+				accessibilityLabel={sprintf(
+					t(isColumnVisible ? 'a11y.hideX' : 'a11y.showX'),
+					t(`lines.columns.${column.key}`)
+				)}
 			>
 				<Icon
 					source={isColumnVisible ? 'eye-outline' : 'eye-off-outline'}
@@ -135,6 +140,7 @@ const SelectColumns: FC<{}> = ({}) => {
 				icon="view-column-outline"
 				size={20}
 				onPress={handleOpenModal}
+				accessibilityLabel={t('lines.selectColumns')}
 				mode="outlined"
 			/>
 
