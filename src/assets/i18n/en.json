@@ -1,6 +1,6 @@
 {
 	"errorGeneric": "Error: %s",
-	"selectFile": "Select File",
+	"selectFile": "Select file",
 	"file": "File",
 	"sizePx": "Size [px]",
 	"filesIn": "Files %s in",
@@ -35,8 +35,8 @@
 	"coordsOrder": "Coordinate order",
 	"coordsPadLat": "Pad latitude",
 	"coordsPadLng": "Pad longitude",
-	"lat_lng": "Latitude, Longitude",
-	"lng_lat": "Longitude, Latitude",
+	"lat_lng": "Latitude, longitude",
+	"lng_lat": "Longitude, latitude",
 	"lat": "Latitude",
 	"lng": "Longitude",
 	"east": "East",
@@ -46,9 +46,9 @@
 	"distance": "distance",
 	"speed": "speed",
 	"heightDepth": "height/depth",
-	"dd": "Decimal Degrees (D.D°)",
-	"dmm": "Decimal Minutes (D° M.M')",
-	"dms": "Degrees Minutes Seconds (D° M' S\")",
+	"dd": "Decimal degrees (D.D°)",
+	"dmm": "Decimal minutes (D° M.M')",
+	"dms": "Degrees minutes seconds (D° M' S\")",
 	"metric": "Metric",
 	"imperial": "Imperial",
 	"nautical": "Nautical",
@@ -63,15 +63,15 @@
 	"success": "Success",
 	"mapElevationAtPoint": "Elevation: %sm at (%s, %s)",
 	"mapElevationNoData": "No elevation data available for this location.",
-	"moreInformation": "More Information",
+	"moreInformation": "More information",
 	"downloads": "Downloads",
 	"renderThemeDownloads": "Render theme downloads",
 	"demDownloads": "DEM downloads",
 	"public": "Public",
 	"private": "Private",
 	"map": {
-		"demDir": "DEM Directory",
-		"selectDemDir": "Select App DEM Directory"
+		"demDir": "DEM directory",
+		"selectDemDir": "Select app DEM directory"
 	},
 	"selectedNone": "Nothing selected",
 	"hint": {
@@ -84,7 +84,7 @@
 			"demOnly3Sec": "Currently, only elevation models with a resolution of 3 arc seconds are supported."
 		},
 		"link": {
-			"digitalEleData": "Digital Elevation Data",
+			"digitalEleData": "Digital elevation data",
 			"digitalEleDataCoverage": "Easiest way to download elevation data in hgt format at 3 arc second resolution"
 		}
 	},

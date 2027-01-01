@@ -1,6 +1,6 @@
 {
-	"title": "Gravação de Trilha",
-	"trackRecording": "Gravação de Trilha",
+	"title": "Gravação de trilha",
+	"trackRecording": "Gravação de trilha",
 	"notRecording": "Sem gravação",
 	"minDistance": "Distância mínima [{{unit}}]",
 	"minTime": "Tempo mínimo (s)",
@@ -23,7 +23,7 @@
 	"resume": "Continuar",
 	"resumeDiscard": "Descartar",
 	"resumeLineMissing": "A rota gravada já não existe. Gravação descartada.",
-	"sectionTrackRecording": "GRAVAÇÃO DE TRILHA",
+	"sectionTrackRecording": "Gravação de trilha",
 	"useDemAltitude": "Usar elevação DEM",
 	"hintUseDemAltitude": "Preferir elevação de ficheiros DEM em vez da altitude GNSS. Usa cache — se a cache falhar, usa-se a altitude GNSS e os pontos seguintes usam o mosaico carregado. Requer um diretório DEM nas definições do mapa.",
 	"stopConfirmBody": "Parar a gravação atual?",

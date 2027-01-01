@@ -3,7 +3,7 @@
 	"license": "Licença",
 	"readmeSections": {
 		"codeEcosystem": {
-			"title": "Straymap Code Ecosystem",
+			"title": "Straymap code ecosystem",
 			"body": "Os componentes principais do Straymap são publicados como pacotes independentes e reutilizáveis — qualquer pessoa pode usá-los nos seus próprios projetos.\n\n- [react-native-mapsforge-vtm](https://github.com/jhotadhari/react-native-mapsforge-vtm) — Wrapper React Native para o motor de renderização de mapas vtm do mapsforge\n- [react-native-mapsforge-vtm-ext-path-color-ramp](https://github.com/jhotadhari/react-native-mapsforge-vtm-ext-path-color-ramp) — Extensão para estilização de gradiente de cor em caminhos de mapa\n- [react-native-brouter](https://github.com/jhotadhari/react-native-brouter) — Wrapper React Native para o motor de roteamento offline BRouter\n- [@jhotadhari/release-kit](https://github.com/jhotadhari/release-kit) — Kit de automação de lançamentos\n- [react-native-hardwarekey-event](https://github.com/jhotadhari/react-native-hardwarekey-event) — Tratamento de eventos de teclas de hardware para React Native\n"
 		},
 		"contribution": {
@@ -19,7 +19,7 @@
 			"body": "Straymap é gratuito, sem fins comerciais ou lucrativos. Se você pode pagar por ele, sinta-se livre para fazê-lo. Caso contrário, apenas use.\n\n[![liberapay](https://liberapay.com/assets/widgets/donate.svg)](https://liberapay.com/jhotadhari/donate)\n[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/H2H3162PAG)\n"
 		},
 		"freeSoftware": {
-			"title": "Software Livre",
+			"title": "Software livre",
 			"body": "Straymap é [Software Livre](https://www.gnu.org/philosophy/free-sw.en.html) ([código fonte](https://github.com/jhotadhari/straymap)):\n\n> \"Software Livre\" significa que **as pessoas usuárias têm a liberdade de executar, copiar, distribuir, estudar, mudar e melhorar o software**. É uma questão de liberdade, não de preço.\n"
 		},
 		"privacy": {
