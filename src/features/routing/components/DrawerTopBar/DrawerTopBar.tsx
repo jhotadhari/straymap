@@ -144,6 +144,7 @@ const DrawerTopBar: FC = () => {
 								{...buttonPropsLine}
 								onPress={handleEditPress}
 								compact={true}
+								accessibilityLabel={t('lines.line')}
 							>
 								<IconCustom
 									name="route_cog"

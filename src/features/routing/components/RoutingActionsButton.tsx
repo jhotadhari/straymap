@@ -77,6 +77,7 @@ const RoutingActionsButton: FC<{
 				{...buttonProps}
 				compact={compact}
 				onPress={handleAnchorPress}
+				accessibilityLabel={t('routing.a11y.routeActions')}
 			>
 				<Icon
 					source="menu"

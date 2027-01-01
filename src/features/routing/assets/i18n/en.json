@@ -56,5 +56,8 @@
 	"linkBrouterCommunityProfiles": "Community profiles (bike & hike)",
 	"customProfile": "Custom profile",
 	"setLineWidth": "Set line width",
-	"lineWidthDefaultSuffix": "(default)"
+	"lineWidthDefaultSuffix": "(default)",
+	"a11y": {
+		"routeActions": "Route actions"
+	}
 }
