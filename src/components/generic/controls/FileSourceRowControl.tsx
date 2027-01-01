@@ -622,14 +622,12 @@ const FileSourceRowControl: FC<{
 
 const styles = StyleSheet.create({
 	optionsByPathWrapper: { marginBottom: 18 },
-	okButton: { marginTop: 10, marginBottom: 40 },
 	actionsRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 8,
 		flexWrap: 'wrap',
 	},
-	triggerButton: { marginTop: 3 },
 });
 
 export default FileSourceRowControl;

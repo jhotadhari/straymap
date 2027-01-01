@@ -18,6 +18,8 @@ import { useButtonProps } from '../../../compose/useButtonProps';
  * Extracted to a single source of truth — each table's sharedDeps.ts
  * re-exports this so consumers continue to import from './sharedDeps'.
  */
+// Used by the tables which import it, which the rule can't see.
+/* eslint-disable react-native/no-unused-styles */
 export const tableStyles = StyleSheet.create({
 	cell: {
 		flexDirection: 'row',
@@ -72,6 +74,7 @@ export const tableStyles = StyleSheet.create({
 		height: '100%',
 	},
 });
+/* eslint-enable react-native/no-unused-styles */
 
 const LONG_PRESS_DEFAULT_DELAY = 500;
 

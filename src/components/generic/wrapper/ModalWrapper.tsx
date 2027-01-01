@@ -42,10 +42,6 @@ import useKeyboardShown from '../../../compose/useKeyboardShown';
 
 const styles = StyleSheet.create({
 	flex1: { flex: 1 },
-	centerContent: {
-		justifyContent: 'center',
-		alignItems: 'center',
-	},
 	headerRow: {
 		flexDirection: 'row',
 		alignItems: 'center',

@@ -66,7 +66,6 @@ const InfoWrapper = ({
 
 const styles = StyleSheet.create({
 	infoWrapper: { marginTop: 20, marginBottom: 20 },
-	okButton: { marginTop: 20, marginBottom: 40 },
 });
 
 export default InfoWrapper;
