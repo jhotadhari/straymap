@@ -106,7 +106,7 @@ was an explicit decision, not an oversight.
   on-device app, but worth tightening if either field starts being fed by anything other than
   direct user typing (e.g. an import feature).
 - **Foreign keys on `tags_to_lines` have `ON DELETE cascade`** at the schema level, but this may
-  not be enforced at runtime (see *Orphaned rows on delete*). Other foreign keys (e.g. `routing_points`
+  not be enforced at runtime (see _Orphaned rows on delete_). Other foreign keys (e.g. `routing_points`
   → `routes`, `lines` → `routes` on the `line_id` FK in `routing_points`) use `ON DELETE no
 action` / `ON DELETE set null`, so orphaned rows are still possible there and the app is
   expected to clean up manually.
