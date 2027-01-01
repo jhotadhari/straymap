@@ -58,6 +58,7 @@
 	"setLineWidth": "Establecer ancho de línea",
 	"lineWidthDefaultSuffix": "(predeterminado)",
 	"a11y": {
-		"routeActions": "Acciones de ruta"
+		"routeActions": "Acciones de ruta",
+		"editRoute": "Editar ruta"
 	}
 }
