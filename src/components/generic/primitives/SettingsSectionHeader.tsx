@@ -6,7 +6,7 @@ import { StyleSheet, TextStyle } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 
 /**
- * Uppercase, muted section heading rendered above each settings group —
+ * Muted section heading rendered above each settings group —
  * the flat list equivalent of the Material 3 grouped-list look.
  */
 const SettingsSectionHeader: FC<{ title: string; first?: boolean; style?: TextStyle }> = ({
@@ -36,7 +36,6 @@ const styles = StyleSheet.create({
 		fontSize: 12,
 		fontWeight: '600',
 		letterSpacing: 1,
-		textTransform: 'uppercase',
 		marginTop: 24,
 		marginBottom: 8,
 	},

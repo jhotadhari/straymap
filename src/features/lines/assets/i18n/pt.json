@@ -160,7 +160,7 @@
 		"imported": "Etiqueta do sistema: atribuída automaticamente a rotas importadas.",
 		"routing": "Etiqueta do sistema: atribuída automaticamente pelo modo de planejamento de rota."
 	},
-	"tagBadgeMode": "Estilo do crachá",
+	"tagBadgeMode": "Estilo de tag",
 	"tagBadgeModeContained": "Preenchido",
 	"tagBadgeModeOutlined": "Contornado",
 	"addToMap": "Adicionar ao mapa",
