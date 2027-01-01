@@ -81,8 +81,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Removed
 
-- Online map sources: the Google sources are gone. A layer that still has a
-  Google address keeps it and shows as "custom".
+- Online map sources: the Google and Esri sources are gone. A layer that still
+  has one of their addresses keeps it and shows as "custom".
 
 ### Fixed
 
