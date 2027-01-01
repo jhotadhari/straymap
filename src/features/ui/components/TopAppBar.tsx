@@ -27,7 +27,7 @@ const TopAppBarMenu: FC<{ handleMenuPress?: () => void }> = ({ handleMenuPress }
 			style={styles.button}
 			underlayColor={theme.colors.elevation.level3}
 			onPress={handleMenuPress}
-			accessibilityLabel={handleMenuPress ? t('ui.items.settings') : undefined}
+			accessibilityLabel={handleMenuPress ? t('ui.a11y.menu') : undefined}
 		>
 			<View>
 				<Icon

@@ -46,6 +46,7 @@
 		"location": "Location"
 	},
 	"a11y": {
-		"back": "Back"
+		"back": "Back",
+		"menu": "Menu"
 	}
 }

@@ -46,6 +46,7 @@
 		"location": "Standort"
 	},
 	"a11y": {
-		"back": "Zurück"
+		"back": "Zurück",
+		"menu": "Menü"
 	}
 }
