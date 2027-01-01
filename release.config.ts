@@ -26,4 +26,16 @@ export default {
 		lint: false,
 		test: false,
 	},
+	// For `release-kit prune-assets`, the last step of .github/workflows/release.yml
+	pruneAssets: {
+		types: [
+			{ name: 'apk', match: /\.apk$/ },
+			{
+				// Only for uploading to a store, nobody can install it: the newest is enough.
+				name: 'aab',
+				match: /\.aab$/,
+				keep: { newest: 1, minors: 0, previousMajor: false, days: 0 },
+			},
+		],
+	},
 };
