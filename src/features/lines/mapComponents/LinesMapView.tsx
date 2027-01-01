@@ -35,11 +35,7 @@ import useSimplificationTolerance from '../hooks/useSimplificationTolerance';
 import { PALETTE_COLORS } from '../../../constants';
 import { linesLayerRegistry } from '../layerRegistry';
 
-const RAMP_STROKE_WIDTH = 6;
-
 const FALLBACK_COLOR = PALETTE_COLORS[0].bg;
-
-const paintPathRamp: PathPaint = { strokeWidth: RAMP_STROKE_WIDTH };
 
 /**
  * Renders a single line as a LayerPathColorRamp using the slope metric
@@ -50,6 +46,9 @@ const LineColorRampPath: FC<{
 	lineId: number;
 	colorRamp: ColorRamp;
 }> = memo(({ lineId, colorRamp }) => {
+	const lineWidth = useAppSelector(selectLineWidth);
+	const paintPathRamp = useMemo<PathPaint>(() => ({ strokeWidth: lineWidth }), [lineWidth]);
+
 	const { data: coordinates } = useQuery({
 		queryKey: ['linePathCoords', lineId],
 		queryFn: queryLinePathCoords,

@@ -66,6 +66,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Lines: a line colored by slope has the line width from the settings, like lines
+  with one color. It was always 6.
 - Recording: continuing right after a pause no longer stops the recording in the
   background. The rest of the track was missing then.
 - Dashboard: after an update from 0.5.1, the widget for recording statistics is
