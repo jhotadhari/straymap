@@ -17,6 +17,8 @@ import { useAppSelector } from '../../../../store/hooks';
 import { selectUnitPrefs } from '../../../general/selectors';
 import { UnitPref } from '../../../general/types';
 import { LineTrackPointsStats } from '../../../trackRecording/db/queryFns';
+import { LineStats as LineStatsType } from '../../types';
+import { aggregateLineStats } from './sharedDeps';
 
 /**
  * Aggregated tracking (track_points) stats across the lines that have
@@ -126,14 +128,17 @@ export interface MetadataStatsSectionData {
 
 /**
  * Aggregate one metadata source into a section's data (shared by the
- * recording and the imported sections).  Avg speed is the aggregated
- * geometry length over the aggregated moving time.
+ * recording and the imported sections).  Avg speed is the geometry length
+ * over the moving time, both of only the lines which have entries.
  */
 export const buildTrackingStatsSection = (
 	entries: { lineId: number; stats: LineTrackPointsStats }[],
 	totalCount: number,
-	geometryLengthM: number
+	lines: { id: number; stats?: LineStatsType }[]
 ): Omit<MetadataStatsSectionData, 'headingKey' | 'partialKey'> => {
+	const coveredIds = new Set(entries.map((entry) => entry.lineId));
+	const geometryLengthM =
+		aggregateLineStats(lines.filter((line) => coveredIds.has(line.id))).length ?? 0;
 	const {
 		values,
 		coveredCount,
