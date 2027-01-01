@@ -24,7 +24,7 @@ export const sharedStyles = StyleSheet.create({
 	},
 	controlIcon: {
 		marginStart: 7,
-		marginRight: -7,
+		marginEnd: -7,
 		justifyContent: 'center',
 	},
 	modal: {

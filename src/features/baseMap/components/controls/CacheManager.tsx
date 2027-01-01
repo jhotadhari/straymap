@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
 	},
 	cacheLabel: {
 		marginStart: 16,
-		marginRight: -16,
+		marginEnd: -16,
 	},
 	cacheHeader: {
 		paddingEnd: 12,
