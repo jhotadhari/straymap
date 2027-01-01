@@ -2,9 +2,11 @@
  * Internal dependencies
  */
 import {
+	getSourceZoomMax,
 	sourceOptions,
 	sourceUrlsByCoverage,
 } from '../components/controls/layers/LayerControlOnlineRasterXYZ';
+import { defaults } from '../defaults';
 
 const withUrl = sourceOptions.filter(({ url }) => !!url);
 const national = withUrl.filter(({ national }) => national);
@@ -20,6 +22,18 @@ describe('online raster sources', () => {
 			expect(url).toMatch(/\{X\}/);
 			expect(url).toMatch(/\{Y\}/);
 		});
+	});
+
+	it('sets the zoom max of a picked source: its own, else the default, custom keeps', () => {
+		const defaultZoomMax = defaults.layerConfigOptions['online-raster-xyz'].zoomMax;
+		expect(getSourceZoomMax('USGSImagery')).toBe(16);
+		expect(getSourceZoomMax('IGNOrthophotos')).toBe(19);
+		expect(getSourceZoomMax('PNOAOrthophotos')).toBe(19);
+		expect(getSourceZoomMax('EOXSentinel2Cloudless2016')).toBe(14);
+		expect(getSourceZoomMax('EsriWorldImagery')).toBe(defaultZoomMax);
+		expect(getSourceZoomMax('OpenStreetMap')).toBe(defaultZoomMax);
+		expect(getSourceZoomMax('custom')).toBeUndefined();
+		expect(getSourceZoomMax('unknown')).toBeUndefined();
 	});
 
 	it('has no Google sources any more', () => {

@@ -22,7 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   2016 (world), and aerial photos of the USGS (US), IGN (France), PNOA (Spain),
   basemap.at (Austria), SWISSIMAGE (Switzerland) and PDOK (Netherlands). The
   national ones show only a part of the world, so the hint "no map covers the
-  whole world" still appears for them.
+  whole world" still appears for them. Picking a source sets the layer's max
+  zoom to the highest level the provider has (USGS 16, EOX 14, IGN and PNOA 19).
 - For developers: a test build (Gradle property `straymapTestCommands`) takes
   commands from the computer, to move the camera and play camera flights. A
   normal build doesn't contain this.
@@ -77,6 +78,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Lines: with thousands of lines on the map, the app reacts faster, and lines show
   up sooner when the map is moved.
 - Tags browser: the icons in the rows are as large as in the routes browser.
+### Removed
+
 - Online map sources: the Google sources are gone. A layer that still has a
   Google address keeps it and shows as "custom".
 

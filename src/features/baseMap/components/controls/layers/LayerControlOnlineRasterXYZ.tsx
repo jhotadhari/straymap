@@ -46,6 +46,8 @@ interface SourceOption extends OptionBase {
 	Attribution?: () => ReactElement;
 	/** Covers one country or region only, not the whole world. */
 	national?: true;
+	/** Highest zoom level the provider has tiles for. Only where known; else the default. */
+	maxZoom?: number;
 }
 
 /** The credit of a source, as the provider asks for it, linking the provider. */
@@ -208,15 +210,19 @@ export const sourceOptions: SourceOption[] = [
 		Attribution: () => (
 			<AttributionLink url="https://cloudless.eox.at">
 				EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified
-				Copernicus Sentinel data 2016 & 2017)
+				Copernicus Sentinel data 2016 & 2017). Licence: CC BY 4.0
 			</AttributionLink>
 		),
+		// Zoom levels 0 to 14 in EPSG:3857, per the provider's documentation.
+		maxZoom: 14,
 	},
 	{
 		key: 'USGSImagery',
 		label: 'USGS Imagery (US)',
 		url: 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{Z}/{Y}/{X}',
 		national: true,
+		// Tiles up to level 16 (17 is not found).
+		maxZoom: 16,
 		Attribution: () => (
 			<AttributionLink url="https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map">
 				Map services and data available from U.S. Geological Survey, National Geospatial
@@ -229,6 +235,8 @@ export const sourceOptions: SourceOption[] = [
 		label: 'IGN Orthophotos (France)',
 		url: 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={Z}&TILEROW={Y}&TILECOL={X}&FORMAT=image/jpeg',
 		national: true,
+		// The matrix set PM_0_19 of the capabilities.
+		maxZoom: 19,
 		Attribution: () => (
 			<AttributionLink url="https://geoservices.ign.fr/cgu-licences">
 				Source: IGN, Open Licence 2.0 (Etalab)
@@ -240,6 +248,8 @@ export const sourceOptions: SourceOption[] = [
 		label: 'PNOA Orthophotos (Spain)',
 		url: 'https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&tilematrix={Z}&tilerow={Y}&tilecol={X}&format=image/jpeg',
 		national: true,
+		// Tiles are generated up to level 19, per the provider's product page.
+		maxZoom: 19,
 		Attribution: () => (
 			<AttributionLink url="https://pnoa.ign.es">
 				PNOA cedido por © Instituto Geográfico Nacional de España (CC BY 4.0)
@@ -287,6 +297,18 @@ export const sourceOptions: SourceOption[] = [
 export const sourceUrlsByCoverage: KnownOnlineUrls = {
 	world: sourceOptions.flatMap(({ url, national }) => (url && !national ? [url] : [])),
 	national: sourceOptions.flatMap(({ url, national }) => (url && national ? [url] : [])),
+};
+
+/**
+ * The zoomMax a layer gets when the user picks this source: its own maximum,
+ * else the default. Undefined for a preset without URL (custom): the user's value stays.
+ */
+export const getSourceZoomMax = (key: string): number | undefined => {
+	const source = sourceOptions.find((opt) => opt.key === key);
+	if (!source?.url) {
+		return undefined;
+	}
+	return source.maxZoom ?? defaults.layerConfigOptions['online-raster-xyz'].zoomMax;
 };
 
 const SourceRowControl = memo<{}>(() => {
@@ -394,6 +416,34 @@ const SourceRowControl = memo<{}>(() => {
 
 	const urlInputTheme = useTextInputTheme();
 
+	// Only a pick changes the zoom max. Opening the dialog must keep the saved one.
+	const handleSourcePick = useCallback(
+		(key: string) => {
+			if (key === selectedOpt) {
+				return;
+			}
+			setSelectedOpt(key);
+			const zoomMax = getSourceZoomMax(key);
+			if (zoomMax === undefined) {
+				return;
+			}
+			dispatch(
+				setLayerTemp(
+					(layerTemp) =>
+						layerTemp &&
+						({
+							...layerTemp,
+							options: {
+								...layerTemp.options,
+								zoomMax,
+							},
+						} as LayerConfig)
+				)
+			);
+		},
+		[selectedOpt, dispatch]
+	);
+
 	return (
 		<InfoLabelRow
 			label={t('baseMap.source')}
@@ -432,7 +482,7 @@ const SourceRowControl = memo<{}>(() => {
 			<ButtonHighlightMenuControl
 				options={sourceOptions}
 				value={selectedOpt}
-				setValue={setSelectedOpt}
+				setValue={handleSourcePick}
 				anchorIcon={warningIcon}
 				anchorLabel={t(
 					get(
