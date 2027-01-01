@@ -66,6 +66,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Memory: the map's memory is really freed in the background, after the set
+  time while recording and when Android reports low memory. Both did nothing
+  before. The switch "Prune map caches in background" now counts without a
+  recording, too.
 - Recording: continuing right after a pause no longer stops the recording in the
   background. The rest of the track was missing then.
 - Dashboard: after an update from 0.5.1, the widget for recording statistics is

@@ -24,6 +24,8 @@ public class ReactNativePackage extends BaseReactPackage {
             return new BackgroundTaskModule(reactContext);
         } else if (name.equals(DownloadModule.NAME)) {
             return new DownloadModule(reactContext);
+        } else if (name.equals(BackgroundMemoryModule.NAME)) {
+            return new BackgroundMemoryModule(reactContext);
         } else {
             return null;
         }
@@ -76,6 +78,17 @@ public class ReactNativePackage extends BaseReactPackage {
                 new ReactModuleInfo(
                     DownloadModule.NAME,
                     DownloadModule.NAME,
+                    false, // canOverrideExistingModule
+                    false, // needsEagerInit
+                    false, // isCxxModule
+                    true   // isTurboModule
+                )
+            );
+            moduleInfos.put(
+                BackgroundMemoryModule.NAME,
+                new ReactModuleInfo(
+                    BackgroundMemoryModule.NAME,
+                    BackgroundMemoryModule.NAME,
                     false, // canOverrideExistingModule
                     false, // needsEagerInit
                     false, // isCxxModule

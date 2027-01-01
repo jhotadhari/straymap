@@ -389,6 +389,12 @@ jest.mock('./src/specs/NativeBackgroundTaskModule', () => ({
 	},
 }));
 
+// BackgroundMemoryModule — TurboModule spec not registered in Jest
+jest.mock('./src/specs/NativeBackgroundMemoryModule', () => ({
+	__esModule: true,
+	default: { startTimer: jest.fn(), cancelTimer: jest.fn() },
+}));
+
 // DownloadModule — TurboModule spec not registered in Jest
 jest.mock('./src/specs/NativeDownloadModule', () => ({
 	__esModule: true,
