@@ -6,6 +6,11 @@ import { TextStyle } from 'react-native';
 import { ComposedGesture, GestureType } from 'react-native-gesture-handler';
 import { SharedValue } from 'react-native-reanimated';
 
+/**
+ * Internal dependencies
+ */
+import type { RootState } from '../../store/store';
+
 export type DrawerSide = 'left' | 'right' | 'available';
 
 export type DrawerState = {
@@ -23,6 +28,8 @@ export interface DrawerPanel {
 	key?: string;
 	label?: string;
 	iconSource?: string;
+	/** Whether something of this panel is going on: its handle's icon gets the active color. */
+	selectIsActive?: (state: RootState) => boolean;
 	DisplayComponentScroll?: ElementType<{
 		scrollEnabled: boolean;
 		setScrollEnabled: Dispatch<SetStateAction<boolean>>;

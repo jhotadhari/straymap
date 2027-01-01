@@ -16,6 +16,9 @@ import { featureRegistry } from '../../FeatureRegistry';
 import DrawerContext from '../DrawerContext';
 import { DrawerPanel } from '../types';
 import { DRAWER_HANDLE_SIZE, DRAWER_ICON_SIZE } from '../constants';
+import { useAppSelector } from '../../../store/hooks';
+
+const selectNever = () => false;
 
 const DrawerHandle = ({
 	itemKey,
@@ -52,12 +55,15 @@ const DrawerHandle = ({
 
 	const isSelected = itemKey && itemKey === selectedItemKey;
 
+	const isActive = useAppSelector(drawerItem?.selectIsActive ?? selectNever);
+
 	const panelLabel = drawerItem?.label;
 
 	// Dark lines with a light edge, visible in front of light maps and dark space.
 	const lineColor = theme.dark ? theme.colors.background : theme.colors.onBackground;
 	const edgeColor = theme.dark ? theme.colors.onBackground : theme.colors.background;
-	const color = isSelected ? theme.colors.onBackground : lineColor;
+	const normalColor = isSelected ? theme.colors.onBackground : lineColor;
+	const color = isActive ? (get(theme.colors, 'active') as unknown as string) : normalColor;
 
 	const containerStyle: ViewProps['style'] = useMemo(
 		() => ({

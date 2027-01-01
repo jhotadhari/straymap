@@ -36,6 +36,13 @@ const themes: { [value: string]: ThemePropExtended } = {
 	black: BlackTheme,
 };
 
+/**
+ * Icon of a side drawer handle while something of its panel is going on. The same in every theme:
+ * at least 3:1 against the light and the dark background and against the normal icon colors, and
+ * not red, which is for recording.
+ */
+const colorActive = 'rgb(25, 118, 210)';
+
 // Loop themes, apply custom colors
 Object.keys(themes).forEach((key: string) => {
 	// Custom colors
@@ -58,6 +65,7 @@ Object.keys(themes).forEach((key: string) => {
 	set(themes[key], 'colors', {
 		...themes[key].colors,
 		...colorSuccess,
+		active: colorActive,
 	});
 });
 
