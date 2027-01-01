@@ -34,6 +34,9 @@ import { AppContext } from '../../../Context';
 import { MODAL_WIDTH_FACTOR, MODAL_PADDING, OPACITY_DISABLED } from '../../../constants';
 import { sharedStyles } from '../../../sharedStyles';
 import useKeyboardShown from '../../../compose/useKeyboardShown';
+import { getHitSlop } from '../primitives/hitSlop';
+
+const BACK_ICON_SIZE = 25;
 
 const styles = StyleSheet.create({
 	flex1: { flex: 1 },
@@ -55,6 +58,8 @@ const styles = StyleSheet.create({
 	contentInner: { paddingBottom: 6 * 8 },
 	contentContainerScroll: { flexGrow: 1 },
 });
+
+const backButtonHitSlop = getHitSlop(BACK_ICON_SIZE + 2 * styles.backButton.padding);
 
 const ModalWrapper: FC<{
 	children?: ReactNode;
@@ -269,11 +274,12 @@ const ModalWrapper: FC<{
 											underlayColor={theme.colors.elevation.level3}
 											style={styleBackButton}
 											onPress={handleDismiss}
+											hitSlop={backButtonHitSlop}
 											disabled={dismissDisabled}
 										>
 											<Icon
 												source="arrow-left"
-												size={25}
+												size={BACK_ICON_SIZE}
 											/>
 										</TouchableHighlight>
 									)}
