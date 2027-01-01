@@ -442,11 +442,12 @@ meaningless without Z.
 Non-system selected lines with a registered colour ramp are excluded
 from the solid `LayerPath` batch and rendered as `LayerPathColorRamp`
 via the memoized `LineColorRampPath` subcomponent (slope metric,
-`calculateSlope` + `usePathColorRamp`, `strokeWidth` 6 — matching the
-routing ramp). Geometry comes from the per-line `['linePathCoords',
-lineId]` query (turf-simplified at fixed tolerance 0.00004, Z-preserving,
-cache-shared with the chart feature), not from `lineGeomsBatch` — the
-zoom-dependent DB simplification would drop Z and re-trigger slow ramp
+`calculateSlope` + `usePathColorRamp`, `strokeWidth` from
+`selectLineWidth`, like the solid lines). Geometry comes from the
+per-line `['linePathCoords', lineId]` query (turf-simplified at fixed
+tolerance 0.00004, Z-preserving, cache-shared with the chart feature),
+not from `lineGeomsBatch` — the zoom-dependent DB simplification would
+drop Z and re-trigger slow ramp
 re-renders. Uuids still register in `linesLayerRegistry`, so context-menu
 hit resolution works unchanged. System lines with a ramp (the routing
 line) render themselves — their declaration only drives the list legend.
