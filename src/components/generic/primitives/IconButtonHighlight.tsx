@@ -10,9 +10,18 @@ import { GestureResponderEvent, StyleSheet, ViewStyle } from 'react-native';
  */
 import { getHitSlop } from './hitSlop';
 
-// Only a type, the module is loaded with require: Paper ships no types next to its JavaScript.
-const { getIconButtonColor } =
-	require('react-native-paper/lib/commonjs/components/IconButton/utils') as typeof import('react-native-paper/lib/typescript/components/IconButton/utils');
+// A Paper internal, for the ripple colour of its IconButton. It may move with an upgrade, so the
+// app has to start without it: then Android's default ripple is used, a slightly different tint.
+// The `require` has to stay directly in the `try`, so that Metro bundles without the file, too.
+type GetIconButtonColor =
+	typeof import('react-native-paper/lib/typescript/components/IconButton/utils').getIconButtonColor;
+let getIconButtonColor: GetIconButtonColor | undefined;
+try {
+	getIconButtonColor =
+		require('react-native-paper/lib/commonjs/components/IconButton/utils').getIconButtonColor;
+} catch {
+	getIconButtonColor = undefined;
+}
 
 // As in Paper's IconButton: its default size, and the padding around the icon.
 const PAPER_ICON_SIZE = 24;
@@ -92,15 +101,17 @@ const IconButtonHighlight = (
 	// Without the clipping container the ripple would grow beyond the button, so it gets a radius.
 	const background = useMemo(
 		() => ({
-			color: getIconButtonColor({
-				theme,
-				disabled,
-				selected,
-				mode,
-				customIconColor: iconColor,
-				customContainerColor: containerColor,
-				customRippleColor: rippleColor,
-			}).rippleColor,
+			...('function' === typeof getIconButtonColor && {
+				color: getIconButtonColor({
+					theme,
+					disabled,
+					selected,
+					mode,
+					customIconColor: iconColor,
+					customContainerColor: containerColor,
+					customRippleColor: rippleColor,
+				}).rippleColor,
+			}),
 			borderless: true,
 			foreground: true,
 			radius: touchableSize / 2,
