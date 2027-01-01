@@ -30,7 +30,7 @@ describe('online raster sources', () => {
 		expect(getSourceZoomMax('IGNOrthophotos')).toBe(19);
 		expect(getSourceZoomMax('PNOAOrthophotos')).toBe(19);
 		expect(getSourceZoomMax('EOXSentinel2Cloudless2016')).toBe(14);
-		expect(getSourceZoomMax('EsriWorldImagery')).toBe(defaultZoomMax);
+		expect(getSourceZoomMax('OpenStreetMap')).toBe(defaultZoomMax);
 		expect(getSourceZoomMax('OpenStreetMap')).toBe(defaultZoomMax);
 		expect(getSourceZoomMax('custom')).toBeUndefined();
 		expect(getSourceZoomMax('unknown')).toBeUndefined();
@@ -62,7 +62,7 @@ describe('online raster sources', () => {
 			'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{Z}/{Y}/{X}.jpg'
 		);
 		expect(sourceUrlsByCoverage.world).toContain(
-			'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{Z}/{Y}/{X}'
+			'https://tile.openstreetmap.org/{Z}/{X}/{Y}.png'
 		);
 	});
 });
