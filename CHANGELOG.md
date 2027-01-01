@@ -78,6 +78,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Lines: with thousands of lines on the map, the app reacts faster, and lines show
   up sooner when the map is moved.
 - Tags browser: the icons in the rows are as large as in the routes browser.
+
 ### Removed
 
 - Online map sources: the Google sources are gone. A layer that still has a
