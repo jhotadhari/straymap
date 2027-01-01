@@ -132,13 +132,15 @@ export const initMapMemoryManager = (): void => {
 	});
 
 	// Never touch the visible map: an event can arrive just after the return.
+	// Not `appState`, which misses what changed before the listener above.
+	const isInBackground = () => AppState.currentState === 'background';
 	DeviceEventEmitter.addListener('backgroundMemoryTimeout', () => {
-		if (appState === 'background') {
+		if (isInBackground()) {
 			pruneNow();
 		}
 	});
 	DeviceEventEmitter.addListener('backgroundMemoryLow', () => {
-		if (appState === 'background' && isEnabled()) {
+		if (isInBackground() && isEnabled()) {
 			clearNow();
 		}
 	});

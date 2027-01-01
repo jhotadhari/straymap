@@ -39,7 +39,11 @@ beforeAll(() => {
 		event: string,
 		listener: any
 	) => {
-		event === 'change' && (changeAppState = listener);
+		event === 'change' &&
+			(changeAppState = (state) => {
+				(AppState as any).currentState = state;
+				listener(state);
+			});
 		return { remove: jest.fn() };
 	}) as any);
 	initMapMemoryManager();

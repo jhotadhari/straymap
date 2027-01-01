@@ -11,7 +11,10 @@ import java.util.Map;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import android.content.ComponentCallbacks2;
+
 import static org.mockito.Mockito.mock;
 
 public class ReactNativePackageTest {
@@ -31,6 +34,26 @@ public class ReactNativePackageTest {
         assertTrue(
                 reactNativePackage.getModule(FsModule.NAME, mockCtx) instanceof FsModule
         );
+    }
+
+    @Test
+    public void getModule_backgroundMemoryName() {
+        assertTrue(
+                reactNativePackage.getModule(BackgroundMemoryModule.NAME, mockCtx)
+                        instanceof BackgroundMemoryModule
+        );
+        assertTrue(
+                reactNativePackage.getReactModuleInfoProvider().getReactModuleInfos()
+                        .get(BackgroundMemoryModule.NAME).isTurboModule()
+        );
+    }
+
+    @Test
+    public void backgroundMemory_onlyLevelsOfBackgroundAppsAreLow() {
+        assertFalse(BackgroundMemoryModule.isLow(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL));
+        assertFalse(BackgroundMemoryModule.isLow(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN));
+        assertTrue(BackgroundMemoryModule.isLow(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND));
+        assertTrue(BackgroundMemoryModule.isLow(ComponentCallbacks2.TRIM_MEMORY_COMPLETE));
     }
 
     @Test

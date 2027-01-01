@@ -40,11 +40,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - BaseMap: background map memory pruning — while the app is backgrounded
   the map's in-memory tile caches are pruned to a viewport-sized budget
   (immediately without a recording; after a configurable timeout while
-  recording), and cleared on memory warnings. Prevents Android from
-  destroying the hidden activity under memory pressure (`low-mem`),
-  which used to restart the app after long screen-off periods while the
-  recording kept running. On-disk caches are untouched. Settings in
-  Maps, Memory in the background (on/off + timeout, default 3 min).
+  recording), and cleared when Android reports low memory. Makes it less
+  likely that Android destroys the hidden activity (`low-mem`), which used
+  to restart the app after long screen-off periods while the recording kept
+  running. On-disk caches are untouched. Settings in Maps, Memory in the
+  background (on/off + timeout, default 3 min).
 - Lines: per-line slope color ramp assignment — the map context menu
   color picker and the selected-lines list color column offer toggling a
   slope color ramp (single lines only, requires elevation data).
@@ -66,10 +66,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- Memory: the map's memory is really freed in the background, after the set
-  time while recording and when Android reports low memory. Both did nothing
-  before. The switch "Prune map caches in background" now counts without a
-  recording, too.
+- Lines: a line colored by slope has the line width from the settings, like lines
+  with one color. It was always 6.
 - Recording: continuing right after a pause no longer stops the recording in the
   background. The rest of the track was missing then.
 - Dashboard: after an update from 0.5.1, the widget for recording statistics is
