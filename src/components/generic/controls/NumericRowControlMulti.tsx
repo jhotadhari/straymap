@@ -1,9 +1,9 @@
 /**
  * External dependencies
  */
-import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text, useTheme, TextInput } from 'react-native-paper';
+import { Text, TextInput } from 'react-native-paper';
 import { get } from 'lodash-es';
 
 /**
@@ -14,6 +14,7 @@ import useKeyboardShown from '../../../compose/useKeyboardShown';
 import { strValToNb } from '../../../lib/utils';
 import { NumType } from '../../../types';
 import { sharedStyles } from './sharedDeps';
+import { useTextInputTheme } from '../../../compose/useTextInputTheme';
 
 const NumericRowControlMulti = ({
 	label,
@@ -37,7 +38,6 @@ const NumericRowControlMulti = ({
 	/** Called when the user clears an input and blurs, per index. When omitted, clearing resets to the previous value. */
 	onClear?: (index: number) => void;
 }) => {
-	const theme = useTheme();
 
 	const [vals, setVals] = useState(values.map((v) => (v !== undefined ? v + '' : '')));
 
@@ -213,17 +213,7 @@ const NumericRowControlMulti = ({
 		[validate, numType]
 	);
 
-	const overwriteTheme = useMemo(
-		() => ({
-			fonts: {
-				bodyLarge: {
-					...theme.fonts.bodySmall,
-					fontFamily: 'sans-serif',
-				},
-			},
-		}),
-		[theme]
-	);
+	const overwriteTheme = useTextInputTheme();
 
 	const handleBlur = useCallback(() => {
 		if (!isFocusedRef.current) return;

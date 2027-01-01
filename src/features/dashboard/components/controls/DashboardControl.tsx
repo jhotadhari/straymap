@@ -21,6 +21,7 @@ import { selectDashboardStyle, selectEditItem } from '../../selectors';
 import { setDashboardStyle, setEditItemAccordingToPosition } from '../../slice';
 import { ControlContext } from '../../ControlContext';
 import NewItemControl from './NewItemControl';
+import { useSegmentedButtonsTheme } from '../../../../compose/useSegmentedButtonsTheme';
 
 const validateFontSize = (val: number) => val > 0 && val <= 300;
 
@@ -139,15 +140,7 @@ const DashboardControl: FC = () => {
 		[position]
 	);
 
-	const segmentedButtonsTheme = useMemo(
-		() => ({
-			colors: {
-				secondaryContainer: theme.colors.primaryContainer,
-				textColor: theme.colors.onPrimaryContainer,
-			},
-		}),
-		[theme.colors.primaryContainer, theme.colors.onPrimaryContainer]
-	);
+	const segmentedButtonsTheme = useSegmentedButtonsTheme();
 
 	const positionButtons = useMemo(
 		() => [

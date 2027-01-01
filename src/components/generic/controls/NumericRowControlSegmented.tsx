@@ -3,7 +3,7 @@
  */
 import { memo, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, TextStyle, View, ViewStyle } from 'react-native';
-import { useTheme, TextInput } from 'react-native-paper';
+import { TextInput } from 'react-native-paper';
 
 /**
  * Internal dependencies
@@ -17,6 +17,7 @@ import { strValToNb } from '../../../lib/utils';
 import { NumType } from '../../../types';
 import { useButtonProps } from '../../../compose/useButtonProps';
 import { OPACITY_DISABLED } from '../../../constants';
+import { useTextInputTheme } from '../../../compose/useTextInputTheme';
 
 const NumericRowControlSegmented = ({
 	label,
@@ -45,7 +46,6 @@ const NumericRowControlSegmented = ({
 	numType?: NumType;
 	validate?: (val: number) => boolean;
 }) => {
-	const theme = useTheme();
 
 	const [val, setVal] = useState(value + '');
 	useEffect(() => {
@@ -149,17 +149,7 @@ const NumericRowControlSegmented = ({
 		[validate, numType]
 	);
 
-	const overwriteTheme = useMemo(
-		() => ({
-			fonts: {
-				bodyLarge: {
-					...theme.fonts.bodySmall,
-					fontFamily: 'sans-serif',
-				},
-			},
-		}),
-		[theme]
-	);
+	const overwriteTheme = useTextInputTheme();
 
 	const handleBlur = useCallback(() => {
 		if (!isFocusedRef.current) return;

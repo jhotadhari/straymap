@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
  * Internal dependencies
  */
 import { ChartSettingsMode, ChartSettingsModalContext } from '../Context';
+import { useSegmentedButtonsTheme } from '../../../../../compose/useSegmentedButtonsTheme';
 
 const RowChartMode: FC = () => {
 	const { t } = useTranslation();
@@ -16,15 +17,7 @@ const RowChartMode: FC = () => {
 
 	const { mode, setMode } = useContext(ChartSettingsModalContext);
 
-	const segmentedButtonsTheme = useMemo(
-		() => ({
-			colors: {
-				secondaryContainer: theme.colors.primaryContainer,
-				textColor: theme.colors.onPrimaryContainer,
-			},
-		}),
-		[theme.colors.primaryContainer, theme.colors.onPrimaryContainer]
-	);
+	const segmentedButtonsTheme = useSegmentedButtonsTheme();
 
 	const segmentButtons = useMemo(
 		() => [

@@ -3,7 +3,7 @@
  */
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
-import { useTheme, TextInput } from 'react-native-paper';
+import { TextInput } from 'react-native-paper';
 import { debounce } from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 
@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
  * Internal dependencies
  */
 import InfoLabelRow from '../../../../components/generic/infoWrapper/InfoLabelRow';
+import { useTextInputTheme } from '../../../../compose/useTextInputTheme';
 
 const LabelRowControl = ({
 	item,
@@ -25,7 +26,6 @@ const LabelRowControl = ({
 }) => {
 	const { t } = useTranslation();
 
-	const theme = useTheme();
 	const [value, setValue] = useState(item.name);
 
 	// Keep latest item/update accessible without recreating the debounced fn.
@@ -48,17 +48,7 @@ const LabelRowControl = ({
 		doUpdate(value);
 	}, [value, doUpdate]);
 
-	const overwriteTheme = useMemo(
-		() => ({
-			fonts: {
-				bodyLarge: {
-					...theme.fonts.bodySmall,
-					fontFamily: 'sans-serif',
-				},
-			},
-		}),
-		[theme]
-	);
+	const overwriteTheme = useTextInputTheme();
 
 	return (
 		<InfoLabelRow

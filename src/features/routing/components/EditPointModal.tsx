@@ -2,7 +2,7 @@
  * External dependencies
  */
 import React, { Dispatch, FC, SetStateAction, useCallback, useMemo } from 'react';
-import { SegmentedButtons, useTheme } from 'react-native-paper';
+import { SegmentedButtons } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import { isEqual } from 'lodash-es';
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
@@ -22,6 +22,7 @@ import { DEFAULT_INHERIT_MODE } from '../constants';
 import ProfileEditControls from './ProfileEditControls';
 import RoutingProfileInfo from './RoutingProfileInfo';
 import { sharedStyles } from '../../../sharedStyles';
+import { useSegmentedButtonsTheme } from '../../../compose/useSegmentedButtonsTheme';
 
 /*
  * Modal for editing a single routing point's profile inheritMode and/or
@@ -48,7 +49,6 @@ const EditPointModal: FC<{
 	const dispatch = useAppDispatch();
 
 	const { t } = useTranslation();
-	const theme = useTheme();
 
 	const unitPrefs = useAppSelector(selectUnitPrefs);
 	const distUnit = unitPrefs.distance;
@@ -220,15 +220,7 @@ const EditPointModal: FC<{
 		[t]
 	);
 
-	const segmentedButtonsTheme = useMemo(
-		() => ({
-			colors: {
-				secondaryContainer: theme.colors.primaryContainer,
-				textColor: theme.colors.onPrimaryContainer,
-			},
-		}),
-		[theme.colors.primaryContainer, theme.colors.onPrimaryContainer]
-	);
+	const segmentedButtonsTheme = useSegmentedButtonsTheme();
 
 	return (
 		<ModalWrapper

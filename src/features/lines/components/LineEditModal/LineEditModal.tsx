@@ -22,7 +22,7 @@ import { queryRouteForLine } from '../../../routing/db/queryFns';
 import { selectLineTemp } from '../../selectors';
 import { setLineTemp } from '../../slice';
 import { LineEditModalContext } from './Context';
-import { sharedStyles } from './sharedDeps';
+import { sharedStyles } from '../editModalStyles';
 import { dbConnection } from '../../../dbLoader/DBConnection';
 import RowDelete from './RowDelete';
 import RowName from './RowName';

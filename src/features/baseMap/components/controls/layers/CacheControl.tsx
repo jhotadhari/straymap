@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { get } from 'lodash-es';
 import { View, TextInputProps, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Text, TextInput, useTheme } from 'react-native-paper';
+import { Text, TextInput } from 'react-native-paper';
 
 /**
  * Internal dependencies
@@ -25,6 +25,7 @@ import { CacheDir } from '../../../../dirs/types';
 import { logError } from '../../../../../lib/utils';
 import { useButtonProps } from '../../../../../compose/useButtonProps';
 import ButtonHighlightMenuControl from '../../../../../components/generic/wrapper/ButtonHighlightMenuControl';
+import { useTextInputTheme } from '../../../../../compose/useTextInputTheme';
 
 const renderTextInput = (props: TextInputProps) => (
 	<TextInputNativeMultilineControlled {...props} />
@@ -48,7 +49,6 @@ const CacheControl = ({
 	treatAsBoolean?: false | number;
 }) => {
 	const { t } = useTranslation();
-	const theme = useTheme();
 
 	const appDirs = useAppSelector(selectAppDirs);
 
@@ -214,17 +214,7 @@ const CacheControl = ({
 		[options, setOptions]
 	);
 
-	const textInputTheme = useMemo(
-		() => ({
-			fonts: {
-				bodyLarge: {
-					...theme.fonts.bodySmall,
-					fontFamily: 'sans-serif',
-				},
-			},
-		}),
-		[theme]
-	);
+	const textInputTheme = useTextInputTheme();
 
 	const buttonProps = useButtonProps({
 		mode: 'outlined',

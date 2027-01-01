@@ -40,6 +40,7 @@ import { logError } from '../../../lib/utils';
 import { ErrorToastContext } from '../../ErrorToast/Context';
 import useAsyncBusy from '../../../compose/useAsyncBusy';
 import { useButtonProps } from '../../../compose/useButtonProps';
+import { useTextInputTheme } from '../../../compose/useTextInputTheme';
 
 interface OptionWithDesc extends OptionBase {
 	desc?: string;
@@ -149,6 +150,7 @@ const CreateNewOption: FC<{
 	setCustomUri,
 }) => {
 	const theme = useTheme();
+	const textInputTheme = useTextInputTheme();
 
 	const [fileNameTemp, setFileNameTemp] = useState<undefined | string>(undefined);
 
@@ -186,14 +188,7 @@ const CreateNewOption: FC<{
 				<TextInput
 					underlineColor="transparent"
 					dense={true}
-					theme={{
-						fonts: {
-							bodyLarge: {
-								...theme.fonts.bodySmall,
-								fontFamily: 'sans-serif',
-							},
-						},
-					}}
+					theme={textInputTheme}
 					onChangeText={handleChangeText}
 					value={fileNameTemp}
 				/>
@@ -202,7 +197,7 @@ const CreateNewOption: FC<{
 	}, [
 		fileNameTemp,
 		handleChangeText,
-		theme,
+		textInputTheme,
 	]);
 
 	const newOption: OptionWithDesc = useMemo(
