@@ -106,7 +106,7 @@ const ItemContent: FC<{
 			{iconSource && (
 				<Icon
 					source={iconSource}
-					size={25}
+					size={DRAWER_ICON_SIZE}
 					color={theme.colors.onBackground}
 				/>
 			)}

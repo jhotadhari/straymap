@@ -21,6 +21,7 @@ import { setUnitPrefs } from '../../slice';
 import { UnitPref } from '../../types';
 import { sharedStyles } from '../../../../sharedStyles';
 import ButtonHighlightMenuControl from '../../../../components/generic/wrapper/ButtonHighlightMenuControl';
+import { DRAWER_ICON_SIZE } from '../../../../constants';
 
 export const options: { [value: string]: OptionBase[] } = {
 	coordinates: [
@@ -297,7 +298,7 @@ const UnitPrefControl = () => {
 			anchorIcon={({ color }) => (
 				<Icon
 					source="alphabet-greek"
-					size={25}
+					size={DRAWER_ICON_SIZE}
 					color={color}
 				/>
 			)}

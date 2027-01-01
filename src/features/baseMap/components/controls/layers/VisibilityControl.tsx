@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
  */
 import InfoLabelRow from '../../../../../components/generic/infoWrapper/InfoLabelRow';
 import { LayerConfig } from '../../../types';
+import { DRAWER_ICON_SIZE } from '../../../../../constants';
 
 const VisibilityControl: FC<{
 	style?: ViewStyle;
@@ -39,7 +40,7 @@ const VisibilityControl: FC<{
 		>
 			<Icon
 				source={layer?.visible ? 'eye-outline' : 'eye-off-outline'}
-				size={25}
+				size={DRAWER_ICON_SIZE}
 			/>
 		</TouchableHighlight>
 	);

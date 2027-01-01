@@ -31,6 +31,7 @@ import { featureRegistry } from '../../../FeatureRegistry';
 import { ControlContext } from '../../ControlContext';
 import { DashboardWidget } from '../../types';
 import { getCategoryLabelKey, groupWidgetsByCategory } from '../../utils/widgetCategories';
+import { DRAWER_ICON_SIZE } from '../../../../constants';
 
 const labelExtractor = (a: OptionBase) => a.label;
 const descExtractor = (a: OptionBase & { desc?: string }) => a.desc ?? null;
@@ -150,7 +151,7 @@ const Modal: FC<{
 const renderNewItemIcon = ({ color }: { color: string }) => (
 	<MaterialIcons
 		name="dashboard-customize"
-		size={25}
+		size={DRAWER_ICON_SIZE}
 		color={color}
 	/>
 );

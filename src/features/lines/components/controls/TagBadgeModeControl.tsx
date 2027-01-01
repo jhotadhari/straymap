@@ -12,6 +12,7 @@ import ListItemMenuControl from '../../../../components/generic/wrapper/ListItem
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
 import { selectTagBadgeMode } from '../../selectors';
 import { setTagBadgeMode } from '../../slice';
+import { DRAWER_ICON_SIZE } from '../../../../constants';
 
 const TagBadgeModeControl: FC = () => {
 	const { t } = useTranslation();
@@ -41,7 +42,7 @@ const TagBadgeModeControl: FC = () => {
 				<Icon
 					source="tag-outline"
 					color={color}
-					size={25}
+					size={DRAWER_ICON_SIZE}
 				/>
 			)}
 		/>

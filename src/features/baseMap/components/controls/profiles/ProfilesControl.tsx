@@ -64,7 +64,7 @@ import LayerCount from './LayerCount';
 import HasBuildingsControl from './HasBuildingsControl';
 import HasLabelsControl from './HasLabelsControl';
 import ThemeControl from './ThemeControl';
-import { BUTTON_ICON_SIZE } from '../../../../../constants';
+import { BUTTON_ICON_SIZE, DRAWER_ICON_SIZE } from '../../../../../constants';
 import { useButtonProps } from '../../../../../compose/useButtonProps';
 
 const itemHeight = 50;
@@ -275,7 +275,7 @@ const EditModal: FC<{
 const ControlIcon: (props: { color: string; style: Style }) => ReactNode = (props) => (
 	<View style={sharedStyles.controlIcon}>
 		<IconCustom
-			size={25}
+			size={DRAWER_ICON_SIZE}
 			name="mapsforge_puzzle_only"
 			{...props}
 		/>
@@ -474,7 +474,7 @@ const DraggableItem = ({
 			>
 				<IconCustom
 					name="mapsforge_puzzle_cog"
-					size={25}
+					size={DRAWER_ICON_SIZE}
 					color={theme.colors.onBackground}
 				/>
 			</TouchableHighlight>

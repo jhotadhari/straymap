@@ -11,6 +11,7 @@ import type { IconSource } from 'react-native-paper/lib/typescript/components/Ic
 import { ButtonPropsProps, useButtonProps } from '../../../compose/useButtonProps';
 import ButtonHighlight from '../primitives/ButtonHighlight';
 import MenuControl, { MenuControlProps } from '../primitives/MenuControl';
+import { DRAWER_ICON_SIZE } from '../../../constants';
 
 interface Props extends Omit<MenuControlProps, 'AnchorComponent'> {
 	anchorLabel?: string;
@@ -44,7 +45,7 @@ const ButtonHighlightMenuControl: FC<Props> = ({
 				{anchorIconNested && (
 					<Icon
 						source={anchorIconNested}
-						size={25}
+						size={DRAWER_ICON_SIZE}
 						color={nestedIconColor}
 					/>
 				)}

@@ -14,6 +14,7 @@ import NumericRowControl from '../../../../components/generic/controls/NumericRo
 import ToggleRowControl from '../../../../components/generic/controls/ToggleRowControl';
 import IconCustom from '../../../../components/generic/primitives/IconCustom';
 import useMapsforgeGeneralDraft from '../../hooks/useMapsforgeGeneralDraft';
+import { DRAWER_ICON_SIZE } from '../../../../constants';
 
 const validate = (val: number) => val >= 0 && val <= 20;
 
@@ -45,7 +46,7 @@ const MapScalesControl = () => {
 			anchorLabel={t('baseMap.scales')}
 			anchorIcon={(props) => (
 				<IconCustom
-					size={25}
+					size={DRAWER_ICON_SIZE}
 					name="mapsforge_puzzle_cog"
 					{...props}
 				/>

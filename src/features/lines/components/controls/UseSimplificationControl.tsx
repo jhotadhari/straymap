@@ -12,6 +12,7 @@ import IconFontGis from '../../../../components/generic/primitives/IconFontGis';
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
 import { selectUseSimplification } from '../../selectors';
 import { setUseSimplification } from '../../slice';
+import { DRAWER_ICON_SIZE } from '../../../../constants';
 
 const UseSimplificationControl: FC = () => {
 	const { t } = useTranslation();
@@ -42,7 +43,7 @@ const UseSimplificationControl: FC = () => {
 				<IconFontGis
 					name="simplify"
 					color={color}
-					size={25}
+					size={DRAWER_ICON_SIZE}
 				/>
 			)}
 		/>

@@ -30,6 +30,7 @@ import {
 } from '../../utils';
 import { selectHgtDirPath, selectLayers } from '../../selectors';
 import { sharedStyles } from '../../../../sharedStyles';
+import { DRAWER_ICON_SIZE } from '../../../../constants';
 
 const CacheRow = ({
 	cacheDir,
@@ -113,7 +114,7 @@ const CacheRow = ({
 					>
 						<Icon
 							source="delete-outline"
-							size={25}
+							size={DRAWER_ICON_SIZE}
 							color={nestedIconColor}
 						/>
 					</ButtonHighlight>

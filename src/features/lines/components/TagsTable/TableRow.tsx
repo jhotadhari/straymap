@@ -20,8 +20,7 @@ import { selectTagsTableColumns } from '../../selectors';
 import { selectDateTimeFormat } from '../../../general/selectors';
 import ButtonHighlight from '../../../../components/generic/primitives/ButtonHighlight';
 import { useButtonProps } from '../../../../compose/useButtonProps';
-
-const DRAWER_ICON_SIZE = 20;
+import { DRAWER_ICON_SIZE } from '../../../drawers/constants';
 
 export interface TagTableRowProps {
 	tag: Tag & { line_count: number; timestamp?: string };

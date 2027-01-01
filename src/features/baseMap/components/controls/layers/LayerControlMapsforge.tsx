@@ -21,7 +21,7 @@ import HintLink from '../../../../../components/generic/primitives/HintLink';
 import { LayerConfigOptionsMapsforge, LayerConfig } from '../../../types';
 import { useLayerTemp } from '../../../hooks/useLayerTemp';
 import { selectAppDirs } from '../../../../dirs/selectors';
-import { EMPTY_STRING_ARRAY } from '../../../../../constants';
+import { EMPTY_STRING_ARRAY, DRAWER_ICON_SIZE } from '../../../../../constants';
 import { useAppDispatch, useAppSelector } from '../../../../../store/hooks';
 import { setLayerTemp, setMapsforgeProfileTemp } from '../../../slice';
 import { selectMapsforgeProfiles } from '../../../selectors';
@@ -157,7 +157,7 @@ const ProfileRowControl = ({
 					>
 						<IconCustom
 							name="mapsforge_puzzle_cog"
-							size={25}
+							size={DRAWER_ICON_SIZE}
 							color={nestedIconColor}
 						/>
 					</ButtonHighlight>

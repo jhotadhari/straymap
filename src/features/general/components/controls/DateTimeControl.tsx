@@ -19,13 +19,14 @@ import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
 import { selectDateTimeFormat } from '../../selectors';
 import { setDateTimeFormat, DEFAULT_DATE_TIME_FORMAT } from '../../slice';
 import { sharedStyles } from '../../../../sharedStyles';
+import { DRAWER_ICON_SIZE } from '../../../../constants';
 
 const AnchorClockIcon = ({ color, style }: { color: string; style: any }) => (
 	<View style={style}>
 		<Icon
 			source="clock-outline"
 			color={color}
-			size={25}
+			size={DRAWER_ICON_SIZE}
 		/>
 	</View>
 );

@@ -14,6 +14,7 @@ import ListItemMenuControl from '../../../../components/generic/wrapper/ListItem
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
 import { setTheme } from '../../slice';
 import { selectTheme } from '../../selectors';
+import { DRAWER_ICON_SIZE } from '../../../../constants';
 
 const ThemeControl: FC = () => {
 	const { t } = useTranslation();
@@ -55,7 +56,7 @@ const ThemeControl: FC = () => {
 					<Icon
 						source="invert-colors"
 						color={color}
-						size={25}
+						size={DRAWER_ICON_SIZE}
 					/>
 				</View>
 			)}
