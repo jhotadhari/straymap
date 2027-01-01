@@ -1752,14 +1752,14 @@
     "@types/yargs" "^17.0.8"
     chalk "^4.0.0"
 
-"@jhotadhari/release-kit@^0.0.10":
-  version "0.0.10"
-  resolved "https://registry.yarnpkg.com/@jhotadhari/release-kit/-/release-kit-0.0.10.tgz#26b4467cdfa6209ec4d696a149fb0277e30fe0bb"
-  integrity sha512-kKs/N0vKha+MeA0K00xfd7z0iOlge5tlTaVK/pREQHahb1TsQkPQd9dzEiGfK6IebY8EmxzeepnyQUqxHG6vJQ==
+"@jhotadhari/release-kit@^0.2.0":
+  version "0.2.0"
+  resolved "https://registry.yarnpkg.com/@jhotadhari/release-kit/-/release-kit-0.2.0.tgz#f9dd32da3737891902556831812dd6667ec65a62"
+  integrity sha512-kGhab5BpSjvQjjJCnh/q/+8wb6B1hmjLpjqCPRJLl0D07fY+rbj9s4m4SO5IALs2IuzrHj7Wsbvv3Mbp3nDQ0w==
   dependencies:
     "@octokit/rest" "^22.0.1"
     commander "^15.0.0"
-    keep-a-changelog "^3.0.5"
+    keep-a-changelog "^3.3.0"
     picocolors "^1.1.1"
     semver "^7.8.5"
     simple-git "^3.36.0"
@@ -6576,10 +6576,10 @@ inherits@2, inherits@^2.0.3, inherits@^2.0.4, inherits@~2.0.3, inherits@~2.0.4:
   resolved "https://registry.yarnpkg.com/inherits/-/inherits-2.0.4.tgz#0fa2c64f932917c3433a0ded55363aae37416b7c"
   integrity sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==
 
-ini@^6.0.0:
-  version "6.0.0"
-  resolved "https://registry.yarnpkg.com/ini/-/ini-6.0.0.tgz#efc7642b276f6a37d22fdf56ef50889d7146bf30"
-  integrity sha512-IBTdIkzZNOpqm7q3dRqJvMaldXjDHWkEDfrwGEQTs5eaQMWV+djAhR+wahyNNMAa+qpbDUhBMVt4ZKNwpPm7xQ==
+ini@^7.0.0:
+  version "7.0.0"
+  resolved "https://registry.yarnpkg.com/ini/-/ini-7.0.0.tgz#d8b3ecbf9425a8581bd95921eb3be1a7948531d4"
+  integrity sha512-ifK0CgjALofS5bkrcTy4RaQ9Vx2Knf/eLeIO+NaswQEpH1UblrtTSCIvN71qQDMq0PeQ/SSPojvEJp9vvvfr+w==
 
 internal-slot@^1.1.0:
   version "1.1.0"
@@ -7415,13 +7415,13 @@ jsts@2.7.1:
     object.assign "^4.1.4"
     object.values "^1.1.6"
 
-keep-a-changelog@^3.0.5:
-  version "3.1.0"
-  resolved "https://registry.yarnpkg.com/keep-a-changelog/-/keep-a-changelog-3.1.0.tgz#13efedc16ea9671e11906076c187e5dea64e8f91"
-  integrity sha512-VMisuFiKDFSX14DPJs63kF4KQEPwvCL+UXTqQHXkl3KFsxSg8JCTsco/LUb+j+eEehQAvKp503wlVjFxJB9fdA==
+keep-a-changelog@^3.3.0:
+  version "3.4.0"
+  resolved "https://registry.yarnpkg.com/keep-a-changelog/-/keep-a-changelog-3.4.0.tgz#f2f6b86b3729f794a5c6672bef1b25383aed859b"
+  integrity sha512-rWibw971EX67kOr16wHNUf8fZbrDU1KzfVKo2rM6tecXsRsNAC5BKK9SgBDbiPhIW3On30+7/FtZNObSlpGUkw==
   dependencies:
-    ini "^6.0.0"
-    semver "^7.7.4"
+    ini "^7.0.0"
+    semver "^7.8.6"
 
 keyv@^4.5.3:
   version "4.5.4"
@@ -9051,6 +9051,11 @@ semver@^7.1.3, semver@^7.5.2, semver@^7.5.3, semver@^7.5.4, semver@^7.7.3, semve
   version "7.8.5"
   resolved "https://registry.yarnpkg.com/semver/-/semver-7.8.5.tgz#39b646037dd50c14fb451e7e4cac58ed8b863f69"
   integrity sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==
+
+semver@^7.8.6:
+  version "7.8.6"
+  resolved "https://registry.yarnpkg.com/semver/-/semver-7.8.6.tgz#67c0cda133a3ceb6f70b803e67625bf969000424"
+  integrity sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==
 
 send@~0.19.1:
   version "0.19.2"

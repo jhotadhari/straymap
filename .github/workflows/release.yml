@@ -85,3 +85,11 @@ jobs:
           files: |
             ./artifacts/straymap_${{ steps.vars.outputs.tag }}.apk
             ./artifacts/straymap_${{ steps.vars.outputs.tag }}.aab
+
+      # Runs only when the files above were uploaded. Releases, notes and tags stay, a tag `keep/v1.2.3` protects
+      # the files of a version. Lists them only: add --delete once the first list has been checked.
+      - name: Delete files of outdated releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: yarn release-kit prune-assets
