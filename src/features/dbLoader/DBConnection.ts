@@ -11,6 +11,7 @@ import { DB, open } from '@op-engineering/op-sqlite';
  */
 import * as schema from './schema';
 import migrations from '../../../drizzle/migrations';
+import { logError } from '../../lib/utils';
 
 class DBConnection {
 	op?: DB;
@@ -80,6 +81,14 @@ class DBConnection {
 			throw new Error(
 				`Failed to load libspatialite: ${e instanceof Error ? e.message : String(e)}`
 			);
+		}
+		try {
+			// Replaces the functions for ascent and descent, which leak memory
+			// in libspatialite 5.0. Has to be loaded after it.
+			this.op.loadExtension('liblinestringheights', 'sqlite3_linestringheights_init');
+		} catch (e) {
+			// Everything works without it, it only needs more memory.
+			logError('DBConnection.linestringheights', e);
 		}
 	}
 

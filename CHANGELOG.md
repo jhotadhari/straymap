@@ -75,6 +75,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The app needed more and more memory when routes were listed or changed, up to
+  several GB with thousands of routes.
 - After Android created the app's screen again while the app kept running,
   routing and lines got no elevation and freeing map memory in the background
   did nothing, until a restart. GNSS without a recording could stop, and some
