@@ -15,6 +15,7 @@ import { selectLang } from '../../selectors';
 import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from '../../../../assets/i18n/constants';
 import { setLang } from '../../slice';
 import { sortArrayByOrderArray } from '../../../../lib/utilsLight';
+import { DRAWER_ICON_SIZE } from '../../../../constants';
 
 const LangControl: FC = () => {
 	const { t, i18n } = useTranslation();
@@ -61,7 +62,7 @@ const LangControl: FC = () => {
 			anchorIcon={({ color }) => (
 				<LucideIcons
 					color={color}
-					size={25}
+					size={DRAWER_ICON_SIZE}
 					name="languages"
 				/>
 			)}

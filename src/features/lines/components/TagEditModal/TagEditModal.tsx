@@ -16,7 +16,7 @@ import { queryAllTags } from '../../db/queryFns';
 import { selectTagTemp } from '../../selectors';
 import { setTagTemp } from '../../slice';
 import { TagEditModalContext } from './Context';
-import { sharedStyles } from './sharedDeps';
+import { sharedStyles } from '../editModalStyles';
 import { dbConnection } from '../../../dbLoader/DBConnection';
 import RowLabel from './RowLabel';
 import RowColor from './RowColor';

@@ -70,12 +70,6 @@ const styles = StyleSheet.create({
 		gap: 8,
 		justifyContent: 'flex-end',
 	},
-	controlsRowBetween: {
-		marginTop: 16,
-		flexDirection: 'row',
-		justifyContent: 'space-between',
-		alignItems: 'center',
-	},
 	progressRow: {
 		flexDirection: 'row',
 		alignItems: 'center',

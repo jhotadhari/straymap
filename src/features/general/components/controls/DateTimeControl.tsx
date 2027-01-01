@@ -3,7 +3,7 @@
  */
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Icon, Text, TextInput, useTheme } from 'react-native-paper';
+import { Icon, Text, TextInput } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import dayjs from '../../../../lib/dayjs';
 import { sprintf } from 'sprintf-js';
@@ -19,20 +19,21 @@ import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
 import { selectDateTimeFormat } from '../../selectors';
 import { setDateTimeFormat, DEFAULT_DATE_TIME_FORMAT } from '../../slice';
 import { sharedStyles } from '../../../../sharedStyles';
+import { DRAWER_ICON_SIZE } from '../../../../constants';
+import { useTextInputTheme } from '../../../../compose/useTextInputTheme';
 
 const AnchorClockIcon = ({ color, style }: { color: string; style: any }) => (
 	<View style={style}>
 		<Icon
 			source="clock-outline"
 			color={color}
-			size={25}
+			size={DRAWER_ICON_SIZE}
 		/>
 	</View>
 );
 
 const DateTimeControl = () => {
 	const { t, i18n } = useTranslation();
-	const theme = useTheme();
 
 	const dispatch = useAppDispatch();
 	const dateTimeFormat = useAppSelector(selectDateTimeFormat);
@@ -130,17 +131,7 @@ const DateTimeControl = () => {
 		[t, dayJsUrl]
 	);
 
-	const overwriteTheme = useMemo(
-		() => ({
-			fonts: {
-				bodyLarge: {
-					...theme.fonts.bodySmall,
-					fontFamily: 'sans-serif',
-				},
-			},
-		}),
-		[theme]
-	);
+	const overwriteTheme = useTextInputTheme();
 
 	const styleInput = useMemo(
 		() => [

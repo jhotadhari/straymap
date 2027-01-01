@@ -28,6 +28,7 @@ import { setMapsforgeProfileTemp, setRenderStylesCache } from '../../../slice';
 import { selectAppDirs } from '../../../../dirs/selectors';
 import { getDirInfoCacheId } from '../../../../dirs/utils';
 import { removeDirInfoCacheEntry } from '../../../../dirs/slice';
+import { DRAWER_ICON_SIZE } from '../../../../../constants';
 
 const extensions = ['xml'];
 const DOWNLOAD_LISTS: ['theme'] = ['theme'];
@@ -79,7 +80,7 @@ const ResetCacheButton: FC<{
 		>
 			<Icon
 				source="refresh"
-				size={25}
+				size={DRAWER_ICON_SIZE}
 				color={nestedIconColor}
 			/>
 		</ButtonHighlight>

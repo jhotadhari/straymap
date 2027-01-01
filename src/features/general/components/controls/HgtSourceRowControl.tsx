@@ -429,7 +429,6 @@ const styles = StyleSheet.create({
 	hint: { marginTop: 20 },
 	hintLarge: { marginTop: 20 },
 	optRow: { marginBottom: 18 },
-	okButton: { marginTop: 10 },
 	flexRow: {
 		flexDirection: 'row',
 		justifyContent: 'space-between',

@@ -232,13 +232,6 @@ const animationConfig = {
 const arrowSize = { height: 0, width: 0 };
 
 const localStyles = StyleSheet.create({
-	tagButton: {
-		borderWidth: 1,
-		borderRadius: 4,
-		paddingHorizontal: 8,
-		paddingVertical: 6,
-		minWidth: 150,
-	},
 	loadingContainer: {
 		paddingVertical: 16,
 		alignItems: 'center',

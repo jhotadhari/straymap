@@ -43,10 +43,6 @@ export const sharedStyles = StyleSheet.create({
 		justifyContent: 'flex-end',
 		alignItems: 'center',
 	},
-	listItem: {
-		marginLeft: 0,
-		paddingLeft: 10,
-	},
 	disabled: {
 		opacity: OPACITY_DISABLED,
 	},

@@ -201,7 +201,8 @@ export interface AppFeature {
 	 * main Settings navigation list. Each entry references its UiItem
 	 * via {@link SettingsPageDescriber.uiItemKey} and carries its own
 	 * priority for ordering. The Settings screen inserts a divider
-	 * between entries whose priorities fall into different 1000-blocks.
+	 * between entries whose priorities fall into different blocks of
+	 * `DIVIDER_BLOCK_SIZE` (`features/ui/uiItems/Settings.tsx`).
 	 */
 	settingsPages?: SettingsPageDescriber[];
 

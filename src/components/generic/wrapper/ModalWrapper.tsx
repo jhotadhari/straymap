@@ -31,16 +31,17 @@ import Animated, {
  * Internal dependencies
  */
 import { AppContext } from '../../../Context';
-import { MODAL_WIDTH_FACTOR, MODAL_PADDING, OPACITY_DISABLED } from '../../../constants';
+import {
+	MODAL_WIDTH_FACTOR,
+	MODAL_PADDING,
+	OPACITY_DISABLED,
+	DRAWER_ICON_SIZE,
+} from '../../../constants';
 import { sharedStyles } from '../../../sharedStyles';
 import useKeyboardShown from '../../../compose/useKeyboardShown';
 
 const styles = StyleSheet.create({
 	flex1: { flex: 1 },
-	centerContent: {
-		justifyContent: 'center',
-		alignItems: 'center',
-	},
 	headerRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
@@ -273,7 +274,7 @@ const ModalWrapper: FC<{
 										>
 											<Icon
 												source="arrow-left"
-												size={25}
+												size={DRAWER_ICON_SIZE}
 											/>
 										</TouchableHighlight>
 									)}

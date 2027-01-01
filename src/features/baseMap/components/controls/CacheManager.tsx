@@ -30,6 +30,7 @@ import {
 } from '../../utils';
 import { selectHgtDirPath, selectLayers } from '../../selectors';
 import { sharedStyles } from '../../../../sharedStyles';
+import { DRAWER_ICON_SIZE } from '../../../../constants';
 
 const CacheRow = ({
 	cacheDir,
@@ -113,7 +114,7 @@ const CacheRow = ({
 					>
 						<Icon
 							source="delete-outline"
-							size={25}
+							size={DRAWER_ICON_SIZE}
 							color={nestedIconColor}
 						/>
 					</ButtonHighlight>
@@ -238,7 +239,11 @@ const CacheManager = () => {
 							style={styles.cacheDirRow}
 						>
 							<InfoLabelRow
-								label={internalCacheDir === cacheDir.path ? 'Internal' : 'External'}
+								label={
+									internalCacheDir === cacheDir.path
+										? t('internal')
+										: t('external')
+								}
 							>
 								<Text style={styles.cacheHeader}>{cacheDir.path}</Text>
 							</InfoLabelRow>

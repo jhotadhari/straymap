@@ -124,7 +124,7 @@ const LayerControlHillshading: FC<{}> = () => {
 			/>
 
 			<NumericRowControlMulti
-				label={'Zoom'}
+				label={t('baseMap.zoom')}
 				optLabels={zoomOptLabels}
 				saveOnType={false}
 				values={zoomValues}

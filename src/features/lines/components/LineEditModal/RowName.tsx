@@ -1,8 +1,8 @@
 /**
  * External dependencies
  */
-import { FC, useCallback, useContext, useMemo } from 'react';
-import { TextInput, useTheme } from 'react-native-paper';
+import { FC, useCallback, useContext } from 'react';
+import { TextInput } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -15,13 +15,13 @@ import { selectLineTemp } from '../../selectors';
 import { setLineTemp } from '../../slice';
 import { LinePartial } from '../../types';
 import { sharedStyles } from '../../../../sharedStyles';
+import { useTextInputTheme } from '../../../../compose/useTextInputTheme';
 
 const RowName: FC = () => {
 	const dispatch = useAppDispatch();
 
 	const lineTemp = useAppSelector(selectLineTemp);
 
-	const theme = useTheme();
 	const { t } = useTranslation();
 
 	const { line } = useContext(LineEditModalContext);
@@ -40,17 +40,7 @@ const RowName: FC = () => {
 		[dispatch, lineTemp]
 	);
 
-	const inputTheme = useMemo(
-		() => ({
-			fonts: {
-				bodyLarge: {
-					...theme.fonts.bodySmall,
-					fontFamily: 'sans-serif',
-				},
-			},
-		}),
-		[theme]
-	);
+	const inputTheme = useTextInputTheme();
 
 	return (
 		<InfoLabelRow

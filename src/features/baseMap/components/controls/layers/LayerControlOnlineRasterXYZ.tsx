@@ -30,6 +30,7 @@ import { setLayerTemp } from '../../../slice';
 import NumericRowControlMulti from '../../../../../components/generic/controls/NumericRowControlMulti';
 import { stringifyProp } from '../../../utils';
 import ButtonHighlightMenuControl from '../../../../../components/generic/wrapper/ButtonHighlightMenuControl';
+import { useTextInputTheme } from '../../../../../compose/useTextInputTheme';
 
 interface SourceOption extends OptionBase {
 	url?: `http://${string}` | `https://${string}`;
@@ -324,17 +325,7 @@ const SourceRowControl = memo<{}>(() => {
 		[selectedOpt]
 	);
 
-	const urlInputTheme = useMemo(
-		() => ({
-			fonts: {
-				bodyLarge: {
-					...theme.fonts.bodySmall,
-					fontFamily: 'sans-serif',
-				},
-			},
-		}),
-		[theme]
-	);
+	const urlInputTheme = useTextInputTheme();
 
 	return (
 		<InfoLabelRow
@@ -460,7 +451,7 @@ const LayerControlOnlineRasterXYZ = memo<{}>(() => {
 			/>
 
 			<NumericRowControlMulti
-				label={'Zoom'}
+				label={t('baseMap.zoom')}
 				optLabels={zoomOptLabels}
 				saveOnType={false}
 				values={zoomValues}

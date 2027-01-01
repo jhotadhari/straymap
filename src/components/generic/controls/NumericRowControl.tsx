@@ -3,7 +3,7 @@
  */
 import { memo, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, TextStyle, View, ViewStyle } from 'react-native';
-import { useTheme, TextInput } from 'react-native-paper';
+import { TextInput } from 'react-native-paper';
 
 /**
  * Internal dependencies
@@ -15,6 +15,7 @@ import { sharedStyles as appSharedStyles } from '../../../sharedStyles';
 import useKeyboardShown from '../../../compose/useKeyboardShown';
 import { strValToNb } from '../../../lib/utils';
 import { NumType } from '../../../types';
+import { useTextInputTheme } from '../../../compose/useTextInputTheme';
 
 const NumericRowControl = ({
 	label,
@@ -51,7 +52,6 @@ const NumericRowControl = ({
 	/** Placeholder shown while the value is empty. */
 	placeholder?: string;
 }) => {
-	const theme = useTheme();
 
 	const [val, setVal] = useState<string>(value !== undefined ? value + '' : '');
 
@@ -164,17 +164,7 @@ const NumericRowControl = ({
 		[validate, numType]
 	);
 
-	const overwriteTheme = useMemo(
-		() => ({
-			fonts: {
-				bodyLarge: {
-					...theme.fonts.bodySmall,
-					fontFamily: 'sans-serif',
-				},
-			},
-		}),
-		[theme]
-	);
+	const overwriteTheme = useTextInputTheme();
 
 	const isFocusedRef = useRef(false);
 	const wasKeyboardShownRef = useRef(false);

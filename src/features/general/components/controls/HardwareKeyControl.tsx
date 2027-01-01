@@ -17,6 +17,7 @@ import { selectHardwareKeys } from '../../selectors';
 import { setHardwareKeys } from '../../slice';
 import InfoLabelRow from '../../../../components/generic/infoWrapper/InfoLabelRow';
 import ButtonHighlightMenuControl from '../../../../components/generic/wrapper/ButtonHighlightMenuControl';
+import { DRAWER_ICON_SIZE } from '../../../../constants';
 
 const keyCodeStringOptions: OptionBase[] = [
 	{
@@ -103,7 +104,7 @@ const HardwareKeyControl = () => {
 					<Icon
 						source="cellphone-settings"
 						color={color}
-						size={25}
+						size={DRAWER_ICON_SIZE}
 					/>
 				</View>
 			)}

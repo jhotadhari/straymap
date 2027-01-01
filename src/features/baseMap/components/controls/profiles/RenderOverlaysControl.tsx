@@ -259,18 +259,12 @@ const RenderOverlaysControl: FC<{
 
 const styles = StyleSheet.create({
 	content: { flexDirection: 'row', alignItems: 'center' },
-	contentBtn: { marginTop: 3 },
 	modalControlsTop: {
 		flexDirection: 'row',
 		justifyContent: 'space-between',
 		marginTop: 10,
 		marginBottom: 40,
 	},
-	modalControls: {
-		marginTop: 10,
-		marginBottom: 40,
-	},
-	leftAuto: { marginLeft: 'auto' },
 });
 
 export default RenderOverlaysControl;
