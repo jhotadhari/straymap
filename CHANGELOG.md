@@ -48,6 +48,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Lines: per-line slope color ramp assignment — the map context menu
   color picker and the selected-lines list color column offer toggling a
   slope color ramp (single lines only, requires elevation data).
+- Screen readers: the back button of dialogs, the drawer handles, the menu and
+  back buttons at the top, the map attribution button and the icon buttons of
+  route planning have a name. Other icon buttons don't have one yet.
 
 ### Changed
 
@@ -63,6 +66,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - File pickers and the database list read the folders again when they are
   opened, so new files are listed without restarting the app.
 - The info of the "Theme" row has the links to download themes.
+- Buttons and color swatches react to touches a little beside them, so they are
+  easier to hit. They look the same as before.
+- Settings: long labels can take more room.
+- Tags browser: the icons in the rows are as large as in the routes browser.
 
 ### Fixed
 
@@ -97,6 +104,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   drawer panel.
 - Settings: side controls for the maps drawer panel and the settings
   handle — shown on the left, on the right, or not at all.
+- Settings: the line above "Database" was missing in the list of pages.
+- Settings: "Cursor", "Zoom" and the names of the cache directories were always
+  in English.
 
 ## [0.5.1] - 2026-10-25
 
