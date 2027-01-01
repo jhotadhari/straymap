@@ -299,12 +299,6 @@ const TagsTable: FC = () => {
 
 const styles = StyleSheet.create({
 	flexOne: { flex: 1 },
-	empty: {
-		flex: 1,
-		alignItems: 'center',
-		justifyContent: 'center',
-		paddingVertical: 48,
-	},
 });
 
 export default TagsTable;

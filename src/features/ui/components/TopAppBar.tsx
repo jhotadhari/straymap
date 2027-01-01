@@ -166,7 +166,6 @@ const styles = StyleSheet.create({
 		marginLeft: 5,
 		marginRight: 5,
 	},
-	menu: { minWidth: 175 },
 	menuFix: { right: 999 },
 	menuAbsolute: {
 		position: 'absolute',

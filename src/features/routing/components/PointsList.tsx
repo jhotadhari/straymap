@@ -576,10 +576,6 @@ const styles = StyleSheet.create({
 		marginLeft: -8,
 		marginVertical: -4,
 	},
-	placeholderIcon: {
-		width: DRAWER_ICON_SIZE, // icon size as empty placeholder
-		height: 1, // any number to prevent layout jumps on refresh process routing.
-	},
 	draggableItem: {
 		paddingHorizontal: 8,
 		justifyContent: 'flex-start',
