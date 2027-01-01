@@ -81,7 +81,8 @@ export const resolveGnssFilter = (s: GnssControllerState): GnssFilterConfig | nu
 	return GNSS_IDLE_FILTER;
 };
 
-let surfacePresent = false;
+// A count: after a new activity, the old surface can unmount after the new one mounted.
+let surfaces = 0;
 let lastFilterJson: string | null = null;
 let lastHgtDirPath: string | null = null;
 let lastDemRevision = 0;
@@ -92,7 +93,7 @@ let lastDemRevision = 0;
  * surface; plain GNSS-on stops with it.
  */
 export const setSurfacePresent = (present: boolean): void => {
-	surfacePresent = present;
+	surfaces = Math.max(0, surfaces + (present ? 1 : -1));
 	sync();
 };
 
@@ -104,7 +105,7 @@ const sync = (): void => {
 		gnssIsActive: gnss.isActive,
 		isRecording: trackRecording.isRecording,
 		resumePending: trackRecording.resumePending,
-		surfacePresent,
+		surfacePresent: surfaces > 0,
 		minDistance: trackRecording.minDistance,
 		minTime: trackRecording.minTime,
 		minPrecision: trackRecording.minPrecision,

@@ -7,15 +7,18 @@
  * External dependencies
  */
 import { DeviceEventEmitter } from 'react-native';
+import { GnssModule } from 'react-native-mapsforge-vtm';
 
 /**
  * Internal dependencies
  */
 import { store } from '../../../store/store';
 import { writeGnssPosition } from '../../trackRecording/slice';
+import { setIsActive } from '../slice';
 import {
 	initGnssModuleController,
 	resolveGnssFilter,
+	setSurfacePresent,
 	GnssControllerState,
 } from '../gnssModuleController';
 
@@ -135,5 +138,25 @@ describe('native position events', () => {
 		DeviceEventEmitter.emit('onGnssPosition', failure);
 
 		expect(dispatch).not.toHaveBeenCalled();
+	});
+});
+
+describe('setSurfacePresent', () => {
+	afterEach(() => jest.restoreAllMocks());
+
+	it('keeps plain GNSS on when the old surface unmounts after the new one mounted', () => {
+		initGnssModuleController();
+		store.dispatch(setIsActive(true));
+		const setFilter = jest.spyOn(GnssModule, 'setFilter');
+		setSurfacePresent(true);
+
+		setSurfacePresent(true);
+		setSurfacePresent(false);
+
+		expect(setFilter).toHaveBeenLastCalledWith(expect.objectContaining({ minTimeSec: 1 }));
+
+		setSurfacePresent(false);
+
+		expect(setFilter).toHaveBeenLastCalledWith(null);
 	});
 });

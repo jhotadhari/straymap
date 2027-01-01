@@ -6,13 +6,18 @@
 let handler: ((message: string) => void) | null = null;
 const queue: string[] = [];
 
-export const registerErrorToastHandler = (fn: ((message: string) => void) | null) => {
+/** Returns the cleanup, which leaves a handler that was registered later. */
+export const registerErrorToastHandler = (fn: (message: string) => void) => {
 	handler = fn;
-	if (fn) {
-		while (queue.length) {
-			fn(queue.shift()!);
-		}
+	while (queue.length) {
+		fn(queue.shift()!);
 	}
+	return () => {
+		// After a new activity, the old provider can unmount after the new one mounted.
+		if (handler === fn) {
+			handler = null;
+		}
+	};
 };
 
 export const showErrorToast = (message: string) => {

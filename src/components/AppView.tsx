@@ -59,6 +59,7 @@ import { selectIsRouting } from '../features/routing/selectors';
 import UiItemComponent from '../features/ui/components/UiItemComponent';
 import useDemDirPath from '../features/dem/useDemDirPath';
 import useShowInitialSplash from '../compose/useShowInitialSplash';
+import useWireMapHandle from '../compose/useWireMapHandle';
 import { DRAWER_HANDLE_SIZE } from '../features/drawers/constants';
 import { BOTTOM_DRAWER_HANDLE_HEIGHT } from '../features/bottomDrawer/constants';
 import { selectItemKeys } from '../features/drawers/selectors';
@@ -169,29 +170,11 @@ const AppView = ({
 		drawerGestureRef,
 	} = useContext(AppContext);
 
-	// Wire the map's nativeNodeHandle to altitudeService so thunks
-	// (routing, elevation enrichment) can query altitude without
-	// needing the React tree.
-	useEffect(() => {
-		if (mapViewNativeNodeHandle) {
-			altitudeService.wire(mapViewNativeNodeHandle);
-		}
-		return () => {
-			altitudeService.unwire();
-		};
-	}, [mapViewNativeNodeHandle]);
-
-	// Wire the map's nativeNodeHandle to mapMemoryService so the
-	// background memory manager (baseMap/mapMemoryManager) can
-	// prune/clear the in-memory tile caches without the React tree.
-	useEffect(() => {
-		if (mapViewNativeNodeHandle) {
-			mapMemoryService.wire(mapViewNativeNodeHandle);
-		}
-		return () => {
-			mapMemoryService.unwire();
-		};
-	}, [mapViewNativeNodeHandle]);
+	// For code outside of React: thunks (altitude for routing and elevation
+	// enrichment) and the background memory manager
+	// (baseMap/mapMemoryManager).
+	useWireMapHandle(altitudeService, mapViewNativeNodeHandle);
+	useWireMapHandle(mapMemoryService, mapViewNativeNodeHandle);
 
 	// GNSS is application-scoped (GnssModule) — the surface only flips
 	// the controller's presence flag. A recording keeps GNSS alive

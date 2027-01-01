@@ -66,6 +66,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- After Android created the app's screen again while the app kept running,
+  routing and lines got no elevation and freeing map memory in the background
+  did nothing, until a restart. GNSS without a recording could stop, and some
+  error messages were not shown.
 - Lines: a line colored by slope has the line width from the settings, like lines
   with one color. It was always 6.
 - Recording: continuing right after a pause no longer stops the recording in the

@@ -133,6 +133,12 @@ only ever a native (Java/Kotlin) backend** for a feature that needs a heavy side
   companion package updates, `linkToDeath` both ways, graceful fallback when the
   companion isn't installed.
 
+### A new activity in the same process
+
+Android can create a new activity while the process lives on. The new React tree can mount before the old one is cleaned
+up, so a cleanup must only undo what its own mount set in module state: `useWireMapHandle` unwires its own handle,
+`setSurfacePresent` counts the surfaces, `registerErrorToastHandler` returns its own cleanup.
+
 ### Map and routing
 
 - `react-native-mapsforge-vtm` (the map rendering library, this author's own package) provides `MapContainer` and related layer/event types; `src/components/AppView.tsx` composes it with drawers, dashboard, and cursor-center UI.
