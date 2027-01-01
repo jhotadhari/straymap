@@ -43,7 +43,7 @@
 	},
 	"hint": {
 		"missingHgtDirPath": "In den allgemeinen Einstellungen muss ein digitales Höhenmodell definiert werden, damit die Höhe der Kartenmitte angezeigt werden kann.",
-		"items": "Dashboard-Elemente zeigen Informationen über die Karte, deine Position und aktive Routen oder Tracks an.\n\nElemente können per Drag-and-Drop neu angeordnet werden.",
+		"items": "Dashboard-Elemente zeigen Informationen über die Karte, deine Position und aktive Routen an.\n\nElemente können per Drag-and-Drop neu angeordnet werden.",
 		"fontSize": "Standardschriftgröße für alle Dashboard-Elemente.\n\nGilt für alle Dashboard-Elemente, für die keine Schriftgröße angegeben ist.",
 		"alignment": "Legt fest, wie Dashboard-Elemente horizontal positioniert werden. Wähle zwischen linksbündig, zentriert, rechtsbündig oder gleichmäßig über die verfügbare Breite verteilt.",
 		"updateRate": "Wie schnell die Elemente des Dashboards aktualisiert werden.\n\nEine schnelle Aktualisierungsrate kann auf langsamen Geräten zu Leistungseinbußen führen.",

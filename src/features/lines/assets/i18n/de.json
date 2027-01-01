@@ -1,5 +1,5 @@
 {
-	"tracksRoutes": "Strecken und Routen",
+	"tracksRoutes": "Routen",
 	"flyTo": "Anfliegen",
 	"selectColumns": "Spalten auswählen und sortieren",
 	"columns": {
@@ -124,7 +124,7 @@
 	"clearLinesConfirmationBody": "Möchtest du wirklich alle %s Routen von der Karte entfernen? Sie bleiben in deinem Browser und werden nicht gelöscht. Du kannst sie jederzeit wieder hinzufügen.",
 	"randomizeColors": "Zufällige Farben",
 	"setEqualColors": "Gleiche Farbe setzen",
-	"setLineWidth": "Linienbreite festlegen",
+	"setLineWidth": "Routenbreite festlegen",
 	"lineWidthDefaultSuffix": "(Standard)",
 	"ordinaryRoutes": "Normale Routen %d",
 	"systemRoutes": "Systemrouten %d",
@@ -180,7 +180,7 @@
 	"lineBusy": {
 		"any": "Diese Route kann nicht geändert werden, weil sie gerade verwendet wird.",
 		"routing": "Diese Route kann nicht geändert werden, weil sie aktuell für die Navigation verwendet wird.",
-		"trackRecording": "Diese Route kann nicht geändert werden, weil sie aktuell für die Streckenaufzeichnung verwendet wird."
+		"trackRecording": "Diese Route kann nicht geändert werden, weil sie aktuell für die Spuraufzeichnung verwendet wird."
 	},
 	"rowImportSource": "Importquelle",
 	"rowImportSourceHint": "Die Datei, aus der diese Route importiert wurde.",
