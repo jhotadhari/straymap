@@ -16,7 +16,17 @@
 import { Props as ButtonProps } from 'react-native-paper/lib/typescript/components/Button/Button';
 import { useTheme, Button } from 'react-native-paper';
 import { forwardRef, memo, useCallback, useMemo, useState } from 'react';
-import { GestureResponderEvent } from 'react-native';
+import { GestureResponderEvent, StyleSheet, ViewStyle } from 'react-native';
+
+/**
+ * Internal dependencies
+ */
+import { getHitSlop } from './hitSlop';
+
+// As in Paper's Button: the label's line height and its `marginVertical`.
+const PAPER_LABEL_LINE_HEIGHT = 20;
+const PAPER_LABEL_MARGIN_TEXT = 9;
+const PAPER_LABEL_MARGIN = 10;
 
 const ButtonHighlight = memo(
 	forwardRef((props: ButtonProps, ref: React.ForwardedRef<any>) => {
@@ -52,8 +62,18 @@ const ButtonHighlight = memo(
 			]
 		);
 
+		const { mode = 'text', contentStyle } = restProps;
+		const { marginVertical } = (StyleSheet.flatten(contentStyle) || {}) as ViewStyle;
+		const height =
+			PAPER_LABEL_LINE_HEIGHT +
+			2 * ('text' === mode ? PAPER_LABEL_MARGIN_TEXT : PAPER_LABEL_MARGIN) +
+			2 * ('number' === typeof marginVertical ? marginVertical : 0);
+		// The same to the sides, which is enough for compact buttons of 40 dp or more.
+		const hitSlop = getHitSlop(height);
+
 		return (
 			<Button
+				hitSlop={hitSlop}
 				{...restProps}
 				ref={ref}
 				disabled={disabled}

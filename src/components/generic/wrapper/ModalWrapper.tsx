@@ -40,6 +40,9 @@ import {
 } from '../../../constants';
 import { sharedStyles } from '../../../sharedStyles';
 import useKeyboardShown from '../../../compose/useKeyboardShown';
+import { getHitSlop } from '../primitives/hitSlop';
+
+const BACK_ICON_SIZE = DRAWER_ICON_SIZE;
 
 const styles = StyleSheet.create({
 	flex1: { flex: 1 },
@@ -57,6 +60,8 @@ const styles = StyleSheet.create({
 	contentInner: { paddingBottom: 6 * 8 },
 	contentContainerScroll: { flexGrow: 1 },
 });
+
+const backButtonHitSlop = getHitSlop(BACK_ICON_SIZE + 2 * styles.backButton.padding);
 
 const ModalWrapper: FC<{
 	children?: ReactNode;
@@ -272,12 +277,13 @@ const ModalWrapper: FC<{
 											underlayColor={theme.colors.elevation.level3}
 											style={styleBackButton}
 											onPress={handleDismiss}
+											hitSlop={backButtonHitSlop}
 											disabled={dismissDisabled}
 											accessibilityLabel={t('a11y.back')}
 										>
 											<Icon
 												source="arrow-left"
-												size={DRAWER_ICON_SIZE}
+												size={BACK_ICON_SIZE}
 											/>
 										</TouchableHighlight>
 									)}
