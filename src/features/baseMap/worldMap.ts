@@ -21,6 +21,12 @@ const isWorld = ([
 	north,
 ]: readonly number[]) => west! <= -175 && south! <= -55 && east! >= 175 && north! >= 70;
 
+/** The online maps the app knows: whole world, or only one country or region. */
+export interface KnownOnlineUrls {
+	world: readonly string[];
+	national: readonly string[];
+}
+
 /**
  * Whether a layer shows the whole world when the map is zoomed far out.
  * Undefined if that can't be known: for online maps with an address of the
@@ -29,7 +35,7 @@ const isWorld = ([
 const isWorldMap = (
 	layer: LayerConfig,
 	layerInfos: LayerInfos,
-	worldUrls: readonly string[]
+	sources: KnownOnlineUrls
 ): boolean | undefined => {
 	const { enabledZoomMin = 0, enabledZoomMax = Infinity } = layer.options;
 	if (!layer.visible || enabledZoomMin > WORLD_ZOOM || enabledZoomMax < GLOBE_ZOOM_MAX) {
@@ -42,7 +48,11 @@ const isWorldMap = (
 			if (!url || zoomMin > WORLD_ZOOM) {
 				return false;
 			}
-			return worldUrls.includes(url) || undefined;
+			if (sources.world.includes(url)) {
+				return true;
+			}
+			// A known map of one country is not the world, whatever its zoom.
+			return sources.national.includes(url) ? false : undefined;
 		}
 
 		case 'mapsforge':
@@ -71,9 +81,9 @@ const isWorldMap = (
 export const hasWorldMap = (
 	layers: LayerConfig[],
 	layerInfos: LayerInfos,
-	worldUrls: readonly string[]
+	sources: KnownOnlineUrls
 ): boolean | undefined => {
-	const results = layers.map((layer) => isWorldMap(layer, layerInfos, worldUrls));
+	const results = layers.map((layer) => isWorldMap(layer, layerInfos, sources));
 	if (results.includes(true)) {
 		return true;
 	}

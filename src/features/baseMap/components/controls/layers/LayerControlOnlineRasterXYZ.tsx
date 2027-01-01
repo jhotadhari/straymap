@@ -1,12 +1,20 @@
 /**
  * External dependencies
  */
-import { Fragment, memo, ReactElement, useCallback, useEffect, useMemo, useState } from 'react';
-import { Image, Linking, StyleSheet, View, TextInputProps } from 'react-native';
+import {
+	Fragment,
+	memo,
+	ReactElement,
+	ReactNode,
+	useCallback,
+	useEffect,
+	useMemo,
+	useState,
+} from 'react';
+import { Linking, StyleSheet, View, TextInputProps } from 'react-native';
 import { Text, useTheme, TextInput } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import { get } from 'lodash-es';
-import dayjs from '../../../../../lib/dayjs';
 import LucideIcons from '@react-native-vector-icons/lucide/static';
 
 /**
@@ -31,31 +39,28 @@ import NumericRowControlMulti from '../../../../../components/generic/controls/N
 import { stringifyProp } from '../../../utils';
 import ButtonHighlightMenuControl from '../../../../../components/generic/wrapper/ButtonHighlightMenuControl';
 import { useTextInputTheme } from '../../../../../compose/useTextInputTheme';
+import type { KnownOnlineUrls } from '../../../worldMap';
 
 interface SourceOption extends OptionBase {
 	url?: `http://${string}` | `https://${string}`;
 	Attribution?: () => ReactElement;
+	/** Covers one country or region only, not the whole world. */
+	national?: true;
+	/** Highest zoom level the provider has tiles for. Only where known; else the default. */
+	maxZoom?: number;
 }
 
-const AttributionGoogle = () => {
+/** The credit of a source, as the provider asks for it, linking the provider. */
+const AttributionLink = ({ url, children }: { url: string; children: ReactNode }) => {
 	const theme = useTheme();
 	const linkStyle = useMemo(() => ({ color: get(theme.colors, 'link') }), [theme]);
 	return (
-		<View>
-			<Image
-				source={
-					theme.dark
-						? require('../../../../../assets/images/google_on_non_white.png')
-						: require('../../../../../assets/images/google_on_white.png')
-				}
-			/>
-			<Text
-				style={linkStyle}
-				onPress={() => Linking.openURL('https://cloud.google.com/maps-platform/terms')}
-			>
-				&copy; Map data ©{dayjs().format('YYYY')} Google
-			</Text>
-		</View>
+		<Text
+			style={linkStyle}
+			onPress={() => Linking.openURL(url)}
+		>
+			{children}
+		</Text>
 	);
 };
 
@@ -199,28 +204,112 @@ export const sourceOptions: SourceOption[] = [
 		),
 	},
 	{
-		key: 'GoogleRoad',
-		label: 'Google Road',
-		url: 'https://mt1.google.com/vt/lyrs=r&x={X}&y={Y}&z={Z}',
-		Attribution: AttributionGoogle,
+		key: 'EOXSentinel2Cloudless2016',
+		label: 'EOX Sentinel-2 cloudless 2016',
+		url: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{Z}/{Y}/{X}.jpg',
+		Attribution: () => (
+			<AttributionLink url="https://cloudless.eox.at">
+				EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified
+				Copernicus Sentinel data 2016 & 2017). Licence: CC BY 4.0
+			</AttributionLink>
+		),
+		// Zoom levels 0 to 14 in EPSG:3857, per the provider's documentation.
+		maxZoom: 14,
 	},
 	{
-		key: 'GoogleHybrid',
-		label: 'Google Hybrid',
-		url: 'https://mt1.google.com/vt/lyrs=y&x={X}&y={Y}&z={Z}',
-		Attribution: AttributionGoogle,
+		key: 'USGSImagery',
+		label: 'USGS Imagery (US)',
+		url: 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{Z}/{Y}/{X}',
+		national: true,
+		// Tiles up to level 16 (17 is not found).
+		maxZoom: 16,
+		Attribution: () => (
+			<AttributionLink url="https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map">
+				Map services and data available from U.S. Geological Survey, National Geospatial
+				Program
+			</AttributionLink>
+		),
 	},
 	{
-		key: 'GoogleSatellite',
-		label: 'Google Satellite',
-		url: 'https://mt1.google.com/vt/lyrs=s&x={X}&y={Y}&z={Z}',
-		Attribution: AttributionGoogle,
+		key: 'IGNOrthophotos',
+		label: 'IGN Orthophotos (France)',
+		url: 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={Z}&TILEROW={Y}&TILECOL={X}&FORMAT=image/jpeg',
+		national: true,
+		// The matrix set PM_0_19 of the capabilities.
+		maxZoom: 19,
+		Attribution: () => (
+			<AttributionLink url="https://geoservices.ign.fr/cgu-licences">
+				Source: IGN, Open Licence 2.0 (Etalab)
+			</AttributionLink>
+		),
+	},
+	{
+		key: 'PNOAOrthophotos',
+		label: 'PNOA Orthophotos (Spain)',
+		url: 'https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&tilematrix={Z}&tilerow={Y}&tilecol={X}&format=image/jpeg',
+		national: true,
+		// Tiles are generated up to level 19, per the provider's product page.
+		maxZoom: 19,
+		Attribution: () => (
+			<AttributionLink url="https://pnoa.ign.es">
+				PNOA cedido por © Instituto Geográfico Nacional de España (CC BY 4.0)
+			</AttributionLink>
+		),
+	},
+	{
+		key: 'BasemapATOrthophoto',
+		label: 'basemap.at Orthofoto (Austria)',
+		url: 'https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{Z}/{Y}/{X}.jpeg',
+		national: true,
+		Attribution: () => (
+			<AttributionLink url="https://www.basemap.at">
+				Datenquelle: basemap.at (CC BY 4.0)
+			</AttributionLink>
+		),
+	},
+	{
+		key: 'SWISSIMAGE',
+		label: 'SWISSIMAGE (Switzerland)',
+		url: 'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{Z}/{X}/{Y}.jpeg',
+		national: true,
+		Attribution: () => (
+			<AttributionLink url="https://www.swisstopo.admin.ch">© swisstopo</AttributionLink>
+		),
+	},
+	{
+		key: 'PDOKLuchtfoto',
+		label: 'PDOK Luchtfoto (Netherlands)',
+		url: 'https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{Z}/{X}/{Y}.jpeg',
+		national: true,
+		Attribution: () => (
+			<AttributionLink url="https://www.beeldmateriaal.nl">
+				Kadaster / Beeldmateriaal.nl, CC BY 4.0
+			</AttributionLink>
+		),
 	},
 	{
 		key: 'custom',
 		label: 'custom',
 	},
 ];
+
+/** The online maps of the app, by how much of the world they cover. */
+export const sourceUrlsByCoverage: KnownOnlineUrls = {
+	world: sourceOptions.flatMap(({ url, national }) => (url && !national ? [url] : [])),
+	national: sourceOptions.flatMap(({ url, national }) => (url && national ? [url] : [])),
+};
+
+/**
+ * The zoomMax a layer gets when the user picks this source: its own maximum,
+ * else the default. Undefined for a preset without URL (custom): the user's value stays.
+ */
+export const getSourceZoomMax = (key: string): number | undefined => {
+	const source = sourceOptions.find((opt) => opt.key === key);
+	if (!source?.url) {
+		return undefined;
+	}
+	return source.maxZoom ?? defaults.layerConfigOptions['online-raster-xyz'].zoomMax;
+};
 
 const SourceRowControl = memo<{}>(() => {
 	const { t } = useTranslation();
@@ -327,6 +416,34 @@ const SourceRowControl = memo<{}>(() => {
 
 	const urlInputTheme = useTextInputTheme();
 
+	// Only a pick changes the zoom max. Opening the dialog must keep the saved one.
+	const handleSourcePick = useCallback(
+		(key: string) => {
+			if (key === selectedOpt) {
+				return;
+			}
+			setSelectedOpt(key);
+			const zoomMax = getSourceZoomMax(key);
+			if (zoomMax === undefined) {
+				return;
+			}
+			dispatch(
+				setLayerTemp(
+					(layerTemp) =>
+						layerTemp &&
+						({
+							...layerTemp,
+							options: {
+								...layerTemp.options,
+								zoomMax,
+							},
+						} as LayerConfig)
+				)
+			);
+		},
+		[selectedOpt, dispatch]
+	);
+
 	return (
 		<InfoLabelRow
 			label={t('baseMap.source')}
@@ -365,7 +482,7 @@ const SourceRowControl = memo<{}>(() => {
 			<ButtonHighlightMenuControl
 				options={sourceOptions}
 				value={selectedOpt}
-				setValue={setSelectedOpt}
+				setValue={handleSourcePick}
 				anchorIcon={warningIcon}
 				anchorLabel={t(
 					get(
