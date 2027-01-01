@@ -65,6 +65,32 @@ export interface TrackPointInput {
 }
 
 /**
+ * What the earlier parts of a recording add up to.  The point a part shares
+ * with the one after it counts for the later part.
+ */
+export type PartTotals = Pick<
+	TrackSummary,
+	| 'startTime'
+	| 'distanceM'
+	| 'ascentM'
+	| 'descentM'
+	| 'maxSpeedMps'
+	| 'pointCount'
+	| 'minElevation'
+	| 'maxElevation'
+> & { movingDurationMs: number };
+
+/**
+ * Stored as `recordingPart` in the `data` of a line that a recording went on
+ * in, because the line before reached the size limit.
+ */
+export interface RecordingPart {
+	/** 2 for the first such line; the line the recording started on has none. */
+	part: number;
+	before: PartTotals;
+}
+
+/**
  * Track-level summary cached in `tracks.data` (written on stop, verified
  * against the raw data on read).  Recomputed from track_points +
  * geometry whenever missing or stale — it is a cache, never a source of

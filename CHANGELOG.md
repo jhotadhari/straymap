@@ -103,6 +103,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Very large routes: the parts a route is split into join without a gap. Each
   part starts where the part before ends, so their distances add up to the
   whole. Routes that were already split stay as they are.
+- Recording: a very long recording goes on in a new route when its route
+  reaches 30,000 points, without a break. The new route starts where the one
+  before ends, takes over its tags, colour and slope colouring, and is named
+  after it with "(2)", "(3)" and so on. The recording statistics keep counting.
 - Lines, routing: very long lines no longer crash the app. Lines with more
   than 30,000 points are split into several, planned routes are
   simplified instead.

@@ -41,14 +41,18 @@ import {
 // The listener below watches writeGnssPosition to append points to the active line.
 import { startAppListening } from '../../store/listenerMiddleware';
 import { selectInitialized } from './selectors';
-import { AppStore } from '../../store/store';
+import { AppDispatch, AppStore, RootState } from '../../store/store';
 import { logError } from '../../lib/utils';
 import { appendPointToLine, createTrack } from './db/actionsTrack';
 import { insertTrackPoint, insertTrackPoints } from './db/actionsTrackPoints';
+import { createNextRecordingPart, queryRecordingPart } from './db/recordingParts';
+import { LINE_MAX_POINTS } from '../lines/utils/limitPoints';
+import { selectDateTimeFormat } from '../general/selectors';
+import dayjs from '../../lib/dayjs';
 import { TrackPointInput, TrackPointMeta } from './types';
 import { createLines } from '../lines/db/actionsLine';
 import { ensureTagByLabel } from '../lines/db/actionsTag';
-import { setLineSelected, setSelected } from '../lines/slice';
+import { setLineColor, setLineRamp, setLineSelected, setSelected } from '../lines/slice';
 import { setIsActive } from '../gnss/slice';
 import { startRecordingTask, stopRecordingTask } from './backgroundTask';
 import { createDeferredRefresh, deriveSpeedMps, segmentLengthM, toTrackCoord } from './utils';
@@ -309,7 +313,10 @@ const seedRecordedDistance = async (
 		const coords = line?.geometry?.coordinates;
 		if (coords?.length) {
 			lastAppendedCoord = coords[coords.length - 1];
-			dispatch(setRecordedDistanceM(haversineLineLength(coords)));
+			const earlier = await queryRecordingPart(lineId);
+			dispatch(
+				setRecordedDistanceM((earlier?.before.distanceM ?? 0) + haversineLineLength(coords))
+			);
 		} else {
 			dispatch(setRecordedDistanceM(0));
 		}
@@ -357,6 +364,96 @@ const toFallbackMeta = (): TrackPointMeta => ({
 	accuracy: 0,
 	bearing: -1,
 });
+
+/**
+ * The line of the recording is full: go on in a new part, which starts where
+ * the full one ends.  On an error the fix is dropped and the next one tries
+ * again, the full line never grows.
+ */
+const continueInNewPart = async (
+	fullLineId: number,
+	coord: [
+		number,
+		number,
+		number,
+	],
+	meta: TrackPointMeta,
+	speed: number | null,
+	listenerApi: {
+		dispatch: (action: any) => void;
+		getState: () => { trackRecording: TrackRecordingState };
+	}
+) => {
+	const dispatch = listenerApi.dispatch as AppDispatch;
+	const getState = listenerApi.getState as () => RootState;
+	const { minDistance, minTime, minPrecision } = getState().trackRecording;
+
+	let next: Awaited<ReturnType<typeof createNextRecordingPart>>;
+	try {
+		next = await createNextRecordingPart({
+			lineId: fullLineId,
+			coord,
+			point: {
+				timestamp: meta.timestamp,
+				gnss_altitude: meta.gnssAltitude,
+				elevation_source: meta.elevationSource,
+				accuracy: meta.accuracy,
+				bearing: meta.bearing,
+				speed,
+			},
+			settings: { minDistance, minTime, minPrecision },
+			formatDate: (date) => dayjs(date).format(selectDateTimeFormat(getState())),
+		});
+	} catch (err) {
+		logError('trackRecording/createNextRecordingPart', err);
+		return;
+	}
+
+	const queryClient = dbConnection?.queryClient;
+	// Known at once, so the statistics don't show the new part alone.
+	queryClient?.setQueryData(['recordingPart', next.lineId], next.recordingPart);
+
+	const { lineColors, lineRamps } = getState().lines;
+	if (lineColors[fullLineId]) {
+		dispatch(setLineColor({ lineId: next.lineId, color: lineColors[fullLineId] }));
+	}
+	if (lineRamps[fullLineId]) {
+		dispatch(setLineRamp({ lineId: next.lineId, rampKey: lineRamps[fullLineId] }));
+	}
+	dispatch(setLineSelected(next.lineId, true));
+
+	// The recording may have been stopped while the part was created.
+	const { activeLineId, pausedLineId, lastWrittenPosition } = getState().trackRecording;
+	const segmentM = lastAppendedCoord ? segmentLengthM(lastAppendedCoord, coord) : 0;
+	if (activeLineId === fullLineId) {
+		nextPointIndex = 2;
+		seededLineId = next.lineId;
+		seedingFailed = false;
+		distanceLineId = next.lineId;
+		lastAppendedCoord = coord;
+		dispatch(addRecordedDistanceM(segmentM));
+		dispatch(setActiveTrackId(next.trackId));
+		dispatch(setActiveLineId(next.lineId));
+		if (lastWrittenPosition) {
+			dispatch(setLastWrittenPosition(coord));
+			dispatch(setLastWrittenMeta(meta));
+			dispatch(setLastWrittenTime(Date.now()));
+		}
+	} else if (pausedLineId === fullLineId) {
+		// The recording ends in the new part, "continue" goes on there.
+		dispatch(addRecordedDistanceM(segmentM));
+		dispatch(setPausedLineId(next.lineId));
+		dispatch(setLastRecordedLineId(next.lineId));
+	}
+
+	if (queryClient) {
+		invalidateLinesQueries(queryClient);
+		invalidateLineGeomQueries(queryClient);
+		invalidateLineTrackPointsQueries(queryClient);
+		invalidateTrackSummaryQueries(queryClient);
+		queryClient.invalidateQueries({ queryKey: ['linePathCoords', fullLineId] });
+	}
+};
 
 const processWriteGnssPosition = async (
 	action: { payload: GnssPosition },
@@ -562,6 +659,27 @@ const processWriteGnssPosition = async (
 	const prevMeta = trk.lastWrittenMeta;
 	const prevPosition = trk.lastWrittenPosition;
 
+	const speed =
+		prevMeta && prevPosition
+			? deriveSpeedMps(
+					{
+						lng: prevPosition[0],
+						lat: prevPosition[1],
+						timestamp: prevMeta.timestamp,
+					},
+					{ lng, lat, timestamp: meta.timestamp }
+				)
+			: null;
+
+	// A line holds a limited number of points.
+	const pointCount = nextPointIndex ?? (await queryLinePointCount(trk.activeLineId));
+	if (pointCount != null && pointCount >= LINE_MAX_POINTS) {
+		await continueInNewPart(trk.activeLineId, coord, meta, speed, listenerApi);
+		return;
+	}
+	// Stopping resets the index while this fix is being written.
+	const pointIndex = nextPointIndex;
+
 	// Update state so other UI can track the last-written position.
 	listenerApi.dispatch(setLastWrittenPosition(coord));
 	listenerApi.dispatch(setLastWrittenMeta(meta));
@@ -585,21 +703,10 @@ const processWriteGnssPosition = async (
 	// insert is skipped — e.g. the track id is still resolving during a
 	// continueRecording — or fails), so the table can only ever trail
 	// the geometry, never misalign with it.
-	if (nextPointIndex != null && trk.activeTrackId != null) {
-		const speed =
-			prevMeta && prevPosition
-				? deriveSpeedMps(
-						{
-							lng: prevPosition[0],
-							lat: prevPosition[1],
-							timestamp: prevMeta.timestamp,
-						},
-						{ lng, lat, timestamp: meta.timestamp }
-					)
-				: null;
+	if (pointIndex != null && trk.activeTrackId != null) {
 		try {
 			await insertTrackPoint(
-				toTrackPointInput(trk.activeTrackId, trk.activeLineId, nextPointIndex, meta, speed)
+				toTrackPointInput(trk.activeTrackId, trk.activeLineId, pointIndex, meta, speed)
 			);
 		} catch (err) {
 			logError('trackRecording/insertTrackPoint', err);
@@ -670,6 +777,9 @@ startAppListening({
 		deferredAppendRefresh.discard();
 		distanceLineId = null;
 		lastAppendedCoord = null;
+		// The line may change before it is continued.
+		nextPointIndex = null;
+		seededLineId = null;
 		const queryClient = dbConnection?.queryClient;
 		if (queryClient) {
 			invalidateLinesQueries(queryClient);
@@ -693,6 +803,15 @@ startAppListening({
 			return;
 		}
 		if (selectFollowingLineId(listenerApi.getState()) != null) {
+			return;
+		}
+		// When the recording goes on in a new part, the chart only follows if
+		// it showed the part before.
+		const previousId = listenerApi.getOriginalState().trackRecording.activeLineId;
+		if (
+			previousId != null &&
+			listenerApi.getState().bottomDrawer.activeKey !== getChartSourceKey.line(previousId)
+		) {
 			return;
 		}
 		listenerApi.dispatch(setActiveKey(getChartSourceKey.line(action.payload)));

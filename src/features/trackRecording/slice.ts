@@ -18,6 +18,7 @@ import { selectFollowingLineId } from '../lineFollow/selectors';
 import { startRecordingTask, stopRecordingTask } from './backgroundTask';
 import { createTrack, finalizeTrackSummary } from './db/actionsTrack';
 import { queryTrackByLineId, queryLineExists } from './db/queryFns';
+import { queryRecordingPart } from './db/recordingParts';
 import { clampLineWidth } from '../../lib/lineWidth';
 import { TrackPointMeta } from './types';
 import { queryLineGeom } from '../lines/db/queryFns';
@@ -239,12 +240,14 @@ const initRecordedDistanceFromGeometry =
 	async (dispatch, getState) => {
 		try {
 			const line = await queryLineGeom({ queryKey: ['lineGeom', lineId] });
+			const earlier = await queryRecordingPart(lineId);
 			const trk = getState().trackRecording;
 			if (trk.activeLineId !== lineId || trk.recordedDistanceM != null) {
 				return;
 			}
 			const coords = line?.geometry?.coordinates;
-			dispatch(setRecordedDistanceM(coords?.length ? haversineLineLength(coords) : 0));
+			const lengthM = coords?.length ? haversineLineLength(coords) : 0;
+			dispatch(setRecordedDistanceM((earlier?.before.distanceM ?? 0) + lengthM));
 		} catch (err) {
 			logError('trackRecording/initRecordedDistance', err);
 		}
@@ -331,12 +334,10 @@ export const continueRecording =
 			// another line) while the DB round-trip was in flight —
 			// resolving the stale track id now would clobber the current
 			// session's activeTrackId.
-			if (getState().trackRecording.activeLineId !== lineId) {
-				return;
-			}
-			if (existing?.id != null) {
+			const isStillActive = () => getState().trackRecording.activeLineId === lineId;
+			if (isStillActive() && existing?.id != null) {
 				dispatch(setActiveTrackId(existing.id));
-			} else {
+			} else if (isStillActive()) {
 				const trackResult = await createTrack({
 					line_id: lineId,
 					settings: {
@@ -345,10 +346,7 @@ export const continueRecording =
 						minPrecision: state.minPrecision,
 					},
 				});
-				if (getState().trackRecording.activeLineId !== lineId) {
-					return;
-				}
-				if (trackResult?.id != null) {
+				if (isStillActive() && trackResult?.id != null) {
 					dispatch(setActiveTrackId(trackResult.id));
 				}
 			}
@@ -358,7 +356,9 @@ export const continueRecording =
 		}
 
 		// Register the foreground task. Non-fatal.
-		await startRecordingTask();
+		if (getState().trackRecording.isRecording) {
+			await startRecordingTask();
+		}
 	};
 
 /**
