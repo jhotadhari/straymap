@@ -447,6 +447,11 @@ export const stopRecording = (): AppThunk => async (dispatch, getState) => {
 	}
 	dispatch(setRecordingStartTime(null));
 
+	// Unregister the foreground task. Non-fatal. Before the summary, which
+	// reads the whole track: a recording continued meanwhile finds the old
+	// task gone and registers its own. Afterwards, this would remove it.
+	const taskStopped = stopRecordingTask();
+
 	// Finalize the track summary into tracks.data — a cache: raw
 	// track_points + geometry remain the source of truth.  Non-critical;
 	// a failure leaves a stale/missing summary that the next read
@@ -459,8 +464,7 @@ export const stopRecording = (): AppThunk => async (dispatch, getState) => {
 		}
 	}
 
-	// Unregister the foreground task. Non-fatal.
-	await stopRecordingTask();
+	await taskStopped;
 };
 
 /**

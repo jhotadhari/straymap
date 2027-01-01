@@ -22,6 +22,7 @@ import {
 import { startAppListening } from '../../store/listenerMiddleware';
 import { logError } from '../../lib/utils';
 import { DashboardWidget, DashboardWidgetSetting } from './types';
+import { convertOldItems } from './convertOldItems';
 import { selectInitialized } from './selectors';
 import { featureRegistry } from '../FeatureRegistry';
 import { AppStore } from '../../store/store';
@@ -45,7 +46,7 @@ export const initializeFromStorage = (store: AppStore) => {
 							store.dispatch(
 								setItems({
 									position: 'top',
-									items: newSettings.itemsTop,
+									items: convertOldItems(newSettings.itemsTop),
 								})
 							);
 						}
@@ -53,7 +54,7 @@ export const initializeFromStorage = (store: AppStore) => {
 							store.dispatch(
 								setItems({
 									position: 'bottom',
-									items: newSettings.itemsBottom,
+									items: convertOldItems(newSettings.itemsBottom),
 								})
 							);
 						}

@@ -8,12 +8,12 @@ import { eq, and, inArray, sql } from 'drizzle-orm';
  * Internal dependencies
  */
 import { dbConnection } from '../../dbLoader/DBConnection';
-import { linesTable, tagsTable, tagsToLinesTable } from './schema/schema';
+import { trackPointsTable, tracksTable } from '../../trackRecording/db/schema/schema';
+import { linePointsTable, linesTable, tagsTable, tagsToLinesTable } from './schema/schema';
 import { withDbErrorHandling, withDbTransaction, parseReturningIds } from '../../dbLoader/utils';
 import { featureRegistry } from '../../FeatureRegistry';
 import { parseSerialized } from '../../../lib/utilsLight';
 import { pointToFakeLineStringFeature } from '../../../lib/utils';
-import { deleteLinePointsByLineIds } from './actionsLinePoints';
 
 export const createLines = withDbErrorHandling(
 	'lines/actionsLine.createLines',
@@ -411,27 +411,32 @@ export const lineRemoveTag = withDbErrorHandling(
 	}
 );
 
-export const deleteLine = withDbErrorHandling(
-	'lines/actionsLine.deleteLine',
-	async (id?: number | false) => {
-		if (id && dbConnection?.drizzle) {
-			await dbConnection.drizzle.delete(linesTable).where(eq(linesTable.id, id));
-			// line_points has ON DELETE cascade, but PRAGMA foreign_keys
-			// may not be ON at runtime — explicit cleanup as safety net.
-			await deleteLinePointsByLineIds([id]);
-		}
-	}
-);
-
+/**
+ * Deletes lines with everything that belongs to them, in one transaction.
+ * The schema has ON DELETE rules, but PRAGMA foreign_keys may not be ON at
+ * runtime, so each table is cleaned up here. The lines go last: with foreign
+ * keys on, their deletion would clear `tracks.line_id`, and the tracks would
+ * not be found any more.
+ */
 export const deleteLines = withDbErrorHandling(
 	'lines/actionsLine.deleteLines',
 	async (ids?: number[]) => {
-		if (!ids || !dbConnection?.drizzle) {
+		if (!ids?.length || !dbConnection?.drizzle) {
 			return;
 		}
-
-		await dbConnection.drizzle.delete(linesTable).where(inArray(linesTable.id, ids));
-		// See deleteLine — explicit line_points cleanup as safety net.
-		await deleteLinePointsByLineIds(ids);
+		const db = dbConnection.drizzle;
+		await withDbTransaction(async (exec) => {
+			await exec(db.delete(trackPointsTable).where(inArray(trackPointsTable.line_id, ids)));
+			await exec(db.delete(tracksTable).where(inArray(tracksTable.line_id, ids)));
+			await exec(db.delete(linePointsTable).where(inArray(linePointsTable.line_id, ids)));
+			await exec(db.delete(tagsToLinesTable).where(inArray(tagsToLinesTable.line_id, ids)));
+			await exec(db.delete(linesTable).where(inArray(linesTable.id, ids)));
+		});
 	}
 );
+
+export const deleteLine = async (id?: number | false) => {
+	if (id) {
+		await deleteLines([id]);
+	}
+};

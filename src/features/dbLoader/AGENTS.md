@@ -105,8 +105,8 @@ was an explicit decision, not an oversight.
   no runtime shape validation before being persisted. Low severity for a single-user,
   on-device app, but worth tightening if either field starts being fed by anything other than
   direct user typing (e.g. an import feature).
-- **Foreign keys on `tags_to_lines` have `ON DELETE cascade`** at the schema level — deleting a
-  line or tag automatically cleans up join rows. Other foreign keys (e.g. `routing_points`
+- **Foreign keys on `tags_to_lines` have `ON DELETE cascade`** at the schema level, but this may
+  not be enforced at runtime (see _Orphaned rows on delete_). Other foreign keys (e.g. `routing_points`
   → `routes`, `lines` → `routes` on the `line_id` FK in `routing_points`) use `ON DELETE no
 action` / `ON DELETE set null`, so orphaned rows are still possible there and the app is
   expected to clean up manually.
@@ -123,10 +123,10 @@ action` / `ON DELETE set null`, so orphaned rows are still possible there and th
   `updateRoutingPoint`, `deleteRoute`, `createTrack` in `trackRecording/db/actionsTrack.ts`)
   use `withDbTransaction()` from `dbLoader/utils.ts`. If a later statement throws, earlier
   statements in the same transaction are rolled back — no partial writes.
-- **Orphaned join rows on delete**: `tagsToLinesTable` foreign keys now have
-  `onDelete: 'cascade'` at the schema level, so deleting a line/tag automatically cleans up
-  join rows — no manual cleanup needed in `deleteLine`/`deleteTag`. `deleteRoute` manually
-  cleans up `routingPointsTable` as well.
+- **Orphaned rows on delete**: don't rely on the `onDelete` rules of the schema, foreign keys may
+  not be enforced at runtime. `deleteLines`, `deleteTag` and `deleteRoute` delete the rows that
+  belong to a line, tag or route themselves. Migration 0005 removed what `deleteLines` left behind
+  before it did that.
 - **`forEach(async ...)` is unsafe and was previously used for tag-linking** in `createLines`
   and `updateLine`: `Array.prototype.forEach` doesn't await its callback, so the enclosing
   function returned before the tag relations finished writing, and any error thrown inside

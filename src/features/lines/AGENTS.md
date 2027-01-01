@@ -37,9 +37,11 @@ stores per-point `timestamp` (ms epoch) and derived `speed` (m/s) for
 **imported** lines, aligned to `geometry.coordinates` by `point_index`.
 It mirrors trackRecording's `track_points` minus the `tracks` coupling.
 Written only by the import feature (`createLinePoints`,
-`replaceLinePoints`, `deleteLinePointsByLineIds` in
-`db/actionsLinePoints.ts`); `deleteLine`/`deleteLines` clean it up
-explicitly (FK cascade may be off at runtime). Time stats are queried
+`replaceLinePoints` in `db/actionsLinePoints.ts`).
+`deleteLine`/`deleteLines` delete it together with the line's tag
+relations, tracks and `track_points`, explicitly and in one transaction
+(FK cascade may be off at runtime): a new table that belongs to a line
+has to be added there. Time stats are queried
 by `queryLinePointsStatsByLineIds` (`db/lineTimeStats.ts`) using the
 same LAG-window moving-duration aggregation as trackRecording, and
 rendered in `LineStatsModal` as a "Track time" section.
