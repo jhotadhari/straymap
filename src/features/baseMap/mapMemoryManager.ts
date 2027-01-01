@@ -1,12 +1,13 @@
 /**
  * External dependencies
  */
-import { AppState, type AppStateStatus } from 'react-native';
+import { AppState, type AppStateStatus, DeviceEventEmitter } from 'react-native';
 import { setHillshadingMemoryDefaults, setNativeBufferPoolLimit } from 'react-native-mapsforge-vtm';
 
 /**
  * Internal dependencies
  */
+import NativeBackgroundMemoryModule from '../../specs/NativeBackgroundMemoryModule';
 import { logError } from '../../lib/utils';
 import { mapMemoryService } from '../../lib/MapMemoryService';
 import { store } from '../../store/store';
@@ -28,10 +29,14 @@ import { selectIsRecording } from '../trackRecording/selectors';
  * - Recording active: keep the last viewport warm for the configured
  *   timeout (short screen-offs stay instant), then prune to a
  *   viewport-sized budget.
- * - No recording: prune immediately — JS timers may be frozen without a
- *   foreground service, and there is nothing to return to quickly.
- * - Memory warning while backgrounded: clear everything as a last
- *   resort against the activity destroy.
+ * - No recording: prune immediately — Android may freeze the process, and
+ *   there is nothing to return to quickly.
+ * - Low memory while backgrounded: clear everything as a last resort
+ *   against the activity destroy.
+ *
+ * The time and the low memory come from the native BackgroundMemoryModule:
+ * JS timers stand still in the background, and React Native sends
+ * 'memoryWarning' only on iOS. Both only if the setting is on.
  *
  * On-disk caches (mapsforge files, mbtiles, hillshading, downloaded
  * raster tiles) are never touched; the recording path (GNSS → DB) and
@@ -49,14 +54,6 @@ const HILLSHADING_CACHE_MAX_MB = 64;
 
 let initialized = false;
 let appState: AppStateStatus = AppState.currentState;
-let pruneTimer: ReturnType<typeof setTimeout> | null = null;
-
-const cancelPruneTimer = (): void => {
-	if (pruneTimer !== null) {
-		clearTimeout(pruneTimer);
-		pruneTimer = null;
-	}
-};
 
 const pruneNow = (): void => {
 	const handle = mapMemoryService.getHandle();
@@ -78,17 +75,11 @@ const clearNow = (): void => {
 	});
 };
 
+const isEnabled = (): boolean => selectMapsforgeGeneral(store.getState()).backgroundPrune;
+
 const schedulePrune = (): void => {
-	cancelPruneTimer();
-	const settings = selectMapsforgeGeneral(store.getState());
-	if (!settings.backgroundPrune) {
-		return;
-	}
-	const timeoutMin = Math.max(1, settings.backgroundPruneTimeoutMin);
-	pruneTimer = setTimeout(() => {
-		pruneTimer = null;
-		pruneNow();
-	}, timeoutMin * 60_000);
+	const { backgroundPruneTimeoutMin } = selectMapsforgeGeneral(store.getState());
+	NativeBackgroundMemoryModule.startTimer(Math.max(1, backgroundPruneTimeoutMin) * 60_000);
 };
 
 /**
@@ -127,19 +118,29 @@ export const initMapMemoryManager = (): void => {
 		appState = nextState;
 
 		if (nextState === 'background') {
+			if (!isEnabled()) {
+				return;
+			}
 			if (selectIsRecording(store.getState())) {
 				schedulePrune();
 			} else {
 				pruneNow();
 			}
 		} else if (nextState === 'active' && wasBackground) {
-			cancelPruneTimer();
+			NativeBackgroundMemoryModule.cancelTimer();
 		}
 	});
 
-	AppState.addEventListener('memoryWarning', () => {
-		// Never clear the visible map; backgrounded only.
-		if (appState === 'background') {
+	// Never touch the visible map: an event can arrive just after the return.
+	// Not `appState`, which misses what changed before the listener above.
+	const isInBackground = () => AppState.currentState === 'background';
+	DeviceEventEmitter.addListener('backgroundMemoryTimeout', () => {
+		if (isInBackground()) {
+			pruneNow();
+		}
+	});
+	DeviceEventEmitter.addListener('backgroundMemoryLow', () => {
+		if (isInBackground() && isEnabled()) {
 			clearNow();
 		}
 	});

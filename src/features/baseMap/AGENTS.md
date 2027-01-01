@@ -127,9 +127,13 @@ under memory pressure (`wm_destroy_activity … low-mem`).
   `AltitudeService`), wired from `AppView` when the map view mounts.
 - On `AppState` `'background'`: recording → schedule prune after
   `mapsforgeGeneral.backgroundPruneTimeoutMin`; no recording → prune
-  immediately. `'active'` cancels the timer.
-- On `'memoryWarning'` while backgrounded: clear everything (last
-  resort against the activity destroy).
+  immediately. `'active'` cancels the timer. The timer is native
+  (`BackgroundMemoryModule`), JS timers stand still in the background.
+- On low memory while backgrounded (`onTrimMemory` from
+  `TRIM_MEMORY_BACKGROUND` on, `onLowMemory`): clear everything (last
+  resort against the activity destroy). React Native's
+  `'memoryWarning'` is only sent on iOS.
+- `mapsforgeGeneral.backgroundPrune` switches all of this.
 - Prune budget: `PRUNE_BUDGET_TILES` (48) per layer, via
   `useMap().pruneTileMemoryCache` / `clearTileMemoryCache`
   (react-native-mapsforge-vtm). On-disk caches are never touched.
