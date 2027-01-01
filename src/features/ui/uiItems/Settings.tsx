@@ -25,8 +25,8 @@ const Settings: FC<{ style?: ViewStyle }> = ({ style }) => {
 			{settingsPages.map((item, index) => {
 				const prependDivider =
 					index > 0 &&
-					Math.floor((item?.priority ?? 0) / 1000) >
-						Math.floor((settingsPages[index - 1]?.priority ?? 0) / 1000);
+					Math.floor((item?.priority ?? 0) / 500) >
+						Math.floor((settingsPages[index - 1]?.priority ?? 0) / 500);
 
 				return (
 					<Fragment key={index}>
