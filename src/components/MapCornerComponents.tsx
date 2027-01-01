@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
 		bottom: 0,
 		right: PADDING,
 		marginBottom: PADDING,
-		marginRight: PADDING,
+		marginEnd: PADDING,
 		justifyContent: 'center',
 		alignItems: 'center',
 		width: buttonSize,

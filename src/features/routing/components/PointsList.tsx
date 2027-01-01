@@ -154,8 +154,8 @@ const Segment: FC<{
 			},
 			side === 'right' && {
 				borderLeftWidth: 1,
-				marginLeft: 4,
-				paddingLeft: 8,
+				marginStart: 4,
+				paddingStart: 8,
 			},
 		],
 		[theme, side]
@@ -561,14 +561,14 @@ const styles = StyleSheet.create({
 		gap: 8,
 	},
 	loadingIndicatorIcon: {
-		marginRight: 1,
+		marginEnd: 1,
 		paddingTop: 1,
 	},
 	stateIconWrapper: {
 		marginVertical: -4,
 	},
 	errorText: {
-		marginRight: 10,
+		marginEnd: 10,
 		flexGrow: 1,
 		flexShrink: 1,
 	},

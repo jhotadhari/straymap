@@ -269,8 +269,8 @@ const pageStyles = StyleSheet.create({
 		marginHorizontal: -12,
 	},
 	accordionContent: {
-		paddingLeft: 10,
-		paddingRight: 10,
+		paddingStart: 10,
+		paddingEnd: 10,
 	},
 	donationLink: { height: 50 },
 	mdPart: {
@@ -278,8 +278,8 @@ const pageStyles = StyleSheet.create({
 		marginBottom: 20,
 	},
 	container: {
-		paddingLeft,
-		paddingRight: 12,
+		paddingStart: paddingLeft,
+		paddingEnd: 12,
 		gap: 16,
 	},
 	logoWrapper: {

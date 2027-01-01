@@ -234,7 +234,7 @@ const toggleStyleActive = {
 const localStyles = StyleSheet.create({
 	button: {
 		borderWidth: 1,
-		marginRight: 10,
+		marginEnd: 10,
 	},
 	input: { flexGrow: 1 },
 });

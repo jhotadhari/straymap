@@ -31,7 +31,7 @@ export const styles = (theme) => ({
 		backgroundColor: theme.colors.surfaceVariant,
 		color: theme.colors.onSurfaceVariant,
 		borderLeftWidth: 4,
-		marginLeft: 20,
+		marginStart: 20,
 		paddingHorizontal: 5,
 	},
 	// Headings

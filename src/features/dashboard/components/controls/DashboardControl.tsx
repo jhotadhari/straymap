@@ -220,7 +220,7 @@ const DashboardControl: FC = () => {
 const styles = StyleSheet.create({
 	controls: {
 		marginBottom: 25,
-		paddingRight: 32,
+		paddingEnd: 32,
 		gap: 16,
 	},
 	newItemRow: {

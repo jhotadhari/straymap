@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
 		// Handle-height row: top and bottom edges flush with the drawer
 		// handle box.
 		height: DRAWER_HANDLE_SIZE,
-		marginRight: 12,
+		marginEnd: 12,
 		marginBottom: 10,
 	},
 	content: {

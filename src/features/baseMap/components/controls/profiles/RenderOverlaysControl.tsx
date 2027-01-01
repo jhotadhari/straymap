@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
 		marginTop: 10,
 		marginBottom: 40,
 	},
-	leftAuto: { marginLeft: 'auto' },
+	leftAuto: { marginStart: 'auto' },
 });
 
 export default RenderOverlaysControl;

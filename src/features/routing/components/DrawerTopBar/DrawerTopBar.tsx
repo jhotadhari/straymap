@@ -78,7 +78,7 @@ const DrawerTopBar: FC = () => {
 
 	const styleProfileInfo = useMemo(
 		() => [
-			'right' === side && { marginLeft: 4 },
+			'right' === side && { marginStart: 4 },
 		],
 		[side]
 	);

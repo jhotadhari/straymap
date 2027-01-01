@@ -117,8 +117,8 @@ export const styles = StyleSheet.create({
 	label: {
 		paddingTop: 4,
 		paddingBottom: 4,
-		paddingRight: 4,
-		width: LABEL_WIDTH,
+		paddingEnd: 4,
+		minWidth: LABEL_WIDTH,
 		flexWrap: 'wrap',
 		alignItems: 'center',
 	},

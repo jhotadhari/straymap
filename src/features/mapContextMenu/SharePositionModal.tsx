@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
 		gap: 0,
 	},
 	rowLabel: {
-		marginLeft: 2,
+		marginStart: 2,
 	},
 	valueRow: {
 		flexDirection: 'row',

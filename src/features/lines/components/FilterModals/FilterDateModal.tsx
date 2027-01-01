@@ -215,7 +215,7 @@ const FilterDateModal: FC<{
 
 const localStyles = StyleSheet.create({
 	editIcon: {
-		marginLeft: 0,
+		marginStart: 0,
 	},
 	flexSpaceBetween: {
 		justifyContent: 'space-between',

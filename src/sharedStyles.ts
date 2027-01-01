@@ -23,7 +23,7 @@ export const sharedStyles = StyleSheet.create({
 		alignItems: 'flex-start',
 	},
 	controlIcon: {
-		marginLeft: 7,
+		marginStart: 7,
 		marginRight: -7,
 		justifyContent: 'center',
 	},
@@ -44,8 +44,8 @@ export const sharedStyles = StyleSheet.create({
 		alignItems: 'center',
 	},
 	listItem: {
-		marginLeft: 0,
-		paddingLeft: 10,
+		marginStart: 0,
+		paddingStart: 10,
 	},
 	disabled: {
 		opacity: OPACITY_DISABLED,

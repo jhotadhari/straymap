@@ -118,7 +118,7 @@ const ElementFrame: FC<ElementFrameProps> = ({
 };
 
 const localStyles = {
-	iconWrapper: { marginRight: 3 },
+	iconWrapper: { marginEnd: 3 },
 };
 
 export default memo(ElementFrame);

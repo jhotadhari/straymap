@@ -143,12 +143,12 @@ const ListRow: FC<ListRowProps> = ({ line, idx, systemFeatureKey, isUnderCenter 
 				'left' === side && {
 					flexDirection: 'row-reverse',
 					justifyContent: 'flex-end',
-					paddingRight: 16,
+					paddingEnd: 16,
 				},
 				'right' === side && {
 					justifyContent: 'flex-start',
 					flexDirection: 'row',
-					paddingLeft: 16,
+					paddingStart: 16,
 				},
 			] as StyleProp<ViewStyle>,
 			rowColInfoRow: [

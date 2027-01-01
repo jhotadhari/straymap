@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 	},
 	iconWrapper: {
-		marginRight: 10,
+		marginEnd: 10,
 	},
 	iconComponentWrapper: {
 		overflow: 'hidden',

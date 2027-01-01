@@ -28,11 +28,11 @@ export const styles = StyleSheet.create({
 		alignItems: 'center',
 		justifyContent: 'space-between',
 		gap: 8,
-		paddingRight: 8,
+		paddingEnd: 8,
 	},
 	flexShrink1: { flexShrink: 1 },
 	dirContent: {
-		paddingLeft: 8 * 3,
+		paddingStart: 8 * 3,
 		gap: 8,
 	},
 	fileRow: {
@@ -42,7 +42,7 @@ export const styles = StyleSheet.create({
 		borderStyle: 'solid',
 		borderWidth: 0,
 		borderLeftWidth: 8,
-		paddingLeft: 8,
+		paddingStart: 8,
 		marginLeft: -8,
 	},
 	fileInfo: {
@@ -51,10 +51,10 @@ export const styles = StyleSheet.create({
 		alignItems: 'center',
 		justifyContent: 'space-between',
 		gap: 8,
-		marginRight: 8,
+		marginEnd: 8,
 	},
 	createNewRow: {
-		paddingLeft: 8,
+		paddingStart: 8,
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 8,

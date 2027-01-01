@@ -64,12 +64,12 @@ const styles = StyleSheet.create({
 	touchable: { overflow: 'visible' },
 	inner: {
 		padding: 15,
-		marginLeft: 8,
+		marginStart: 8,
 		flexDirection: 'row',
 		alignItems: 'center',
 		overflow: 'visible',
 	},
-	iconWrapper: { marginRight: 10 },
+	iconWrapper: { marginEnd: 10 },
 });
 
 export default memo(ListItem);

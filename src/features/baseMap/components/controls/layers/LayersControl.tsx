@@ -128,8 +128,8 @@ const DraggableItem: FC<{
 			flexShrink: 1,
 			minWidth: 0,
 			gap: 8,
-			marginLeft: 5,
-			marginRight: 5,
+			marginStart: 5,
+			marginEnd: 5,
 		}),
 		[reverse]
 	);

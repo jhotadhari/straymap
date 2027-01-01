@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
 		// bottom margin and panel gap, centering the buttons row below on
 		// the second drawer handle.
 		height: DRAWER_HANDLE_SIZE,
-		marginRight: 12,
+		marginEnd: 12,
 		marginBottom: 10,
 	},
 });

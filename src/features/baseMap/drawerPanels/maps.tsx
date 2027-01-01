@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
 		// header keeps the exact same footprint (top/bottom offsets) and
 		// the rows below stay aligned with the handle strip.
 		height: 40,
-		marginRight: 12,
+		marginEnd: 12,
 		marginBottom: (DRAWER_HANDLE_SIZE - DRAWER_ICON_SIZE) / 2 + 4,
 	},
 	accControlWrapper: {
