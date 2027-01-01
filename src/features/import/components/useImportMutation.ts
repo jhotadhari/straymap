@@ -22,7 +22,7 @@ import {
 	replaceLinePoints,
 	LinePointInput,
 } from '../../lines/db/actionsLinePoints';
-import { partSizes } from '../../lines/db/repairGiantGeometries';
+import { partRanges } from '../../lines/db/repairGiantGeometries';
 import { dbConnection } from '../../dbLoader/DBConnection';
 import { linesTable, tagsTable } from '../../lines/db/schema/schema';
 import { sql, inArray } from 'drizzle-orm';
@@ -638,26 +638,19 @@ const useImportMutation = () => {
 								times: number[] | null;
 								part: number;
 							}[] = [];
-							let mergedOffset = 0;
-							partSizes(allCoords.length).forEach((size, p) => {
+							partRanges(allCoords.length).forEach(({ start, end }, p) => {
 								mergedItems.push({
 									feature: {
 										type: 'Feature',
 										properties: {},
 										geometry: {
 											type: 'LineString',
-											coordinates: allCoords.slice(
-												mergedOffset,
-												mergedOffset + size
-											),
+											coordinates: allCoords.slice(start, end),
 										},
 									},
-									times: mergedTimes
-										? mergedTimes.slice(mergedOffset, mergedOffset + size)
-										: null,
+									times: mergedTimes ? mergedTimes.slice(start, end) : null,
 									part: p + 1,
 								});
-								mergedOffset += size;
 							});
 							const mergedPartTitle = (part: number) =>
 								partTitleSuffix(mergeTitle, part, mergedItems.length);
@@ -1096,23 +1089,19 @@ const useImportMutation = () => {
 				times: number[] | null;
 				part: number;
 			}[] = [];
-			let mergedOffset = 0;
-			partSizes(allCoords.length).forEach((size, p) => {
+			partRanges(allCoords.length).forEach(({ start, end }, p) => {
 				mergedItems.push({
 					feature: {
 						type: 'Feature',
 						properties: {},
 						geometry: {
 							type: 'LineString',
-							coordinates: allCoords.slice(mergedOffset, mergedOffset + size),
+							coordinates: allCoords.slice(start, end),
 						},
 					},
-					times: mergedTimes
-						? mergedTimes.slice(mergedOffset, mergedOffset + size)
-						: null,
+					times: mergedTimes ? mergedTimes.slice(start, end) : null,
 					part: p + 1,
 				});
-				mergedOffset += size;
 			});
 			const mergedPartTitle = (part: number) =>
 				partTitleSuffix(mergeTitleSingle, part, mergedItems.length);

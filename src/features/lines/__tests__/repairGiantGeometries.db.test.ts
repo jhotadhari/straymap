@@ -158,8 +158,8 @@ describe('repairGiantGeometries on a database', () => {
 
 		expect(readParts()).toEqual([
 			{ id: 2, title: 'Tour (1/3)', first: 0, last: 29999 },
-			{ id: 3, title: 'Tour (2/3)', first: 30000, last: 59999 },
-			{ id: 1, title: 'Tour (3/3)', first: 60000, last: POINTS - 1 },
+			{ id: 3, title: 'Tour (2/3)', first: 29999, last: 59998 },
+			{ id: 1, title: 'Tour (3/3)', first: 59998, last: POINTS - 1 },
 		]);
 		expect(all('SELECT DISTINCT created_at, custom_date, data FROM lines')).toEqual([
 			expect.objectContaining({
@@ -185,8 +185,8 @@ describe('repairGiantGeometries on a database', () => {
 
 		await repairGiantGeometries();
 
-		expect(readPoints('line_points', { 1: 60000, 2: 0, 3: 30000 })).toEqual([
-			{ count: 10, aligned: true },
+		expect(readPoints('line_points', { 1: 59998, 2: 0, 3: 29999 })).toEqual([
+			{ count: 12, aligned: true },
 			{ count: 30000, aligned: true },
 			{ count: 30000, aligned: true },
 		]);
@@ -201,8 +201,8 @@ describe('repairGiantGeometries on a database', () => {
 
 		await repairGiantGeometries();
 
-		expect(readPoints('track_points', { 1: 60000, 2: 0, 3: 30000 })).toEqual([
-			{ count: 10, aligned: true },
+		expect(readPoints('track_points', { 1: 59998, 2: 0, 3: 29999 })).toEqual([
+			{ count: 12, aligned: true },
 			{ count: 30000, aligned: true },
 			{ count: 30000, aligned: true },
 		]);

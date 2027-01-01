@@ -180,7 +180,8 @@ Features larger than `LINE_MAX_POINTS` (30,000 points — defined in
 at write time (`expandToWriteItems` / `partTitleSuffix` in
 `import/utils.ts`): parts share `properties` and `trackIndexInFile`,
 get titles like `name (2/3)`, and their `line_points` times are sliced
-in sync. Overwrite mode pairs parts with existing line ids by order;
+in sync. Each part starts with the end point of the part before, so the parts
+join without a gap (`partRanges`). Overwrite mode pairs parts with existing line ids by order;
 extra parts are created, leftover ids go to the unmatched list. Merge
 mode splits its merged output the same way. Existing oversized lines
 from before this change are split once at startup by

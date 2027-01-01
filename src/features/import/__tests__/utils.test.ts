@@ -1,4 +1,5 @@
-import { buildLinePoints, firstTimeIso } from '../utils';
+import { buildLinePoints, expandToWriteItems, firstTimeIso } from '../utils';
+import { LINE_MAX_POINTS } from '../../lines/utils/limitPoints';
 
 describe('import utils — buildLinePoints', () => {
 	const coords: [number, number][] = [
@@ -52,5 +53,30 @@ describe('import utils — firstTimeIso', () => {
 		expect(firstTimeIso([new Date('2023-01-01T08:00:00Z').getTime()])).toBe(
 			'2023-01-01T08:00:00.000Z'
 		);
+	});
+});
+
+describe('import utils — expandToWriteItems', () => {
+	it('gives the parts of a long line a shared end point and time', () => {
+		const coordinates = Array.from({ length: LINE_MAX_POINTS + 10 }, (_, i) => [i, 0]);
+		const times = coordinates.map((_, i) => i);
+
+		const [first, second] = expandToWriteItems(
+			[
+				{
+					type: 'Feature',
+					properties: {},
+					geometry: { type: 'LineString', coordinates },
+				},
+			],
+			[times]
+		);
+
+		expect(first.feature.geometry.coordinates).toHaveLength(LINE_MAX_POINTS);
+		expect(second.feature.geometry.coordinates).toHaveLength(11);
+		expect(second.feature.geometry.coordinates[0]).toBe(
+			first.feature.geometry.coordinates[LINE_MAX_POINTS - 1]
+		);
+		expect(second.times?.[0]).toBe(first.times?.[LINE_MAX_POINTS - 1]);
 	});
 });

@@ -100,6 +100,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   icon caught the touch.
 - Database: when saving fails halfway, nothing is changed. Before, the
   part that had already been written stayed.
+- Very large routes: the parts a route is split into join without a gap. Each
+  part starts where the part before ends, so their distances add up to the
+  whole. Routes that were already split stay as they are.
 - Lines, routing: very long lines no longer crash the app. Lines with more
   than 30,000 points are split into several, planned routes are
   simplified instead.

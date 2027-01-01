@@ -59,7 +59,8 @@ feature queries geometry) and probes with a cheap
 which crash on these blobs). Oversized blobs are decoded in JS
 (`parseSpatiaLiteBlob` — 47-byte header + little-endian LINESTRINGZ
 points, verified against production data) and split into parts titled
-like `name (2/3)`. The last part keeps the original row (id, route and
+like `name (2/3)`. Each part starts with the end point of the part before
+(`partRanges`), and that point's metadata row is in both. The last part keeps the original row (id, route and
 track references, so "continue last recording" goes on at the real end);
 the parts before it are inserted as new rows with the same tags and, for
 recordings, their own `tracks` row. `line_points` and `track_points` move
