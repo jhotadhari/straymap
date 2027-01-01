@@ -27,6 +27,7 @@ import {
 	invalidateTagsTable,
 	invalidateLinesQueries,
 	invalidateLineGeomQueries,
+	invalidateLineGeomQueriesForLine,
 } from '../lines/db/queryFns';
 import { ensureTagByLabel } from '../lines/db/actionsTag';
 import { updateRoute } from './db/actionsRoute';
@@ -242,6 +243,10 @@ export const setIsRouting = (
 								);
 							}
 						});
+			} else if (isRouting && newIsRouting && dbConnection?.queryClient) {
+				// Switched to another route: the line of the one before is
+				// drawn by LinesMapView now, and may have been edited.
+				invalidateLineGeomQueries(dbConnection.queryClient);
 			}
 		}
 	};
@@ -480,7 +485,7 @@ export const processRouting = (
 						}
 						await invalidateLineGeomQueries(queryClient);
 					}
-					await queryClient.invalidateQueries({ queryKey: ['lineGeom', lineId] });
+					await invalidateLineGeomQueriesForLine(queryClient, lineId);
 					await queryClient.invalidateQueries({ queryKey: ['linePathCoords', lineId] });
 					await invalidateLinesQueries(queryClient);
 					await queryClient.invalidateQueries({ queryKey: ['routeForLine', lineId] });
@@ -508,7 +513,7 @@ export const processRouting = (
 						dispatch(setRoutingLineId(route.line_id));
 						dispatch(setLineSelected(route.line_id, true));
 					}
-					await queryClient.invalidateQueries({ queryKey: ['lineGeom', route.line_id] });
+					await invalidateLineGeomQueriesForLine(queryClient, route.line_id);
 					await queryClient.invalidateQueries({
 						queryKey: ['linePathCoords', route.line_id],
 					});

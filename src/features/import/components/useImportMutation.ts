@@ -1336,18 +1336,18 @@ const useImportMutation = () => {
 	};
 	onErrorRef.current = (err) => {
 		if (keepAppActive) bgTask.stop();
+		// Files may have been written before the stop or the error — invalidate
+		// the query cache so the lines browser reflects them without
+		// an app restart (staleTime is Infinity across queries).
+		invalidateLinesQueries(queryClient);
+		invalidateLineGeomQueries(queryClient);
+		invalidateTagsTable(queryClient);
+		queryClient.invalidateQueries({ queryKey: ['linePoints'] });
 		if ((err as any)?.__aborted) {
 			// Clear the stop flag so a subsequent import in the same
 			// session can start again (dry-run returns to configuration).
 			const wasStopRequested = stopRequestedRef.current;
 			stopRequestedRef.current = false;
-			// Files may have been written before the stop — invalidate
-			// the query cache so the lines browser reflects them without
-			// an app restart (staleTime is Infinity across queries).
-			invalidateLinesQueries(queryClient);
-			invalidateLineGeomQueries(queryClient);
-			invalidateTagsTable(queryClient);
-			queryClient.invalidateQueries({ queryKey: ['linePoints'] });
 			// User-initiated stop with partial results: show them on the
 			// result page instead of silently closing the importer.
 			if (!dismissedRef.current && wasStopRequested && importResultsRef.current.length > 0) {

@@ -165,7 +165,7 @@ Query families and helpers defined in `db/queryFns.ts`:
 | --------------------------------------------------- | ------------------------- | ------------------------------------------------------------- |
 | `['lines']` / `['lines', ids]` / `['lines', { … }]` | `queryLinesWithoutGeom`   | `LinePartial[]` (no geometry, **includes envelope**, no tags) |
 | `['lineGeom', lineId]`                              | `queryLineGeom`           | Single line with geometry + envelope, no tags                 |
-| `['lineGeomsBatch', ids, simplify, bbox]`           | `queryLineGeomsBatch`     | Batch geometry fetch with spatial MbrIntersects pre-filter    |
+| `['lineGeomsBatch', ids, tolerance, area]`          | `queryLineGeomsBatch`     | `LoadedLine[]` for the map, use it through `useLineGeoms`     |
 | `['tags']`                                          | `queryAllTags`            | `Tag[]`                                                       |
 | `['tagsTable']` / `['tagsTable', { … }]`            | `queryTagsWithLineCounts` | `(Tag & { line_count })[]`                                    |
 
@@ -193,6 +193,24 @@ Also in `queryFns.ts`:
 
 Places that create/update/delete lines MUST call `invalidateLinesQueries` AND
 `invalidateLineGeomQueries`. Tag changes also need `invalidateTagsTable`.
+
+### Lines on the map: `useLineGeoms`
+
+`LinesMapView` and `useLineIdUnderCenter` both use `hooks/useLineGeoms.ts`.
+
+- `utils/lineGeomView.ts` says what to load: the visible area (rounded to tiles by the wrapper) with a margin, and the
+  tolerance for the zoom. Both only change together, and a new tolerance waits until the zoom rests.
+- `db/lineGeomLoader.ts` keeps the loaded lines and reads only what is missing. React Query is only the trigger here
+  (`gcTime: 0`, no structural sharing). A line that didn't change keeps its object and its `coordinates` array, also
+  after an invalidation: the wrapper skips it then.
+- There is one geometry query of the loader at a time (`utils/newestFirstQueue.ts`), because op-sqlite has one worker
+  thread. What was aborted meanwhile never starts.
+- It drops lines far outside the area at once, and those of the last tolerance after 10 s.
+- **Never invalidate or refetch `lineGeomsBatch` directly**, the loader would answer from memory. Use
+  `invalidateLineGeomQueries`, or `invalidateLineGeomQueriesForLine` for a single line: that one doesn't refetch the
+  batch, the line is read again with its next load.
+- `fetch.ts` asks the virtual table `SpatialIndex` for lines in a `bbox`. SQLite doesn't use the index by itself.
+- Ids of a selection are passed to SQLite as one JSON parameter (`json_each`), because it takes at most 32766.
 
 ## Selection / "on map" flow
 
@@ -404,10 +422,16 @@ assigned per line.
 
 - 1 default `PALETTE_COLORS[0].bg`) caches paints by colour; each paint
   carries the shared `lineWidth` (default `DEFAULT_LINE_WIDTH`), rebuilt when
-  `lineWidth` changes. Each `<LayerPath>` looks up its line's paint via
+  `lineWidth` changes. Each `<LinePath>` looks up its line's paint via
   `paintByColor.get(lineColors[lineId] ?? FALLBACK_COLOR)`. Paint objects are
   shared when colours repeat, so per-line colour has no per-element allocation
   cost. Stroke width is shared across all ordinary lines (not per-line).
+
+Each line has a fixed `order` (`utils/lineOrder.ts`): older lines are on top of
+newer ones, by `created_at`, then the higher id. It doesn't depend on the other
+lines, so `LayerPath` isn't updated when they come or go. `LinePaths` is a
+component of its own because `SharedLayer` injects a shifting index into its
+direct children.
 
 ### ListRow colour column
 
@@ -569,9 +593,9 @@ typed as `ReturnType<typeof useButtonProps>` (destructured from
   `rampEnabled` through `openLineColorPicker`.
 - **`useLineIdUnderCenter`** (`hooks/`) — returns the Set of selected line
   ids whose rendered geometry is under the map center (point-to-segment
-  screen distance, `LINES_HOVER_THRESHOLD_DP` = 4 dp, zoom-aware). Reuses
-  the `lineGeomsBatch` viewport query (cache-shared with LinesMapView —
-  SQL-side `MbrIntersects` keeps candidates on-screen only). `SelectedLinesList`
+  screen distance, `LINES_HOVER_THRESHOLD_DP` = 4 dp, zoom-aware). Checks
+  the lines of `useLineGeoms` (shared with LinesMapView), those far away only by
+  their bounding box, and nothing while map and lines stay the same. `SelectedLinesList`
   scales each hit row's color bar to 3× width (animated `scaleX` from the
   left edge, fixed-width column — no layout shift). Scale rather than width:
   reanimated width changes bypass Yoga, so the ramp legend's SVG child would

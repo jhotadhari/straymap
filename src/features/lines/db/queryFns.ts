@@ -8,8 +8,11 @@ import { lineString, simplify as turfSimplify } from '@turf/turf';
 /**
  * Internal dependencies
  */
+import { dbConnection } from '../../dbLoader/DBConnection';
 import { Line, LinePartial, SortState, ColumnFilter, FilterLogic } from '../types';
+import { Area } from '../utils/lineArea';
 import { fetchLines, fetchAllTags, fetchTagsWithLineCounts } from './fetch';
+import { createLineGeomLoader, LoadedLine } from './lineGeomLoader';
 
 interface LinesQueryOptions {
 	lineIds?: number[];
@@ -216,6 +219,8 @@ export const invalidateLinesQueries = (queryClient: QueryClient) => {
  * line IDs, simplify tolerance, bbox, or consumer-specific suffixes.
  */
 export const invalidateLineGeomQueries = (queryClient: QueryClient) => {
+	// First, the queries refetch right away.
+	lineGeomLoader.invalidate();
 	const predicate = (query: Query) =>
 		Array.isArray(query.queryKey) &&
 		(query.queryKey[0] === 'lineGeom' || query.queryKey[0] === 'lineGeomsBatch');
@@ -224,12 +229,12 @@ export const invalidateLineGeomQueries = (queryClient: QueryClient) => {
 
 /**
  * Invalidate only the per-line geometry queries of a single line.
- * Deliberately excludes `lineGeomsBatch` — those batch queries re-run
- * SpatiaLite Simplify over ALL selected lines on every invalidation,
- * which must never happen on a hot path like per-append recording
- * invalidation (users may have thousands of lines loaded).
+ * Deliberately doesn't refetch `lineGeomsBatch`, this is called for every
+ * point of a recording. The batch reads the line again with its next load,
+ * when the area, the tolerance or the selection changes.
  */
 export const invalidateLineGeomQueriesForLine = (queryClient: QueryClient, lineId: number) => {
+	lineGeomLoader.invalidateLine(lineId);
 	const predicate = (query: Query) =>
 		Array.isArray(query.queryKey) &&
 		query.queryKey[0] === 'lineGeom' &&
@@ -335,50 +340,45 @@ export const queryLinePathCoords = ({
 	});
 };
 
+const lineGeomLoader = createLineGeomLoader({
+	fetchRows: ({ lineIds, tolerance, area }) =>
+		fetchLines({
+			lineIds,
+			fieldsInclude: ['geometry', 'created_at'],
+			simplify: tolerance,
+			bbox: area,
+		}),
+	getDatabase: () => dbConnection.drizzle,
+});
+
 /**
- * Batch-fetch geometry for multiple line IDs at a given simplification
- * tolerance, optionally filtered to a coarse geographic bounding box.
- *
- * Replaces N individual ['lineGeom', lineId, simplify] queries with a single
- * DB call.  When `bbox` is provided, SpatiaLite filters rows via
- * `MbrIntersects` (using the R-tree spatial index) before `Simplify()` runs.
+ * The selected lines in an area, simplified with a tolerance in degrees.
+ * Only reads what the loader doesn't have yet, see `lineGeomLoader.ts`. Use it
+ * through the hook `useLineGeoms`.
  *
  * Used with:
- *  queryKey: ['lineGeomsBatch', selectedIds, simplify, bbox],
+ *  queryKey: ['lineGeomsBatch', selectedIds, tolerance, area],
  */
 export const queryLineGeomsBatch = ({
 	queryKey,
+	signal,
 }: {
-	queryKey: [
+	queryKey: readonly [
 		string,
 		number[],
 		number,
-		(
-			| [
-					number,
-					number,
-					number,
-					number,
-			  ]
-			| null
-		),
+		Area | null,
 	];
-}) => {
+	signal?: AbortSignal;
+}): Promise<LoadedLine[]> => {
 	const [
 		_prefix,
 		lineIds,
-		simplify,
-		bbox,
+		tolerance,
+		area,
 	] = queryKey;
-
-	if (!lineIds.length) {
-		return Promise.resolve([] as WithRequired<LinePartial, 'geometry'>[]);
+	if (!area) {
+		return Promise.resolve([]);
 	}
-
-	return fetchLines({
-		lineIds,
-		fieldsInclude: ['geometry'],
-		simplify,
-		...(bbox && { bbox }),
-	}) as Promise<WithRequired<LinePartial, 'geometry'>[]>;
+	return lineGeomLoader.load({ lineIds, tolerance, area }, signal);
 };
