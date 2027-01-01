@@ -55,7 +55,7 @@
 	"linkBrouterWeb": "Profile im BRouter-Web erkunden",
 	"linkBrouterCommunityProfiles": "Community-Profile (Fahrrad & Wandern)",
 	"customProfile": "Benutzerdefiniertes Profil",
-	"setLineWidth": "Linienbreite festlegen",
+	"setLineWidth": "Routenbreite festlegen",
 	"lineWidthDefaultSuffix": "(Standard)",
 	"a11y": {
 		"routeActions": "Routenaktionen",
