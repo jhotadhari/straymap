@@ -23,7 +23,6 @@ import { useMap } from 'react-native-mapsforge-vtm';
  */
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
 import {
-	selectSelected,
 	selectLinesFilterLogic,
 	selectLinesFilters,
 	selectLinesSort,
@@ -37,13 +36,14 @@ import TableRow, { TableRowProps } from './TableRow';
 import Header from './Header';
 import Footer from './Footer';
 import { queryLinesWithoutGeom } from '../../db/queryFns';
-import { setLineSelected, setLinesSelected } from '../../slice';
+import { setLineSelected, setLineTemp } from '../../slice';
 import { setUiItemKeys } from '../../../ui/slice';
 import { selectActiveLineId } from '../../../trackRecording/selectors';
 import useRoute from '../../../routing/hooks/useRoute';
 import useActivateDrawerItem from '../../../drawers/hooks/useActivateDrawerItem';
 import { FooterContext, HeaderContext, ColumnHeaderMenuContext } from './Context';
 import LineEditModal from '../LineEditModal/LineEditModal';
+import useSelectionBuffer from './useSelectionBuffer';
 import LinesFilterModals from './FilterModals';
 import LoadingIndicator from '../../../../components/generic/primitives/LoadingIndicator';
 import { bbox as turfBbox } from '@turf/turf';
@@ -85,11 +85,13 @@ const LinesTable: FC = () => {
 
 	const { flyToBounds } = useMap(mapViewNativeNodeHandle);
 
-	const onMapIds = useAppSelector(selectSelected);
-
 	const activeLineId = useAppSelector(selectActiveLineId);
 
-	const [onMapIdsTemp, setOnMapIdsTemp] = useState(onMapIds);
+	const [
+		onMapIdsTemp,
+		setOnMapIdsTemp,
+		flushOnMapIds,
+	] = useSelectionBuffer();
 	const toggleOnMapId = useCallback(
 		(id: number) => {
 			setOnMapIdsTemp((ids) => {
@@ -102,15 +104,14 @@ const LinesTable: FC = () => {
 		},
 		[setOnMapIdsTemp]
 	);
-	const onMapIdsTempRef = useRef<number[] | undefined>(undefined);
-	useEffect(() => {
-		onMapIdsTempRef.current = onMapIdsTemp;
-	}, [onMapIdsTemp]);
-	useEffect(
-		() => () => {
-			onMapIdsTempRef?.current && dispatch(setLinesSelected(uniq(onMapIdsTempRef.current)));
+
+	// The edit modal reads the selection from Redux.
+	const handleEditBtnPress = useCallback(
+		(id: number) => {
+			flushOnMapIds();
+			dispatch(setLineTemp({ id }));
 		},
-		[dispatch]
+		[dispatch, flushOnMapIds]
 	);
 
 	const sort = useAppSelector(selectLinesSort);
@@ -293,6 +294,7 @@ const LinesTable: FC = () => {
 					idx={index}
 					isOnMap={onMapIdsTemp.includes(line.id)}
 					handleRoutingBtnPress={handleRoutingBtnPress}
+					handleEditBtnPress={handleEditBtnPress}
 					toggleCheckedId={toggleCheckedId}
 					toggleOnMapId={toggleOnMapId}
 					isChecked={checkedIds.includes(line.id)}
@@ -308,6 +310,7 @@ const LinesTable: FC = () => {
 		},
 		[
 			handleRoutingBtnPress,
+			handleEditBtnPress,
 			toggleCheckedId,
 			onMapIdsTemp,
 			checkedIds,

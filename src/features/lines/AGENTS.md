@@ -209,11 +209,18 @@ User selects line → dispatch(setLineSelected(id, bool)) → Redux updated dire
 ```
 User toggles row checkbox → setOnMapIdsTemp(local state) → row re-renders
   … user may toggle many lines …
-LinesTable unmounts → cleanup effect → dispatch(setLinesSelected(onMapIdsTemp)) → Redux
+User opens the edit modal → flush → Redux, then setLineTemp
+LinesTable unmounts → flush → Redux
 ```
 
-The **local `onMapIdsTemp`** buffer allows instant UI feedback without a
-Redux dispatch per toggle. The flush happens once on unmount.
+The **local `onMapIdsTemp`** buffer (`LinesTable/useSelectionBuffer.ts`) allows
+instant UI feedback without a Redux dispatch per toggle. The edit modal reads
+`selectSelected`, so the table flushes before it opens it; a new way to open the
+modal from the table has to go through `handleEditBtnPress`.
+
+The buffer keeps the Redux selection it builds on. A change in Redux from
+elsewhere (edit modal, recording, routing) is merged into it, and a flush only
+applies what was changed in the buffer to the current Redux selection.
 
 ### Consumers of Redux `selected`
 
@@ -539,9 +546,7 @@ typed as `ReturnType<typeof useButtonProps>` (destructured from
 
 - **`selectLine` in `LineEditModalWrapper` updates both**: it calls
   `setOnMapIdsTemp` (local) AND `dispatch(setLineSelected(id, isSelected))`
-  (Redux). This is the canonical way to toggle a line. Use it, don't
-  dispatch `setLineSelected` directly unless you also update any local
-  `onMapIdsTemp` state.
+  (Redux). This is the canonical way to toggle a line in the edit modal.
 
 - **Import convention**: Feature-level `AGENTS.md` documents architecture.
   The root `AGENTS.md` covers project-wide commands and conventions.

@@ -19,8 +19,7 @@ import { tableStyles, TABLE_ROW_HEIGHT, useScrollSafePress } from '../tableResou
 import TagBadge from '../TagBadge';
 import IconRouting from '../../../routing/drawerPanels/routing/IconComponent';
 import RecordingCenterButton from './RecordingCenterButton';
-import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
-import { setLineTemp } from '../../slice';
+import { useAppSelector } from '../../../../store/hooks';
 import { selectLinesTableColumns } from '../../selectors';
 import { selectDateTimeFormat } from '../../../general/selectors';
 import LineStat from '../Stats/LineStat';
@@ -66,6 +65,7 @@ export interface TableRowProps {
 	idx: number;
 	isOnMap: boolean;
 	handleRoutingBtnPress: (line: Omit<Line, 'geometry'>) => void;
+	handleEditBtnPress: (id: number) => void;
 	isChecked: boolean;
 	toggleCheckedId: (id: number) => void;
 	toggleOnMapId: (id: number) => void;
@@ -82,6 +82,7 @@ const TableRow: FC<TableRowProps> = memo(
 		styleCell,
 		idx,
 		handleRoutingBtnPress: handleRoutingBtnPress_,
+		handleEditBtnPress,
 		isChecked,
 		isOnMap,
 		toggleCheckedId,
@@ -93,8 +94,6 @@ const TableRow: FC<TableRowProps> = memo(
 		const theme = useTheme();
 
 		const buttonPropsText = useButtonProps({ mode: 'text' });
-
-		const dispatch = useAppDispatch();
 
 		const tableColumns: TableColumn[] = useAppSelector(selectLinesTableColumns);
 
@@ -140,8 +139,8 @@ const TableRow: FC<TableRowProps> = memo(
 		const stats = stats_ ?? line.stats;
 
 		const handleEditPress = useCallback(() => {
-			dispatch(setLineTemp({ id: line.id }));
-		}, [dispatch, line.id]);
+			handleEditBtnPress(line.id);
+		}, [handleEditBtnPress, line.id]);
 
 		const handleRoutingBtnPress = useCallback(() => {
 			handleRoutingBtnPress_(line);
