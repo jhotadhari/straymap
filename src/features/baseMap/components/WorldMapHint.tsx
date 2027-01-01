@@ -16,9 +16,7 @@ import { useAppSelector } from '../../../store/hooks';
 import { selectLayerInfos, selectLayers } from '../selectors';
 import { hasWorldMap } from '../worldMap';
 import { selectNeverGoOnline } from '../../onlineAccess/selectors';
-import { sourceOptions } from './controls/layers/LayerControlOnlineRasterXYZ';
-
-const worldUrls = sourceOptions.flatMap(({ url }) => (url ? [url] : []));
+import { sourceUrlsByCoverage } from './controls/layers/LayerControlOnlineRasterXYZ';
 
 /** Says that no layer covers the whole world. Nothing if one does or might. */
 const WorldMapHint: FC = () => {
@@ -33,7 +31,7 @@ const WorldMapHint: FC = () => {
 		const drawn = neverGoOnline
 			? layers.filter(({ type }) => type !== 'online-raster-xyz')
 			: layers;
-		return hasWorldMap(drawn, layerInfos, worldUrls) === false;
+		return hasWorldMap(drawn, layerInfos, sourceUrlsByCoverage) === false;
 	}, [layers, layerInfos, neverGoOnline]);
 
 	const [isModalVisible, setIsModalVisible] = useState(false);

@@ -215,6 +215,6 @@ entry in `onlineAccess.ts`. Each theme unpacks into a folder of its own, `mapsty
 - **Hillshading labels use i18n interpolation** — `getLayerLabel` returns `{ key: 'baseMap.demLabel.shading', params: { label: 'media' } }` for hillshading layers (or `'...shadingGlobal'` when using the global DEM). Callers must pass the result through `t(key, params)`. Source-existence checks use `hasLayerSource()` — never `getLayerLabel().
 
 - **`useMapsforgeGeneralDraft`** — the dialogs for the general mapsforge settings never dispatch on a keystroke, because each change of the store creates the map again. They edit a local copy and save it on dismiss, only if something changed.
-- **`worldMap.ts`** — `hasWorldMap()` says whether a layer covers the whole world when zoomed out: true, false, or undefined if it can't be known (custom URLs, files without an area). `WorldMapHint` only shows for false.
+- **`worldMap.ts`** — `hasWorldMap()` says whether a layer covers the whole world when zoomed out: true, false, or undefined if it can't be known (custom URLs, files without an area). `WorldMapHint` only shows for false. Online sources are split by `sourceUrlsByCoverage` (`LayerControlOnlineRasterXYZ.tsx`): a source with `national: true` covers one country, so it is false, not undefined.
 
 - **Cache directory resolution** — `'internal'` resolves to the app's internal cache dir via `selectAppDirs.internalCacheDir`. Any other value is used as-is. `/` falls back to the platform cache dir. This logic is in `resolveCacheDirBase()`.

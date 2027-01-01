@@ -5,6 +5,8 @@ import type { LayerConfig, LayerInfo } from '../types';
 import { hasWorldMap } from '../worldMap';
 
 const KNOWN = 'https://known.example/{Z}/{X}/{Y}.png';
+const NATIONAL = 'https://national.example/{Z}/{X}/{Y}.jpg';
+const SOURCES = { world: [KNOWN], national: [NATIONAL] };
 const WORLD = [
 	-180,
 	-85,
@@ -28,7 +30,7 @@ const layer = (type: string, options: object, visible = true) =>
 	}) as LayerConfig;
 
 const check = (layers: LayerConfig[], infos: { [key: string]: LayerInfo } = {}) =>
-	hasWorldMap(layers, infos, [KNOWN]);
+	hasWorldMap(layers, infos, SOURCES);
 
 const mbtiles = (options = {}) =>
 	layer('raster-MBtiles', { mapFile: '/world.mbtiles', ...options });
@@ -43,6 +45,19 @@ describe('hasWorldMap', () => {
 		expect(check([layer('online-raster-xyz', { url: 'https://my.example' })])).toBe(undefined);
 		expect(check([layer('online-raster-xyz', {})])).toBe(false);
 		expect(check([layer('online-raster-xyz', { url: KNOWN, zoomMin: 8 })])).toBe(false);
+	});
+
+	it('knows that a national online map does not cover the world', () => {
+		expect(check([layer('online-raster-xyz', { url: NATIONAL })])).toBe(false);
+		expect(
+			check([layer('online-raster-xyz', { url: NATIONAL }), layer('hillshading', {})])
+		).toBe(false);
+		expect(
+			check([
+				layer('online-raster-xyz', { url: NATIONAL }),
+				layer('online-raster-xyz', { url: 'https://my.example' }),
+			])
+		).toBe(undefined);
 	});
 
 	it('takes the area from the file', () => {
