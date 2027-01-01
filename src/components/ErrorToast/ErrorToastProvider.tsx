@@ -41,10 +41,7 @@ const ErrorToastProvider: FC<{ children: ReactNode }> = ({ children }) => {
 		[dismiss]
 	);
 
-	useEffect(() => {
-		registerErrorToastHandler(showError);
-		return () => registerErrorToastHandler(null);
-	}, [showError]);
+	useEffect(() => registerErrorToastHandler(showError), [showError]);
 
 	const contextValue = useMemo(() => ({ showError }), [showError]);
 

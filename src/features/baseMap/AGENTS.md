@@ -124,7 +124,7 @@ caches while backgrounded so Android stops destroying the hidden activity
 under memory pressure (`wm_destroy_activity … low-mem`).
 
 - `src/lib/MapMemoryService.ts` — `MapHandleRegistry` singleton (like
-  `AltitudeService`), wired from `AppView` when the map view mounts.
+  `AltitudeService`), wired from `AppView` when the map view mounts (`useWireMapHandle`).
 - On `AppState` `'background'`: recording → schedule prune after
   `mapsforgeGeneral.backgroundPruneTimeoutMin`; no recording → prune
   immediately. `'active'` cancels the timer. The timer is native

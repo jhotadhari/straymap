@@ -113,6 +113,7 @@ jest.mock('react-native-mapsforge-vtm', () => ({
 	})),
 	enrichCoordinatesWithElevation: jest.fn().mockResolvedValue(undefined),
 	setSceneMutationTrace: jest.fn(),
+	GnssModule: { setFilter: jest.fn(), setHgtDirPath: jest.fn() },
 	setHillshadingMemoryDefaults: jest.fn().mockResolvedValue(undefined),
 	setNativeBufferPoolLimit: jest.fn().mockResolvedValue(undefined),
 }));
