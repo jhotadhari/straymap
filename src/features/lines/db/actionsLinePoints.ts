@@ -80,20 +80,3 @@ export const replaceLinePoints = withDbErrorHandling(
 		});
 	}
 );
-
-/**
- * Delete line_points rows for the given line ids.  The schema FK has
- * ON DELETE cascade, but PRAGMA foreign_keys may not be ON at runtime —
- * keep this explicit cleanup as a safety net (mirrors deleteTag).
- */
-export const deleteLinePointsByLineIds = withDbErrorHandling(
-	'lines/actionsLinePoints.deleteLinePointsByLineIds',
-	async (lineIds: number[]) => {
-		if (!dbConnection?.drizzle || !lineIds.length) {
-			return;
-		}
-		await dbConnection
-			.drizzle!.delete(linePointsTable)
-			.where(inArray(linePointsTable.line_id, lineIds));
-	}
-);
