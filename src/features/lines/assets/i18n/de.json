@@ -152,11 +152,12 @@
 	"editTags": "Tags bearbeiten",
 	"tagsBrowser": "Tags-Browser",
 	"tagsDeleteConfirmationBody": "Bist du sicher, dass du %s Tag(s) löschen möchtest? Dies kann nicht rückgängig gemacht werden. Keine Routen werden gelöscht.",
-	"showRoutesWithTags": "Routen mit diesen Tags anzeigen",
+	"showRoutesWithTags": "Routen mit diesen Tags auflisten",
 	"showRoutes": "Routen",
 	"showRoutesWithTagHint": "Öffne den Routen-Browser, gefiltert nach Routen mit diesem Tag.",
-	"showRoutesWithTag": "Routen anzeigen",
+	"showRoutesWithTag": "Routen auflisten",
 	"hintSystemTagNote": {
+		"recorded": "System-Tag: automatisch aufgezeichneten Routen zugewiesen.",
 		"imported": "System-Tag: automatisch importierten Routen zugewiesen.",
 		"routing": "System-Tag: automatisch vom Routenplanungsmodus zugewiesen."
 	},
