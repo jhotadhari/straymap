@@ -2,14 +2,7 @@
  * External dependencies
  */
 import { memo, ReactNode, useMemo } from 'react';
-import {
-	Dimensions,
-	StyleSheet,
-	TextProps,
-	TouchableHighlight,
-	View,
-	ViewStyle,
-} from 'react-native';
+import { StyleSheet, TextProps, TouchableHighlight, View, ViewStyle } from 'react-native';
 import { Text, useTheme, RadioButton } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
@@ -17,7 +10,6 @@ import { useTranslation } from 'react-i18next';
  * Internal dependencies
  */
 import { OptionBase } from '../../../types';
-import { MODAL_WIDTH_FACTOR } from '../../../constants';
 
 const space = 6;
 
@@ -48,7 +40,6 @@ const RadioListItem = ({
 	translateLabel?: boolean;
 	translateDesc?: boolean;
 }) => {
-	const { width } = useMemo(() => Dimensions.get('window'), []);
 	const { t } = useTranslation();
 	const theme = useTheme();
 	const label = !labelNode && labelExtractor ? labelExtractor(opt) : null;
@@ -57,12 +48,9 @@ const RadioListItem = ({
 	const styleTouchable = useMemo(
 		() => [
 			styles.touchable,
-			{
-				borderRadius: theme.roundness,
-				width: width * MODAL_WIDTH_FACTOR - 4 * space,
-			},
+			{ borderRadius: theme.roundness },
 		],
-		[theme, width]
+		[theme]
 	);
 
 	const styleRow: ViewStyle[] = useMemo(
@@ -73,12 +61,8 @@ const RadioListItem = ({
 		[radioAlign]
 	);
 
-	const styleLabelWrap = useMemo(
-		() => [
-			'right' === radioAlign && styles.labelWrapGrow,
-		],
-		[radioAlign]
-	);
+	// Either way the label gives way, so that the radio button stays in the row.
+	const styleLabelWrap = 'right' === radioAlign ? styles.labelWrapGrow : styles.labelShrink;
 
 	const styleLabel = useMemo(
 		() => [
@@ -124,9 +108,11 @@ const RadioListItem = ({
 
 const styles = StyleSheet.create({
 	touchable: {
+		alignSelf: 'stretch',
 		padding: space,
-		marginLeft: -space,
-		marginRight: -space,
+		// Lines the content up with the surroundings.
+		marginStart: -space,
+		marginEnd: -space,
 	},
 	row: {
 		alignItems: 'center',
