@@ -238,7 +238,11 @@ const CacheManager = () => {
 							style={styles.cacheDirRow}
 						>
 							<InfoLabelRow
-								label={internalCacheDir === cacheDir.path ? 'Internal' : 'External'}
+								label={
+									internalCacheDir === cacheDir.path
+										? t('internal')
+										: t('external')
+								}
 							>
 								<Text style={styles.cacheHeader}>{cacheDir.path}</Text>
 							</InfoLabelRow>

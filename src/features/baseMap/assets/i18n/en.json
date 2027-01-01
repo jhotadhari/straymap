@@ -1,6 +1,7 @@
 {
 	"createdBy": "Created by",
 	"label": "label",
+	"zoom": "Zoom",
 	"globalDEM": "Global DEM",
 	"file": "Map file",
 	"selectFile": "Select map file",

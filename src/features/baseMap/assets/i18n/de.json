@@ -1,6 +1,7 @@
 {
 	"createdBy": "Erstellt von",
 	"label": "Name",
+	"zoom": "Zoom",
 	"globalDEM": "Globales DEM",
 	"file": "Karten Datei",
 	"selectFile": "Karten Datei auswählen",

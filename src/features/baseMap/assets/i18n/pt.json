@@ -1,6 +1,7 @@
 {
 	"createdBy": "Criado por",
 	"label": "rótulo",
+	"zoom": "Zoom",
 	"globalDEM": "DEM global",
 	"file": "Arquivo de mapa",
 	"selectFile": "Selecionar arquivo de mapa",

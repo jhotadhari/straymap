@@ -81,7 +81,7 @@ const CenterControl = () => {
 
 	return (
 		<MarkerControl
-			anchorLabel={'Cursor'}
+			anchorLabel={t('appearance.cursor')}
 			header={t('appearance.cursor')}
 			config={cursorConfig}
 			onUpdate={handleUpdate}
