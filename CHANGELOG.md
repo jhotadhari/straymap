@@ -66,6 +66,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Recording: continuing right after a pause no longer stops the recording in the
+  background. The rest of the track was missing then.
 - Route planning: stopping it no longer deletes the route's line when only the
   first two waypoints are at the same spot.
 - Battery: the app no longer wakes up with every refresh of the screen while it

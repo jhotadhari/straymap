@@ -21,7 +21,11 @@ import trackRecordingReducer, {
 	setRecordedDistanceM,
 	addRecordedDistanceM,
 	startRecording,
+	stopRecording,
 } from '../slice';
+import * as backgroundTasks from '../../../lib/backgroundTask';
+import { startRecordingTask, stopRecordingTask } from '../backgroundTask';
+import * as actionsTrack from '../db/actionsTrack';
 import { selectRecordedDistanceM } from '../selectors';
 import { saveToStorage } from '../connectStorage';
 
@@ -154,6 +158,45 @@ describe('trackRecording slice reducers', () => {
 			const state = trackRecordingReducer(undefined, setRecordedDistanceM(42));
 			expect(selectRecordedDistanceM({ trackRecording: state } as any)).toBe(42);
 		});
+	});
+
+	it('continuing right after a pause keeps the background task of the new recording', async () => {
+		// Another test may have left one.
+		await stopRecordingTask();
+		const register = jest
+			.spyOn(backgroundTasks, 'registerBackgroundTask')
+			.mockResolvedValueOnce(1)
+			.mockResolvedValueOnce(2);
+		const unregister = jest
+			.spyOn(backgroundTasks, 'unregisterBackgroundTask')
+			.mockResolvedValue(undefined as any);
+		// The summary of a long track takes a while.
+		let finishSummary = () => {};
+		jest.spyOn(actionsTrack, 'finalizeTrackSummary').mockReturnValue(
+			new Promise((resolve) => {
+				finishSummary = () => resolve(null);
+			})
+		);
+		let state = trackRecordingReducer(undefined, setActiveTrackId(7));
+		state = trackRecordingReducer(state, setActiveLineId(42));
+		const getState = () => ({ trackRecording: state }) as any;
+		const dispatch = jest.fn((action: any) => {
+			if (typeof action === 'object') {
+				state = trackRecordingReducer(state, action);
+			}
+		});
+
+		await startRecordingTask();
+		const stopped = stopRecording()(dispatch, getState, undefined as any);
+		await startRecording()(dispatch, getState, undefined as any);
+		finishSummary();
+		await stopped;
+
+		expect(actionsTrack.finalizeTrackSummary).toHaveBeenCalledWith(7, 42);
+		expect(register).toHaveBeenCalledTimes(2);
+		expect(unregister.mock.calls).toEqual([[1]]);
+		await stopRecordingTask();
+		jest.restoreAllMocks();
 	});
 
 	describe('onSetDbPath', () => {
