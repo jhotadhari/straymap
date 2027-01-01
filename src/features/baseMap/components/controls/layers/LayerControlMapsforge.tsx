@@ -154,6 +154,7 @@ const ProfileRowControl = ({
 						{...buttonProps}
 						compact
 						onPress={handleEditProfilePress}
+						accessibilityLabel={t('baseMap.mapsforge.profileEdit')}
 					>
 						<IconCustom
 							name="mapsforge_puzzle_cog"

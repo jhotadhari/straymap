@@ -217,5 +217,11 @@
 		"basedOn": "Basado en %s",
 		"world": "Mundo, zoom %d a %d",
 		"worldSmall": "Mundo, zoom %d a %d (archivo más pequeño)"
+	},
+	"a11y": {
+		"showLayer": "Mostrar capa",
+		"hideLayer": "Ocultar capa",
+		"deleteCache": "Eliminar caché",
+		"reloadThemes": "Recargar temas"
 	}
 }

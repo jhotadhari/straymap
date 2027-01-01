@@ -15,6 +15,7 @@ import {
 import { View, TouchableHighlight, ViewStyle, StyleSheet, Dimensions } from 'react-native';
 import { List, useTheme, Text, IconButtonProps } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
+import { sprintf } from 'sprintf-js';
 import Sortable, { SortableFlexDragEndParams } from 'react-native-sortables';
 import { Style } from 'react-native-paper/lib/typescript/components/List/utils';
 import { IconSource } from 'react-native-paper/lib/typescript/components/Icon';
@@ -179,6 +180,7 @@ const DraggableItem: FC<{
 				style={styleVisibility}
 				layer={item}
 				updateLayer={updateItem}
+				name={item.name || displayLabel}
 			/>
 
 			<Sortable.Handle
@@ -215,6 +217,7 @@ const DraggableItem: FC<{
 			<TouchableHighlight
 				underlayColor={theme.colors.elevation.level3}
 				onPress={handlePress}
+				accessibilityLabel={sprintf(t('edit"X"'), item.name || displayLabel)}
 				style={styleAction}
 			>
 				<IconFontGis

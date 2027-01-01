@@ -217,5 +217,11 @@
 		"basedOn": "Basiert auf %s",
 		"world": "Welt, Zoom %d bis %d",
 		"worldSmall": "Welt, Zoom %d bis %d (kleinere Datei)"
+	},
+	"a11y": {
+		"showLayer": "Ebene anzeigen",
+		"hideLayer": "Ebene ausblenden",
+		"deleteCache": "Cache löschen",
+		"reloadThemes": "Themes neu laden"
 	}
 }
