@@ -183,7 +183,7 @@ const pickDefined = (pick: (...values: number[]) => number, ...values: (number |
 };
 
 /**
- * The summary of a whole recording: the one of its current part plus what the
+ * The summary of a whole track: the one of its current part plus what the
  * earlier parts add up to.
  */
 export const withEarlierParts = (

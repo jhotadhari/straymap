@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import { isAnyOf } from '@reduxjs/toolkit';
+import { isAnyOf, ListenerEffectAPI } from '@reduxjs/toolkit';
 import DefaultPreference from 'react-native-default-preference';
 import { get, isEqual, set } from 'lodash-es';
 import type { GnssPosition } from 'react-native-mapsforge-vtm';
@@ -34,6 +34,7 @@ import {
 	addRecordedDistanceM,
 	stopRecording,
 	writeGnssPosition,
+	showNextPart,
 } from './slice';
 // GNSS positions come from the native GnssModule (application-scoped)
 // as device events — the controller in gnss/gnssModuleController.ts
@@ -45,14 +46,18 @@ import { AppDispatch, AppStore, RootState } from '../../store/store';
 import { logError } from '../../lib/utils';
 import { appendPointToLine, createTrack } from './db/actionsTrack';
 import { insertTrackPoint, insertTrackPoints } from './db/actionsTrackPoints';
-import { createNextRecordingPart, queryRecordingPart } from './db/recordingParts';
+import {
+	createNextRecordingPart,
+	queryRecordingPart,
+	recordingPartQueryKey,
+} from './db/recordingParts';
 import { LINE_MAX_POINTS } from '../lines/utils/limitPoints';
 import { selectDateTimeFormat } from '../general/selectors';
 import dayjs from '../../lib/dayjs';
 import { TrackPointInput, TrackPointMeta } from './types';
 import { createLines } from '../lines/db/actionsLine';
 import { ensureTagByLabel } from '../lines/db/actionsTag';
-import { setLineColor, setLineRamp, setLineSelected, setSelected } from '../lines/slice';
+import { setLineSelected, setSelected } from '../lines/slice';
 import { setIsActive } from '../gnss/slice';
 import { startRecordingTask, stopRecordingTask } from './backgroundTask';
 import { createDeferredRefresh, deriveSpeedMps, segmentLengthM, toTrackCoord } from './utils';
@@ -71,6 +76,7 @@ import {
 	invalidateLineGeomQueries,
 	invalidateLineGeomQueriesForLine,
 	invalidateLinesQueries,
+	invalidateTagsTable,
 	queryLineGeom,
 } from '../lines/db/queryFns';
 import { dbConnection } from '../dbLoader/DBConnection';
@@ -365,8 +371,10 @@ const toFallbackMeta = (): TrackPointMeta => ({
 	bearing: -1,
 });
 
+type ListenerApi = Pick<ListenerEffectAPI<RootState, AppDispatch>, 'dispatch' | 'getState'>;
+
 /**
- * The line of the recording is full: go on in a new part, which starts where
+ * The line of the track is full: go on in a new part, which starts where
  * the full one ends.  On an error the fix is dropped and the next one tries
  * again, the full line never grows.
  */
@@ -379,13 +387,8 @@ const continueInNewPart = async (
 	],
 	meta: TrackPointMeta,
 	speed: number | null,
-	listenerApi: {
-		dispatch: (action: any) => void;
-		getState: () => { trackRecording: TrackRecordingState };
-	}
+	{ dispatch, getState }: ListenerApi
 ) => {
-	const dispatch = listenerApi.dispatch as AppDispatch;
-	const getState = listenerApi.getState as () => RootState;
 	const { minDistance, minTime, minPrecision } = getState().trackRecording;
 
 	let next: Awaited<ReturnType<typeof createNextRecordingPart>>;
@@ -411,37 +414,28 @@ const continueInNewPart = async (
 
 	const queryClient = dbConnection?.queryClient;
 	// Known at once, so the statistics don't show the new part alone.
-	queryClient?.setQueryData(['recordingPart', next.lineId], next.recordingPart);
+	queryClient?.setQueryData(recordingPartQueryKey(next.lineId), next.recordingPart);
 
-	const { lineColors, lineRamps } = getState().lines;
-	if (lineColors[fullLineId]) {
-		dispatch(setLineColor({ lineId: next.lineId, color: lineColors[fullLineId] }));
-	}
-	if (lineRamps[fullLineId]) {
-		dispatch(setLineRamp({ lineId: next.lineId, rampKey: lineRamps[fullLineId] }));
-	}
-	dispatch(setLineSelected(next.lineId, true));
+	dispatch(showNextPart(fullLineId, next.lineId));
 
 	// The recording may have been stopped while the part was created.
-	const { activeLineId, pausedLineId, lastWrittenPosition } = getState().trackRecording;
-	const segmentM = lastAppendedCoord ? segmentLengthM(lastAppendedCoord, coord) : 0;
+	const { activeLineId, pausedLineId } = getState().trackRecording;
 	if (activeLineId === fullLineId) {
 		nextPointIndex = 2;
 		seededLineId = next.lineId;
 		seedingFailed = false;
 		distanceLineId = next.lineId;
 		lastAppendedCoord = coord;
-		dispatch(addRecordedDistanceM(segmentM));
+		// Set, not added to: it is unknown right after "continue".
+		dispatch(setRecordedDistanceM(next.distanceM));
 		dispatch(setActiveTrackId(next.trackId));
 		dispatch(setActiveLineId(next.lineId));
-		if (lastWrittenPosition) {
-			dispatch(setLastWrittenPosition(coord));
-			dispatch(setLastWrittenMeta(meta));
-			dispatch(setLastWrittenTime(Date.now()));
-		}
+		dispatch(setLastWrittenPosition(coord));
+		dispatch(setLastWrittenMeta(meta));
+		dispatch(setLastWrittenTime(Date.now()));
 	} else if (pausedLineId === fullLineId) {
-		// The recording ends in the new part, "continue" goes on there.
-		dispatch(addRecordedDistanceM(segmentM));
+		// The track ends in the new part, "continue" goes on there.
+		dispatch(setRecordedDistanceM(next.distanceM));
 		dispatch(setPausedLineId(next.lineId));
 		dispatch(setLastRecordedLineId(next.lineId));
 	}
@@ -451,16 +445,14 @@ const continueInNewPart = async (
 		invalidateLineGeomQueries(queryClient);
 		invalidateLineTrackPointsQueries(queryClient);
 		invalidateTrackSummaryQueries(queryClient);
+		invalidateTagsTable(queryClient);
 		queryClient.invalidateQueries({ queryKey: ['linePathCoords', fullLineId] });
 	}
 };
 
 const processWriteGnssPosition = async (
 	action: { payload: GnssPosition },
-	listenerApi: {
-		dispatch: (action: any) => void;
-		getState: () => { trackRecording: TrackRecordingState };
-	}
+	listenerApi: ListenerApi
 ) => {
 	let state = listenerApi.getState();
 	const trk = state.trackRecording;
@@ -677,9 +669,6 @@ const processWriteGnssPosition = async (
 		await continueInNewPart(trk.activeLineId, coord, meta, speed, listenerApi);
 		return;
 	}
-	// Stopping resets the index while this fix is being written.
-	const pointIndex = nextPointIndex;
-
 	// Update state so other UI can track the last-written position.
 	listenerApi.dispatch(setLastWrittenPosition(coord));
 	listenerApi.dispatch(setLastWrittenMeta(meta));
@@ -703,10 +692,10 @@ const processWriteGnssPosition = async (
 	// insert is skipped — e.g. the track id is still resolving during a
 	// continueRecording — or fails), so the table can only ever trail
 	// the geometry, never misalign with it.
-	if (pointIndex != null && trk.activeTrackId != null) {
+	if (nextPointIndex != null && trk.activeTrackId != null) {
 		try {
 			await insertTrackPoint(
-				toTrackPointInput(trk.activeTrackId, trk.activeLineId, pointIndex, meta, speed)
+				toTrackPointInput(trk.activeTrackId, trk.activeLineId, nextPointIndex, meta, speed)
 			);
 		} catch (err) {
 			logError('trackRecording/insertTrackPoint', err);
@@ -777,9 +766,14 @@ startAppListening({
 		deferredAppendRefresh.discard();
 		distanceLineId = null;
 		lastAppendedCoord = null;
-		// The line may change before it is continued.
-		nextPointIndex = null;
-		seededLineId = null;
+		// The line may change before it is continued, so count its points
+		// again.  After the fix which is being written, that one needs it.
+		writeChain = writeChain
+			.catch((err) => logError('trackRecording/writeChain', err))
+			.then(() => {
+				nextPointIndex = null;
+				seededLineId = null;
+			});
 		const queryClient = dbConnection?.queryClient;
 		if (queryClient) {
 			invalidateLinesQueries(queryClient);

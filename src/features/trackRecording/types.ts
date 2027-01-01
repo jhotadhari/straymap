@@ -65,7 +65,7 @@ export interface TrackPointInput {
 }
 
 /**
- * What the earlier parts of a recording add up to.  The point a part shares
+ * What the earlier parts of a long track add up to.  The point a part shares
  * with the one after it counts for the later part.
  */
 export type PartTotals = Pick<
@@ -87,6 +87,10 @@ export type PartTotals = Pick<
 export interface RecordingPart {
 	/** 2 for the first such line; the line the recording started on has none. */
 	part: number;
+	/** The full line this one follows. */
+	previousLineId: number;
+	/** ms epoch, to tell a part of the running recording from an older one. */
+	createdAt: number;
 	before: PartTotals;
 }
 

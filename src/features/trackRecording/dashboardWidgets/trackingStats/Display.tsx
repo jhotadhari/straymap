@@ -24,7 +24,7 @@ import {
 } from '../../../../lib/formatting';
 import { selectUnitPrefs } from '../../../general/selectors';
 import STATS from './STATS';
-import { queryRecordingPart } from '../../db/recordingParts';
+import useEarlierParts from '../../hooks/useEarlierParts';
 
 const Display: FC<DashboardWidgetProps> = ({ item, style = {}, onPress }) => {
 	const { fontSize, minWidth, textAlign, showLabel, showIcon } = useItemStyle(item);
@@ -61,17 +61,10 @@ const Display: FC<DashboardWidgetProps> = ({ item, style = {}, onPress }) => {
 		gcTime: 1000 * 10,
 	});
 
-	// What the earlier parts of a long recording add up to.
-	const { data: recordingPart } = useQuery({
-		queryKey: ['recordingPart', trackLineId ?? -1],
-		queryFn: () => queryRecordingPart(trackLineId!),
-		enabled: !!trackLineId,
-		staleTime: Infinity,
-	});
+	const before = useEarlierParts(trackLineId);
 
 	const statValue = useMemo(() => {
 		const coords = line?.geometry?.coordinates;
-		const before = recordingPart?.before;
 		const getDistanceM = (part: number[][]) =>
 			(before?.distanceM ?? 0) + haversineLineLength(part);
 
@@ -127,7 +120,7 @@ const Display: FC<DashboardWidgetProps> = ({ item, style = {}, onPress }) => {
 		isRecording,
 		statKey,
 		line,
-		recordingPart,
+		before,
 		unitPrefs,
 		recordingStartTime,
 		elapsed,

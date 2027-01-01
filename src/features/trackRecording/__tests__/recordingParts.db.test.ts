@@ -21,7 +21,12 @@ import gnss from '../../gnss/slice';
 import lineFollow from '../../lineFollow/slice';
 import lines, { setLineColor, setLineRamp } from '../../lines/slice';
 import trackRecording, {
+	confirmRecordingResume,
 	continueRecording,
+	discardRecordingResume,
+	setActiveLineId,
+	setActiveTrackId,
+	setRecordingStartTime,
 	startRecording,
 	stopRecording,
 	writeGnssPosition,
@@ -39,9 +44,12 @@ jest.mock('../backgroundTask', () => ({
 	startRecordingTask: jest.fn(async () => {}),
 	stopRecordingTask: jest.fn(async () => {}),
 }));
+/** Holds back the geometry queries until it resolves. */
+let mockGeometryGate: Promise<void> | null = null;
 jest.mock('../../lines/db/queryFns', () => ({
 	...jest.requireActual('../../lines/db/queryFns'),
 	queryLineGeom: async ({ queryKey }: { queryKey: [string, number] }) => {
+		await mockGeometryGate;
 		const result = await require('../../dbLoader/DBConnection').dbConnection.op.execute(
 			'SELECT geometry FROM lines WHERE id = ?',
 			[queryKey[1]]
@@ -61,7 +69,7 @@ const coordAt = (n: number) => [
 	100 + n,
 ];
 
-describe('a recording longer than a line may be', () => {
+describe('a track longer than a line may be', () => {
 	const original = {
 		op: dbConnection.op,
 		drizzle: dbConnection.drizzle,
@@ -128,6 +136,7 @@ describe('a recording longer than a line may be', () => {
 	beforeEach(() => {
 		failOn = null;
 		onQuery = null;
+		mockGeometryGate = null;
 		fixes = 0;
 		db = new DatabaseSync(':memory:');
 		const toText = (json: string) => JSON.stringify(JSON.parse(json));
@@ -178,7 +187,10 @@ describe('a recording longer than a line may be', () => {
 		};
 		(dbConnection as any).op = op;
 		(dbConnection as any).drizzle = drizzle(op as any);
-		(dbConnection as any).queryClient = new QueryClient();
+		// No timers which would keep Jest running.
+		(dbConnection as any).queryClient = new QueryClient({
+			defaultOptions: { queries: { gcTime: Infinity } },
+		});
 		store = createStore();
 	});
 
@@ -264,6 +276,8 @@ describe('a recording longer than a line may be', () => {
 		const part = await queryRecordingPart(state().activeLineId!);
 		expect(part).toEqual({
 			part: 3,
+			previousLineId: 2,
+			createdAt: expect.any(Number),
 			before: expect.objectContaining({
 				startTime: 0,
 				movingDurationMs: 60000,
@@ -341,6 +355,152 @@ describe('a recording longer than a line may be', () => {
 		expect(state().pausedLineId).toBe(next.id);
 		expect(state().lastRecordedLineId).toBe(next.id);
 		expect(store.getState().lines.selected).toContain(next.id);
+	});
+
+	/** Runs `action` once, when the first matching statement is executed. */
+	const onceOn = (pattern: RegExp, action: () => void) => {
+		onQuery = (sql) => {
+			if (pattern.test(sql)) {
+				onQuery = null;
+				action();
+			}
+		};
+	};
+
+	const pointCounts = () =>
+		readLines().map(
+			(line) => all('SELECT id FROM track_points WHERE line_id = ?', line.id).length
+		);
+
+	it('refreshes the tags table, as the new part has tags', async () => {
+		const queryClient = dbConnection.queryClient as QueryClient;
+		queryClient.setQueryData(['tagsTable'], []);
+
+		await record(5);
+
+		expect(queryClient.getQueryState(['tagsTable'])?.isInvalidated).toBe(true);
+	});
+
+	/** A new app start which restores this and continues the recording. */
+	const restartWith = async (lineId: number, trackId: number, startTime: number) => {
+		store = createStore();
+		store.dispatch(setRecordingStartTime(startTime));
+		store.dispatch(setActiveTrackId(trackId));
+		store.dispatch(setActiveLineId(lineId));
+		await store.dispatch(confirmRecordingResume() as any);
+		await send(1);
+	};
+
+	it('resumes in the new part when killed before it was saved', async () => {
+		await record(4);
+		const full = state().activeLineId!;
+		const startTime = state().recordingStartTime!;
+		store.dispatch(setLineColor({ lineId: full, color: '#123456' }));
+		await send(1);
+		const next = state().activeLineId!;
+
+		// The stored state still names the full line, with either track.
+		await restartWith(full, state().activeTrackId!, startTime);
+
+		expect(readLines().map((p) => p.coords.length)).toEqual([4, 3]);
+		expect(state().activeLineId).toBe(next);
+		expect(
+			all('SELECT line_id FROM tracks WHERE id = ?', state().activeTrackId)[0].line_id
+		).toBe(next);
+		expect(store.getState().lines.selected).toContain(next);
+		expect(pointCounts()).toEqual([4, 3]);
+	});
+
+	it('ends in the new part when discarded after such a kill', async () => {
+		await record(4);
+		const full = state().activeLineId!;
+		const startTime = state().recordingStartTime!;
+		await send(1);
+		const next = state().activeLineId!;
+		store = createStore();
+		store.dispatch(setRecordingStartTime(startTime));
+		store.dispatch(setActiveLineId(full));
+
+		await store.dispatch(discardRecordingResume() as any);
+
+		expect(state().lastRecordedLineId).toBe(next);
+		expect(state().activeLineId).toBeNull();
+	});
+
+	it('resumes on a full line which was continued although it has a next part', async () => {
+		await record(5);
+		const [first] = readLines();
+		await store.dispatch(stopRecording() as any);
+		await settle();
+		await store.dispatch(continueRecording(first.id) as any);
+		await settle();
+
+		await restartWith(first.id, state().activeTrackId!, state().recordingStartTime! + 1);
+
+		expect(readLines().map((p) => p.coords.length)).toEqual([
+			4,
+			2,
+			2,
+		]);
+	});
+
+	it('knows the distance when stopped and continued while a part is created', async () => {
+		await record(4);
+		const full = state().activeLineId!;
+		let release = () => {};
+		onceOn(/^insert into "lines"/i, () => {
+			store.dispatch(stopRecording() as any);
+			// The distance of the continued line stays unknown until later.
+			mockGeometryGate = new Promise((resolve) => (release = resolve));
+			store.dispatch(continueRecording(full) as any);
+		});
+
+		await send(1);
+		release();
+		await settle();
+
+		expect(state().recordedDistanceM).toBeCloseTo(
+			haversineLineLength(
+				[
+					0,
+					1,
+					2,
+					3,
+					4,
+				].map(coordAt)
+			),
+			6
+		);
+	});
+
+	it('has the speed of the fix after a part started by the first one', async () => {
+		await record(4);
+		const full = state().activeLineId!;
+		await store.dispatch(stopRecording() as any);
+		await store.dispatch(continueRecording(full) as any);
+		await settle();
+
+		await send(2);
+
+		const [last] = all('SELECT speed FROM track_points ORDER BY id DESC LIMIT 1');
+		expect(last.speed).toBeGreaterThan(0);
+	});
+
+	it.each([
+		['the points are counted', /ST_NPoints/],
+		['the distance is read', /^SELECT geometry/],
+	])('keeps the data of a fix when stopped while %s', async (_when, pattern) => {
+		await record(2);
+		const lineId = state().activeLineId!;
+		await store.dispatch(stopRecording() as any);
+		await store.dispatch(continueRecording(lineId) as any);
+		await settle();
+		onceOn(pattern, () => store.dispatch(stopRecording() as any));
+
+		await send(1);
+
+		expect(readLines()[0].coords).toHaveLength(3);
+		expect(pointCounts()).toEqual([3]);
 	});
 
 	it('continues the last part, also when that one is full', async () => {

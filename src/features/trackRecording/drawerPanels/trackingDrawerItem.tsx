@@ -68,6 +68,7 @@ import { setLineTemp } from '../../lines/slice';
 import { queryTrackByLineId, queryTrackPointsStats } from '../db/queryFns';
 import { getTrackSummary } from '../db/actionsTrack';
 import { queryRecordingPart } from '../db/recordingParts';
+import useEarlierParts from '../hooks/useEarlierParts';
 import { withEarlierParts } from '../utils';
 import { setUiItemKeys } from '../../ui/slice';
 import { itemStyles, DRAWER_HANDLE_SIZE, DRAWER_ICON_SIZE } from '../../drawers/constants';
@@ -329,14 +330,7 @@ const TrackingDrawerContent: FC<{
 		gcTime: 1000 * 10,
 	});
 
-	// What the earlier parts of a long recording add up to.
-	const { data: recordingPart } = useQuery({
-		queryKey: ['recordingPart', lineId],
-		queryFn: () => queryRecordingPart(lineId),
-		enabled: !!activeLineId,
-		staleTime: Infinity,
-	});
-	const before = recordingPart?.before;
+	const before = useEarlierParts(activeLineId);
 
 	// Last recording's cached summary (tracks.data) for the idle view.
 	// getTrackSummary verifies freshness and recomputes when stale.

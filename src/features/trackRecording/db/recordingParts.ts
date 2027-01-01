@@ -1,7 +1,7 @@
 /**
- * A recording has no length limit, a line has one (LINE_MAX_POINTS).  So a
+ * A track has no length limit, a line has one (LINE_MAX_POINTS).  So the
  * recording goes on in a new line when its line is full.  The new line, a
- * "part", starts with the end point of the one before.
+ * "part" of the track, starts with the end point of the one before.
  */
 
 /**
@@ -14,13 +14,31 @@ import { omit } from 'lodash-es';
  * Internal dependencies
  */
 import { dbConnection } from '../../dbLoader/DBConnection';
-import { parseReturningIds, withDbTransaction } from '../../dbLoader/utils';
+import { dbOpExecute, parseReturningIds, withDbTransaction } from '../../dbLoader/utils';
 import { queryLineGeom } from '../../lines/db/queryFns';
 import { linesTable, tagsToLinesTable } from '../../lines/db/schema/schema';
 import { RecordingPart, TrackPointInput, TrackSettings } from '../types';
-import { computeTrackSummary, withEarlierParts } from '../utils';
+import { computeTrackSummary, segmentLengthM, withEarlierParts } from '../utils';
 import { queryTrackByLineId, queryTrackPointsByLineId } from './queryFns';
 import { trackPointsTable, tracksTable } from './schema/schema';
+
+export const recordingPartQueryKey = (lineId: number) => ['recordingPart', lineId];
+
+/** The part which followed line `lineId` at or after `since`, if any. */
+export const queryNextPartLineId = async (
+	lineId: number,
+	since: number
+): Promise<number | null> => {
+	const result = await dbOpExecute(
+		`SELECT id FROM lines
+		WHERE json_extract(data, '$.recordingPart.previousLineId') = ?
+			AND json_extract(data, '$.recordingPart.createdAt') >= ?
+		ORDER BY id DESC LIMIT 1`,
+		[lineId, since]
+	);
+	const id = result.rows?.[0]?.id;
+	return typeof id === 'number' ? id : null;
+};
 
 export const queryRecordingPart = async (lineId: number): Promise<RecordingPart | null> => {
 	if (!dbConnection?.drizzle) {
@@ -56,9 +74,15 @@ export const createNextRecordingPart = async ({
 	point: Omit<TrackPointInput, 'track_id' | 'line_id' | 'point_index'>;
 	/** For a line that has no track. */
 	settings: TrackSettings;
-	/** Names the recording when its first line has no title. */
+	/** Names the track when its first line has no title. */
 	formatDate: (date: string) => string;
-}): Promise<{ lineId: number; trackId: number; recordingPart: RecordingPart }> => {
+}): Promise<{
+	lineId: number;
+	trackId: number;
+	recordingPart: RecordingPart;
+	/** Length of the track up to and including `coord`. */
+	distanceM: number;
+}> => {
 	const drizzle = dbConnection.drizzle!;
 
 	const coordinates = (await queryLineGeom({ queryKey: ['lineGeom', lineId] }))?.geometry
@@ -89,6 +113,8 @@ export const createNextRecordingPart = async ({
 	const part = (previous?.part ?? 1) + 1;
 	const recordingPart: RecordingPart = {
 		part,
+		previousLineId: lineId,
+		createdAt: Date.now(),
 		before: {
 			startTime: total.startTime,
 			distanceM: total.distanceM,
@@ -111,6 +137,9 @@ export const createNextRecordingPart = async ({
 
 	const shared = points.find((p) => p.point_index === coordinates.length - 1);
 
+	const endPoint = coordinates[coordinates.length - 1];
+	const distanceM = total.distanceM + segmentLengthM(endPoint, coord);
+
 	return withDbTransaction(async (exec) => {
 		const [newLine] = parseReturningIds(
 			await exec(
@@ -121,7 +150,7 @@ export const createNextRecordingPart = async ({
 						data: { recordingPart },
 						geometry: {
 							type: 'LineString',
-							coordinates: [coordinates[coordinates.length - 1], coord],
+							coordinates: [endPoint, coord],
 						},
 					})
 					.returning({ id: linesTable.id })
@@ -169,6 +198,6 @@ export const createNextRecordingPart = async ({
 					.where(eq(tracksTable.id, track.id))
 			);
 		}
-		return { lineId: newLine.id, trackId: newTrack.id, recordingPart };
+		return { lineId: newLine.id, trackId: newTrack.id, recordingPart, distanceM };
 	});
 };
