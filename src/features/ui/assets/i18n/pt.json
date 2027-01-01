@@ -44,5 +44,8 @@
 		"drawers": "Painéis",
 		"maps": "Mapas",
 		"location": "Localização"
+	},
+	"a11y": {
+		"back": "Voltar"
 	}
 }

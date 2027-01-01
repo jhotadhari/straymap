@@ -44,5 +44,8 @@
 		"drawers": "Paneles",
 		"maps": "Mapas",
 		"location": "Ubicación"
+	},
+	"a11y": {
+		"back": "Atrás"
 	}
 }

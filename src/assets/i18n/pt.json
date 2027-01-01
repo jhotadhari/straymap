@@ -94,5 +94,8 @@
 		"emptyGroup": "Grupo de captura vazio",
 		"expensive": "Este padrão pode causar desempenho lento",
 		"empty": "Padrão não pode estar vazio"
+	},
+	"a11y": {
+		"back": "Voltar"
 	}
 }

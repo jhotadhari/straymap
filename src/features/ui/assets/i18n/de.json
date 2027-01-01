@@ -44,5 +44,8 @@
 		"drawers": "Panels",
 		"maps": "Karten",
 		"location": "Standort"
+	},
+	"a11y": {
+		"back": "Zurück"
 	}
 }
