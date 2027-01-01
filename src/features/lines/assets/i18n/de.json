@@ -198,9 +198,9 @@
 	"bottomDrawerChartButton": "Panel-Diagramm",
 	"openFullscreenChartButton": "Vollbild-Diagramm",
 	"a11y": {
-		"showOnMapX": "„%s“ auf der Karte anzeigen",
-		"removeFromMapX": "„%s“ von der Karte entfernen",
-		"changeColorOfX": "Farbe von „%s“ ändern",
+		"showOnMapX": "\"%s\" auf der Karte anzeigen",
+		"removeFromMapX": "\"%s\" von der Karte entfernen",
+		"changeColorOfX": "Farbe von \"%s\" ändern",
 		"openRoutePlanning": "Routenplanung öffnen",
 		"centerOnRecording": "Karte auf Aufzeichnung zentrieren",
 		"invertSelection": "Auswahl umkehren",

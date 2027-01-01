@@ -111,6 +111,6 @@
 	"resultTracksMerged": "%s Tracks zu 1 Route zusammengeführt",
 	"a11y": {
 		"editDatePatterns": "Datumsmuster bearbeiten",
-		"duplicateX": "„%s“ duplizieren"
+		"duplicateX": "\"%s\" duplizieren"
 	}
 }

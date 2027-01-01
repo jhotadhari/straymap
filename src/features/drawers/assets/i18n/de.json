@@ -23,7 +23,7 @@
 	"sortableEnabled": "Sortierbar",
 	"sortableDisabled": "Nicht sortierbar",
 	"a11y": {
-		"showOnLeft": "„%s“ auf der linken Seite anzeigen",
-		"showOnRight": "„%s“ auf der rechten Seite anzeigen"
+		"showOnLeft": "\"%s\" auf der linken Seite anzeigen",
+		"showOnRight": "\"%s\" auf der rechten Seite anzeigen"
 	}
 }

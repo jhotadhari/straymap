@@ -21,6 +21,6 @@
 	"fileAlreadyExists": "Eine Datei namens \"%s\" existiert bereits.",
 	"fileOperationError": "Dateioperation fehlgeschlagen: %s",
 	"a11y": {
-		"databaseActions": "Aktionen für „%s“"
+		"databaseActions": "Aktionen für \"%s\""
 	}
 }

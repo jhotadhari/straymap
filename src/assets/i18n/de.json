@@ -98,8 +98,8 @@
 	"a11y": {
 		"back": "Zurück",
 		"chooseDate": "Datum wählen",
-		"showX": "„%s“ anzeigen",
-		"hideX": "„%s“ ausblenden",
+		"showX": "\"%s\" anzeigen",
+		"hideX": "\"%s\" ausblenden",
 		"color": {
 			"red": "Rot",
 			"orange": "Orange",
