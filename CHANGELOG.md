@@ -69,6 +69,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Buttons and color swatches react to touches a little beside them, so they are
   easier to hit. They look the same as before.
 - Settings: long labels can take more room.
+- Lines: with thousands of lines on the map, the app reacts faster, and lines show
+  up sooner when the map is moved.
 - Tags browser: the icons in the rows are as large as in the routes browser.
 
 ### Fixed

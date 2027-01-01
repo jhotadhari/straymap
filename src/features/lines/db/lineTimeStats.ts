@@ -31,7 +31,6 @@ export const queryLinePointsStatsByLineIds = async (
 	if (!dbConnection?.op || !lineIds.length) {
 		return [];
 	}
-	const placeholders = lineIds.map(() => '?').join(', ');
 	const result = await dbOpExecute(
 		`SELECT
 			line_id AS lineId,
@@ -52,10 +51,11 @@ export const queryLinePointsStatsByLineIds = async (
 				LAG(timestamp) OVER (PARTITION BY line_id ORDER BY point_index) AS prevTs,
 				speed
 			FROM line_points
-			WHERE line_id IN (${placeholders})
+			WHERE line_id IN (SELECT value FROM json_each(?))
 		)
 		GROUP BY line_id`,
-		[PAUSE_GAP_THRESHOLD_MS, ...lineIds]
+		// One parameter, a selection can be larger than SQLite's limit of 32766.
+		[PAUSE_GAP_THRESHOLD_MS, JSON.stringify(lineIds)]
 	);
 	return (result.rows ?? []).map((row) => {
 		const r = row as Record<string, Scalar>;

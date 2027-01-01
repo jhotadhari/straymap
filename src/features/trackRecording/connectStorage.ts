@@ -270,7 +270,7 @@ let lastAppendedCoord: ArrayLike<number> | null = null;
  * ['lineGeom', id]; LinesMapView's batch is not refetched per append, so
  * no `lines:load` busy key (global LoadingBar) toggles from the append
  * path.  Consequence: useLineIdUnderCenter (shares the batch) may lag
- * for the recording line until the next natural batch refetch.
+ * for the recording line until the batch loads something again.
  * ['lineTrackPoints', …] is narrowed to the active line.
  */
 const deferredAppendRefresh = createDeferredRefresh(isAppActive);

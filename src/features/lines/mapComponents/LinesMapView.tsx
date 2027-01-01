@@ -1,15 +1,9 @@
 /**
  * External dependencies
  */
-import React, { FC, memo, useContext, useEffect, useMemo, useRef } from 'react';
+import React, { FC, memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import {
-	LayerPath,
-	PathPaint,
-	ReindexScope,
-	SharedLayer,
-	useViewportBbox,
-} from 'react-native-mapsforge-vtm';
+import { LayerPath, PathPaint, ReindexScope, SharedLayer } from 'react-native-mapsforge-vtm';
 import {
 	LayerPathColorRamp,
 	usePathColorRamp,
@@ -20,7 +14,6 @@ import {
 /**
  * Internal dependencies
  */
-import { MapContext } from '../../../Context';
 import {
 	useAppDispatch,
 	useAppSelector,
@@ -28,10 +21,10 @@ import {
 	useSystemLineIds,
 } from '../../../store/hooks';
 import { addBusyKey, removeBusyKey } from '../../ui/slice';
-import { selectSelected, selectLineColors, selectLineWidth, selectUseSimplification } from '../selectors';
-import { selectMapUpdateInterval } from '../../general/selectors';
-import { queryLineGeomsBatch, queryLinePathCoords } from '../db/queryFns';
-import useSimplificationTolerance from '../hooks/useSimplificationTolerance';
+import { selectSelected, selectLineColors, selectLineWidth } from '../selectors';
+import type { LoadedLine } from '../db/lineGeomLoader';
+import { queryLinePathCoords } from '../db/queryFns';
+import useLineGeoms from '../hooks/useLineGeoms';
 import { PALETTE_COLORS } from '../../../constants';
 import { linesLayerRegistry } from '../layerRegistry';
 
@@ -98,11 +91,72 @@ const LineColorRampPath: FC<{
 	);
 });
 
+/**
+ * A line in one color. All props and callbacks stay the same as long as the
+ * line does, so that the memo and the one of LayerPath can skip it.
+ */
+const LinePath: FC<{
+	lineId: number;
+	order: number;
+	coordinates: LoadedLine['coordinates'];
+	paint: PathPaint;
+}> = memo(({ lineId, order, coordinates, paint }) => {
+	const handleCreate = useCallback(
+		(response: { uuid: string }) => {
+			linesLayerRegistry.pathUuidByLineId.set(lineId, response.uuid);
+		},
+		[lineId]
+	);
+	const handleRemove = useCallback(
+		(response: { uuid: string }) => {
+			if (linesLayerRegistry.pathUuidByLineId.get(lineId) === response.uuid) {
+				linesLayerRegistry.pathUuidByLineId.delete(lineId);
+			}
+		},
+		[lineId]
+	);
+	return (
+		<LayerPath
+			order={order}
+			coordinates={coordinates}
+			paint={paint}
+			onCreate={handleCreate}
+			onRemove={handleRemove}
+		/>
+	);
+});
+
+/**
+ * In a component of its own, because SharedLayer gives each of its direct
+ * children an index that shifts when other lines come or go.
+ */
+const LinePaths: FC<{
+	lines: LoadedLine[];
+	lineColors: Record<number, string>;
+	paintByColor: Map<string, PathPaint>;
+}> = memo(({ lines, lineColors, paintByColor }) => (
+	<>
+		{lines.map(({ id, order, coordinates }) => (
+			<LinePath
+				key={id}
+				lineId={id}
+				order={order}
+				coordinates={coordinates}
+				// Persisted colors may be out of the current palette set —
+				// degrade to the fallback paint instead of passing undefined.
+				paint={
+					paintByColor.get(lineColors[id] ?? FALLBACK_COLOR) ??
+					paintByColor.get(FALLBACK_COLOR)!
+				}
+			/>
+		))}
+	</>
+));
+
 const LinesMapView = () => {
 	const selectedIds = useAppSelector(selectSelected);
-	const useSimplification = useAppSelector(selectUseSimplification);
 	const systemLineIds = useSystemLineIds();
-	const simplify = useSimplificationTolerance(useSimplification ? undefined : 0.00004);
+	const { lines, isFetching, view } = useLineGeoms();
 	const lineColors = useAppSelector(selectLineColors);
 	const lineWidth = useAppSelector(selectLineWidth);
 	const lineColorRamps = useLineColorRamps();
@@ -161,49 +215,28 @@ const LinesMapView = () => {
 				added,
 				removed,
 				systemIdSet: [...systemIdSet],
-				lineCountFromCache: lines?.length ?? 0,
+				lineCountFromCache: lines.length,
 			});
 		}
 		prevRenderIdsRef.current = [...linesToRender.map((l) => l.id)];
 	});
 
-	// ── Diagnostics: trace query key / simplify changes ─────────────
-	const prevSimplifyRef = useRef<number | undefined>(undefined);
+	// ── Diagnostics: trace what the lines are loaded for ────────────
+	const prevViewRef = useRef(view);
 	useEffect(() => {
 		if (!__DEV__ || !globalThis.shouldLog.linesMapView) return;
-		if (prevSimplifyRef.current !== simplify) {
-			console.log('[LinesMapView] simplify changed:', {
-				prev: prevSimplifyRef.current,
-				next: simplify,
+		if (prevViewRef.current !== view) {
+			console.log('[LinesMapView] view changed:', {
+				prevTolerance: prevViewRef.current?.tolerance,
+				nextTolerance: view?.tolerance,
 				selectedCount: selectedIds.length,
-				bbox: queryBbox ? `${queryBbox[0].toFixed(4)},${queryBbox[1].toFixed(4)}` : null,
+				area: view?.area.map((degrees) => degrees.toFixed(4)).join(','),
 			});
 		}
-		prevSimplifyRef.current = simplify;
+		prevViewRef.current = view;
 	});
 
-	// Coarse tile-snapped bbox in the query key — DB-side spatial filter
-	// with very infrequent key changes (only on ~150 km+ pans).
-	const { currentMapEventRef } = useContext(MapContext);
-	const mapUpdateInterval = useAppSelector(selectMapUpdateInterval);
-	const queryBbox = useViewportBbox(currentMapEventRef, mapUpdateInterval);
-
-	// Batch query with coarse bbox in the key.  DB filters lines outside
-	// the snapped bbox before Simplify(); key only changes on large pans.
 	const dispatch = useAppDispatch();
-
-	const { data: lines, isFetching } = useQuery({
-		queryKey: [
-			'lineGeomsBatch',
-			selectedIds,
-			simplify ?? 0,
-			queryBbox,
-		] as const,
-		queryFn: queryLineGeomsBatch,
-		enabled: simplify !== undefined && selectedIds.length > 0,
-		gcTime: 1000 * 10,
-		placeholderData: (prev) => (selectedIds.length > 0 ? prev : []),
-	});
 
 	// Busy key 'lines:load': tracks batch geometry queries from the DB.
 	useEffect(() => {
@@ -245,58 +278,14 @@ const LinesMapView = () => {
 		systemIdSet,
 	]);
 
-	const linesToRender = useMemo(() => {
-		if (!lines) return [];
-		return lines.filter((l) => !systemIdSet.has(l.id) && !rampIdSet.has(l.id));
-	}, [
-		lines,
-		systemIdSet,
-		rampIdSet,
-	]);
-
-	const pathElements = useMemo(() => {
-		if (simplify === undefined || !lines) return undefined;
-		// Build a temporary geometry lookup from the current query result.
-		// placeholderData ensures `lines` always holds the last successful
-		// fetch during a refetch, so no cross-render cache is needed — the
-		// Map is created fresh here and garbage-collected when useMemo
-		// recalculates.
-		const geomByLineId = new Map<number, number[][]>();
-		for (const line of lines) {
-			if (line.geometry?.coordinates) {
-				geomByLineId.set(line.id, line.geometry.coordinates);
-			}
-		}
-		return linesToRender.map((line) => {
-			const coords = geomByLineId.get(line.id);
-			if (!coords) return undefined;
-			const color = lineColors[line.id] ?? FALLBACK_COLOR;
-			// Persisted colors may be out of the current palette set —
-			// degrade to the fallback paint instead of passing undefined.
-			const paint = paintByColor.get(color) ?? paintByColor.get(FALLBACK_COLOR)!;
-			return (
-				<LayerPath
-					key={line.id}
-					coordinates={coords}
-					paint={paint}
-					onCreate={(response) => {
-						linesLayerRegistry.pathUuidByLineId.set(line.id, response.uuid);
-					}}
-					onRemove={(response) => {
-						if (linesLayerRegistry.pathUuidByLineId.get(line.id) === response.uuid) {
-							linesLayerRegistry.pathUuidByLineId.delete(line.id);
-						}
-					}}
-				/>
-			);
-		});
-	}, [
-		linesToRender,
-		simplify,
-		lines,
-		lineColors,
-		paintByColor,
-	]);
+	const linesToRender = useMemo(
+		() => lines.filter((l) => !systemIdSet.has(l.id) && !rampIdSet.has(l.id)),
+		[
+			lines,
+			systemIdSet,
+			rampIdSet,
+		]
+	);
 
 	const rampPathElements = useMemo(
 		() =>
@@ -312,7 +301,13 @@ const LinesMapView = () => {
 
 	return (
 		<ReindexScope order={200}>
-			<SharedLayer>{pathElements}</SharedLayer>
+			<SharedLayer>
+				<LinePaths
+					lines={linesToRender}
+					lineColors={lineColors}
+					paintByColor={paintByColor}
+				/>
+			</SharedLayer>
 			{rampPathElements}
 		</ReindexScope>
 	);

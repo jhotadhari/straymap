@@ -26,7 +26,6 @@ import { selectSegmentByRecordId, selectMovedPointId, selectLineWidth } from '..
 import { getSegmentRecordId, getSimplifiedSegmentCoords, resolveProfileForPoint } from '../utils';
 import { ROUTING_SIMPLIFY_TOLERANCE } from '../constants';
 import useRoute from '../hooks/useRoute';
-// import useSimplificationTolerance from '../../lines/hooks/useSimplificationTolerance';
 import { RoutingPoint } from '../types';
 import { pointsCoordsAreOverlapping } from '../../../lib/utils';
 import { MapContext } from '../../../Context';
@@ -167,7 +166,6 @@ const Segments: FC<{
 	points?: RoutingPoint[];
 }> = memo(({ points }) => {
 	// Lets use a fixed simplification tolerance. Doesn't work fast rerenders with LayerPathColorRamp.
-	// const simplify = useSimplificationTolerance();
 	const simplify = ROUTING_SIMPLIFY_TOLERANCE;
 
 	const route = useRoute(['profile']);

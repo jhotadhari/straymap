@@ -2,7 +2,7 @@
  * External dependencies
  */
 import { LineString, Polygon } from 'geojson';
-import { sql, eq, and, inArray, desc } from 'drizzle-orm';
+import { sql, eq, and, desc } from 'drizzle-orm';
 import { difference, intersection, mapValues, omit, pick } from 'lodash-es';
 import { WithRequired } from '@tanstack/react-query';
 
@@ -216,6 +216,53 @@ const getLineColumns = (fields: (keyof Omit<Line, 'id'>)[], options?: LineColumn
 	};
 };
 
+/**
+ * The ids are one parameter, as JSON: SQLite takes at most 32766 parameters,
+ * and a selection can be larger.
+ */
+const buildLineIdsWhere = (lineIds: number[]) => sql`
+	${linesTable.id} IN (
+		SELECT
+			value
+		FROM
+			json_each(${JSON.stringify(lineIds)})
+	)
+`;
+
+/**
+ * SQLite doesn't use the spatial index by itself, it has to be asked through
+ * the virtual table `SpatialIndex`. Its ROWID is the one of the line, which is
+ * `id` (integer primary key). The index rounds outwards, so MbrIntersects
+ * still decides.
+ */
+const buildBboxWhere = (bbox: NonNullable<FetchLinesParams['bbox']>) => {
+	const mbr = sql`
+		BuildMbr (
+			${bbox[0]},
+			${bbox[1]},
+			${bbox[2]},
+			${bbox[3]},
+			4326
+		)
+	`;
+	return sql`
+		${linesTable.id} IN (
+			SELECT
+				ROWID
+			FROM
+				SpatialIndex
+			WHERE
+				f_table_name = 'lines'
+				AND f_geometry_column = 'geometry'
+				AND search_frame = ${mbr}
+		)
+		AND MbrIntersects (
+			${linesTable.geometry},
+			${mbr}
+		)
+	`;
+};
+
 const fetchLinesWithoutTags = (params?: FetchLinesWithoutTagsParams) => {
 	const {
 		lineIds, //
@@ -259,21 +306,8 @@ const fetchLinesWithoutTags = (params?: FetchLinesWithoutTagsParams) => {
 		const filterClause = buildLinesWhereClause(sqlFilters, filterLogic);
 		query.where(
 			and(
-				lineIds ? inArray(linesTable.id, lineIds) : undefined,
-				bbox
-					? sql`
-							MbrIntersects (
-								${linesTable.geometry},
-								BuildMbr (
-									${bbox[0]},
-									${bbox[1]},
-									${bbox[2]},
-									${bbox[3]},
-									4326
-								)
-							)
-						`
-					: undefined,
+				lineIds ? buildLineIdsWhere(lineIds) : undefined,
+				bbox ? buildBboxWhere(bbox) : undefined,
 				filterClause
 			)
 		);
@@ -375,22 +409,9 @@ const fetchLinesWithTags = (params?: FetchLinesWithTagsParams) => {
 		const filterClause = buildLinesWhereClause(sqlFilters, filterLogic);
 		query.where(
 			and(
-				lineIds ? inArray(linesTable.id, lineIds) : undefined,
+				lineIds ? buildLineIdsWhere(lineIds) : undefined,
 				tagId ? eq(tagsTable.id, tagId) : undefined,
-				bbox
-					? sql`
-							MbrIntersects (
-								${linesTable.geometry},
-								BuildMbr (
-									${bbox[0]},
-									${bbox[1]},
-									${bbox[2]},
-									${bbox[3]},
-									4326
-								)
-							)
-						`
-					: undefined,
+				bbox ? buildBboxWhere(bbox) : undefined,
 				filterClause
 			)
 		);
