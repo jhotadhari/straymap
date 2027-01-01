@@ -9,21 +9,21 @@ import { createContext } from 'react';
 
 export type DrawerContextType = {
 	side: string;
-	activeItemKey?: string;
+	selectedItemKey?: string;
 	width: number;
 	height: number;
 	getIsFullyCollapsed: () => boolean;
-	setActiveItemKey: (newActiveKey?: string) => void;
+	setSelectedItemKey: (newSelectedKey?: string) => void;
 	expand: (expanded: number | boolean) => void;
 };
 
 const DrawerContext = createContext<DrawerContextType>({
 	side: '',
-	activeItemKey: undefined,
+	selectedItemKey: undefined,
 	width: 0,
 	height: 0,
 	getIsFullyCollapsed: () => true,
-	setActiveItemKey: (_newActiveKey?: string) => {},
+	setSelectedItemKey: (_newSelectedKey?: string) => {},
 	expand: (_expanded: number | boolean) => {},
 });
 

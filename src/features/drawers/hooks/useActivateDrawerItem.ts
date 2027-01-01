@@ -10,11 +10,11 @@ import { useCallback, useContext } from 'react';
 import { AppContext } from '../../../Context';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { selectSideForKey } from '../selectors';
-import { setActiveKey, setSideOfferKey } from '../slice';
+import { setSelectedKey, setSideOfferKey } from '../slice';
 import { DrawerControl } from '../types';
 
 /**
- * Opens a drawer panel: dispatches the panel's activation and expands
+ * Opens a drawer panel: dispatches the panel's selection and expands
  * its side. When the panel isn't assigned to any side ('available' /
  * hidden), it instead sets the global side-offer key — the always
  * mounted AssignDrawerPanelSideHost picks it up and shows the
@@ -29,8 +29,8 @@ const useActivateDrawerItem = (key: string) => {
 		(expanded?: number | boolean) => {
 			if (drawerSideWithRouting) {
 				dispatch(
-					setActiveKey({
-						activeKey: key,
+					setSelectedKey({
+						selectedKey: key,
 					})
 				);
 				(get(drawerControlsRef?.current, drawerSideWithRouting) as DrawerControl).expand(

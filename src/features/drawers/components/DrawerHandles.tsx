@@ -11,7 +11,7 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
  * Internal dependencies
  */
 import { DrawerProps } from '../types';
-import { selectActiveKey, selectItemKeys, selectSortable } from '../selectors';
+import { selectSelectedKey, selectItemKeys, selectSortable } from '../selectors';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import DrawerHandle from './DrawerHandle';
 import { setItemKeys } from '../slice';
@@ -28,12 +28,12 @@ const DrawerHandles: FC<
 	const dispatch = useAppDispatch();
 
 	const itemKeys = useAppSelector((state) => selectItemKeys(state, { side }));
-	const activeItemKey = useAppSelector((state) => selectActiveKey(state, { side }));
+	const selectedItemKey = useAppSelector((state) => selectSelectedKey(state, { side }));
 	const sortable = useAppSelector(selectSortable);
 
 	const { setMoveEnabled, mapCornerComponentsHeight, bottomDrawerHeightSv } =
 		useContext(AppContext);
-	const { setActiveItemKey, height: drawerHeight } = useContext(DrawerContext);
+	const { setSelectedItemKey, height: drawerHeight } = useContext(DrawerContext);
 
 	const [scrollEnabled, setScrollEnabled] = useState(true);
 
@@ -52,20 +52,20 @@ const DrawerHandles: FC<
 				toggleModalVisible();
 				return;
 			}
-			if (key === activeItemKey) {
+			if (key === selectedItemKey) {
 				expand(getIsFullyCollapsed());
 			} else {
-				setActiveItemKey(key);
+				setSelectedItemKey(key);
 				if (getIsFullyCollapsed()) {
 					expand(true);
 				}
 			}
 		},
 		[
-			activeItemKey,
+			selectedItemKey,
 			expand,
 			getIsFullyCollapsed,
-			setActiveItemKey,
+			setSelectedItemKey,
 			toggleModalVisible,
 		]
 	);

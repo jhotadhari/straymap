@@ -14,7 +14,7 @@ import {
 	initialSettings,
 	setInitialized,
 	setItemKeys,
-	setActiveKey,
+	setSelectedKey,
 	setSortable,
 	moveItemKey,
 	toggleItemKeySide,
@@ -37,6 +37,22 @@ export const filterObsoleteDrawerKeys = (itemKeys: string[]): string[] => {
 	return itemKeys.filter((key) => validKeys.includes(key));
 };
 
+/** Older app versions saved the selected panels as `activeKeyLeft`/`activeKeyRight`. */
+type SavedDrawersSettings = Partial<DrawersState> & {
+	activeKeyLeft?: string;
+	activeKeyRight?: string;
+};
+
+/**
+ * The saved selected panel of each side, also from settings of older versions.
+ */
+export const getSavedSelectedKeys = (
+	settings: SavedDrawersSettings
+): Pick<DrawersSettings, 'selectedKeyLeft' | 'selectedKeyRight'> => ({
+	selectedKeyLeft: settings.selectedKeyLeft ?? settings.activeKeyLeft,
+	selectedKeyRight: settings.selectedKeyRight ?? settings.activeKeyRight,
+});
+
 /**
  * Loads settings from defaultPreferences and dispatches them to the store.
  */
@@ -47,7 +63,7 @@ export const initializeFromStorage = (store: AppStore) => {
 	DefaultPreference.get(settingsKey)
 		.then((newSettingsStr) => {
 			if (newSettingsStr) {
-				const newSettings = JSON.parse(newSettingsStr) as Partial<DrawersState>;
+				const newSettings = JSON.parse(newSettingsStr) as SavedDrawersSettings;
 				if (newSettings?.itemKeysLeft) {
 					store.dispatch(
 						setItemKeys({
@@ -72,19 +88,22 @@ export const initializeFromStorage = (store: AppStore) => {
 						})
 					);
 				}
-				if (newSettings?.activeKeyLeft) {
+				const { selectedKeyLeft, selectedKeyRight } = getSavedSelectedKeys(
+					newSettings ?? {}
+				);
+				if (selectedKeyLeft) {
 					store.dispatch(
-						setActiveKey({
+						setSelectedKey({
 							side: 'left',
-							activeKey: newSettings.activeKeyLeft,
+							selectedKey: selectedKeyLeft,
 						})
 					);
 				}
-				if (newSettings?.activeKeyRight) {
+				if (selectedKeyRight) {
 					store.dispatch(
-						setActiveKey({
+						setSelectedKey({
 							side: 'right',
-							activeKey: newSettings.activeKeyRight,
+							selectedKey: selectedKeyRight,
 						})
 					);
 				}
@@ -133,7 +152,7 @@ export const saveToStorage = (drawersState: DrawersState, actionType: string) =>
  * and calls the function to save them to defaultPreferences.
  */
 startAppListening({
-	matcher: isAnyOf(setItemKeys, setActiveKey, setSortable, moveItemKey, toggleItemKeySide),
+	matcher: isAnyOf(setItemKeys, setSelectedKey, setSortable, moveItemKey, toggleItemKeySide),
 	effect: async (action, listenerApi) => {
 		try {
 			await saveToStorage(listenerApi.getState().drawers, action.type);

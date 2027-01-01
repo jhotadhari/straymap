@@ -10,10 +10,10 @@ import Animated from 'react-native-reanimated';
  * Internal dependencies
  */
 import { DrawerProps } from '../types';
-import { selectActiveKey, selectItemKeys } from '../selectors';
+import { selectSelectedKey, selectItemKeys } from '../selectors';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import DrawerContent from './DrawerContent';
-import { setActiveKey } from '../slice';
+import { setSelectedKey } from '../slice';
 import DrawerContext from '../DrawerContext';
 import DrawerHandles from './DrawerHandles';
 import useBottomDrawerAwareHeights from '../hooks/useBottomDrawerAwareHeights';
@@ -37,45 +37,45 @@ const Drawer: FC<DrawerProps> = ({
 
 	const itemKeys = useAppSelector((state) => selectItemKeys(state, { side }));
 
-	const activeItemKey = useAppSelector((state) => selectActiveKey(state, { side }));
+	const selectedItemKey = useAppSelector((state) => selectSelectedKey(state, { side }));
 
-	const setActiveItemKey = useCallback(
-		(newActiveKey?: string) => {
+	const setSelectedItemKey = useCallback(
+		(newSelectedKey?: string) => {
 			dispatch(
-				setActiveKey({
+				setSelectedKey({
 					side,
-					activeKey: newActiveKey,
+					selectedKey: newSelectedKey,
 				})
 			);
 		},
 		[dispatch, side]
 	);
 
-	// On first open, set first item active, if nothing active.
-	// The settings handle never becomes active — tapping it opens the
+	// On first open, select the first item, if none is selected.
+	// The settings handle never becomes selected — tapping it opens the
 	// drawer-control modal instead of drawer content.
 	useEffect(() => {
-		if (showContent && !activeItemKey && itemKeys.length) {
+		if (showContent && !selectedItemKey && itemKeys.length) {
 			const firstContentItemKey = itemKeys.find((key) => key !== SETTINGS_HANDLE_KEY);
 			if (firstContentItemKey) {
-				setActiveItemKey(firstContentItemKey);
+				setSelectedItemKey(firstContentItemKey);
 			}
 		}
 	}, [
-		setActiveItemKey,
+		setSelectedItemKey,
 		showContent,
-		activeItemKey,
+		selectedItemKey,
 		itemKeys,
 	]);
 
-	// On no items, close drawer and set active item undefined.
+	// On no items, close drawer and set the selected item undefined.
 	useEffect(() => {
 		if (!itemKeys.length) {
 			expand(false);
-			setActiveItemKey(undefined);
+			setSelectedItemKey(undefined);
 		}
 	}, [
-		setActiveItemKey,
+		setSelectedItemKey,
 		itemKeys.length,
 		expand,
 	]);
@@ -119,20 +119,20 @@ const Drawer: FC<DrawerProps> = ({
 	const drawerContextValue = useMemo(
 		() => ({
 			side,
-			activeItemKey,
+			selectedItemKey,
 			width: drawerWidth,
 			height,
 			getIsFullyCollapsed,
-			setActiveItemKey,
+			setSelectedItemKey,
 			expand,
 		}),
 		[
 			side,
-			activeItemKey,
+			selectedItemKey,
 			drawerWidth,
 			height,
 			getIsFullyCollapsed,
-			setActiveItemKey,
+			setSelectedItemKey,
 			expand,
 		]
 	);
@@ -149,7 +149,7 @@ const Drawer: FC<DrawerProps> = ({
 						getIsFullyCollapsed={getIsFullyCollapsed}
 					/>
 
-					{activeItemKey && showContent && <DrawerContent />}
+					{selectedItemKey && showContent && <DrawerContent />}
 				</Animated.View>
 			</View>
 		</DrawerContext.Provider>

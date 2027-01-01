@@ -105,10 +105,10 @@ export const TrackingDrawerIcon: FC<{
 	const destructiveColor = useDestructiveColor();
 	const isActive = useAppSelector(selectIsActive);
 	const isRecording = useAppSelector(selectIsRecording);
-	const isHandleActive = useAppSelector(
+	const isHandleSelected = useAppSelector(
 		(state) =>
-			state.drawers.activeKeyLeft === 'tracking' ||
-			state.drawers.activeKeyRight === 'tracking'
+			state.drawers.selectedKeyLeft === 'tracking' ||
+			state.drawers.selectedKeyRight === 'tracking'
 	);
 
 	const iconName = isActive || isRecording ? 'gps-fixed' : 'gps-not-fixed';
@@ -116,7 +116,7 @@ export const TrackingDrawerIcon: FC<{
 	// handle so the dot stays visible against the dark background.
 	// Otherwise the handle's own color (dark in dark mode for unselected
 	// handles).
-	const recordingRed = theme.dark && isHandleActive ? theme.colors.error : destructiveColor;
+	const recordingRed = theme.dark && isHandleSelected ? theme.colors.error : destructiveColor;
 	const iconColor = isRecording && !isEdge ? recordingRed : color;
 
 	return (
