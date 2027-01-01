@@ -68,6 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - Recording: continuing right after a pause no longer stops the recording in the
   background. The rest of the track was missing then.
+- Dashboard: after an update from 0.5.1, the widget for recording statistics is
+  replaced by the new widget for the same value. It just disappeared.
 - Route planning: stopping it no longer deletes the route's line when only the
   first two waypoints are at the same spot.
 - Battery: the app no longer wakes up with every refresh of the screen while it
