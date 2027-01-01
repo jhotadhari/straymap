@@ -13,6 +13,15 @@ import { featureRegistry } from '../../FeatureRegistry';
 import { useAppDispatch } from '../../../store/hooks';
 import { addUiItemKey } from '../slice';
 
+/**
+ * Settings pages are grouped for the dividers by their priority: a divider sits
+ * wherever the block changes. The size of a block is what decides which pages
+ * end up together, so it is also what `AppFeature.settingsPages` documents.
+ */
+export const DIVIDER_BLOCK_SIZE = 500;
+
+const dividerBlock = (priority?: number) => Math.floor((priority ?? 0) / DIVIDER_BLOCK_SIZE);
+
 const Settings: FC<{ style?: ViewStyle }> = ({ style }) => {
 	const { t } = useTranslation();
 
@@ -25,8 +34,7 @@ const Settings: FC<{ style?: ViewStyle }> = ({ style }) => {
 			{settingsPages.map((item, index) => {
 				const prependDivider =
 					index > 0 &&
-					Math.floor((item?.priority ?? 0) / 500) >
-						Math.floor((settingsPages[index - 1]?.priority ?? 0) / 500);
+					dividerBlock(item?.priority) > dividerBlock(settingsPages[index - 1]?.priority);
 
 				return (
 					<Fragment key={index}>
