@@ -11,6 +11,7 @@ import {
 	ViewStyle,
 	TextStyle,
 	StyleProp,
+	AccessibilityState,
 } from 'react-native';
 
 /**
@@ -28,6 +29,8 @@ const MenuItem = ({
 	iconColor,
 	textStyle,
 	active,
+	accessibilityLabel,
+	accessibilityState,
 }: {
 	onPress?: () => void;
 	leadingIcon?: string | ((props: { color: string; style: ListStyle }) => ReactNode);
@@ -38,6 +41,9 @@ const MenuItem = ({
 	textStyle?: null | TextStyle;
 	title?: ReactNode;
 	active?: boolean;
+	/** For items without a text, such as color swatches. */
+	accessibilityLabel?: string;
+	accessibilityState?: AccessibilityState;
 }) => {
 	const theme = useTheme();
 
@@ -83,6 +89,8 @@ const MenuItem = ({
 		<TouchableHighlight
 			underlayColor={theme.colors.elevation.level3}
 			onPress={onPress}
+			accessibilityLabel={accessibilityLabel}
+			accessibilityState={accessibilityState}
 		>
 			<View style={styleInner}>
 				{IconComponent && (

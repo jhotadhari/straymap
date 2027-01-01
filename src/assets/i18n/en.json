@@ -96,6 +96,21 @@
 		"empty": "Pattern cannot be empty"
 	},
 	"a11y": {
-		"back": "Back"
+		"back": "Back",
+		"chooseDate": "Choose date",
+		"showX": "Show \"%s\"",
+		"hideX": "Hide \"%s\"",
+		"color": {
+			"red": "Red",
+			"orange": "Orange",
+			"yellow": "Yellow",
+			"lightGreen": "Light green",
+			"green": "Green",
+			"turquoise": "Turquoise",
+			"cyan": "Cyan",
+			"blue": "Blue",
+			"violet": "Violet",
+			"pink": "Pink"
+		}
 	}
 }

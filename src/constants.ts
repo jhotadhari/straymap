@@ -54,6 +54,22 @@ export const PALETTE_COLORS: PaletteColor[] = [
 ];
 
 /**
+ * The names of `PALETTE_COLORS` for screen readers, as translation keys.
+ */
+export const PALETTE_COLOR_NAME_KEYS: { [bg: string]: string } = {
+	'#F50000': 'a11y.color.red',
+	'#F5B800': 'a11y.color.orange',
+	'#FFF71A': 'a11y.color.yellow',
+	'#7AF500': 'a11y.color.lightGreen',
+	'#00F53D': 'a11y.color.green',
+	'#00F5B8': 'a11y.color.turquoise',
+	'#00F5F5': 'a11y.color.cyan',
+	'#003DF5': 'a11y.color.blue',
+	'#7A00F5': 'a11y.color.violet',
+	'#F500B8': 'a11y.color.pink',
+};
+
+/**
  * The app's single "recorded line" red — the default colour of the
  * system 'recorded' tag and of every recording indicator (GNSS direction
  * marker, etc.) so all recording reds match.
