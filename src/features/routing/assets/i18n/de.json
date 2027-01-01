@@ -56,5 +56,9 @@
 	"linkBrouterCommunityProfiles": "Community-Profile (Fahrrad & Wandern)",
 	"customProfile": "Benutzerdefiniertes Profil",
 	"setLineWidth": "Linienbreite festlegen",
-	"lineWidthDefaultSuffix": "(Standard)"
+	"lineWidthDefaultSuffix": "(Standard)",
+	"a11y": {
+		"routeActions": "Routenaktionen",
+		"editRoute": "Route bearbeiten"
+	}
 }

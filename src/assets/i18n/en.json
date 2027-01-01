@@ -94,5 +94,8 @@
 		"emptyGroup": "Empty capture group",
 		"expensive": "This pattern may cause slow performance",
 		"empty": "Pattern cannot be empty"
+	},
+	"a11y": {
+		"back": "Back"
 	}
 }

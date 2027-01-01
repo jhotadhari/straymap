@@ -44,5 +44,9 @@
 		"drawers": "Drawers",
 		"maps": "Maps",
 		"location": "Location"
+	},
+	"a11y": {
+		"back": "Back",
+		"menu": "Menu"
 	}
 }

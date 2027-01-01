@@ -94,5 +94,8 @@
 		"emptyGroup": "Leere Capture-Group",
 		"expensive": "Dieses Muster kann die Leistung beeinträchtigen",
 		"empty": "Muster darf nicht leer sein"
+	},
+	"a11y": {
+		"back": "Zurück"
 	}
 }

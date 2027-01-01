@@ -21,11 +21,13 @@ import { selectItemsCount } from '../../dashboard/selectors';
 
 const TopAppBarMenu: FC<{ handleMenuPress?: () => void }> = ({ handleMenuPress }) => {
 	const theme = useTheme();
+	const { t } = useTranslation();
 	return (
 		<TouchableHighlight
 			style={styles.button}
 			underlayColor={theme.colors.elevation.level3}
 			onPress={handleMenuPress}
+			accessibilityLabel={handleMenuPress ? t('ui.a11y.menu') : undefined}
 		>
 			<View>
 				<Icon
@@ -111,6 +113,7 @@ const TopAppBar: FC = () => {
 								style={styles.button}
 								underlayColor={theme.colors.elevation.level3}
 								onPress={backAction}
+								accessibilityLabel={t('ui.a11y.back')}
 							>
 								<Icon
 									source="arrow-left"

@@ -56,5 +56,9 @@
 	"linkBrouterCommunityProfiles": "Perfis da comunidade (bicicleta e caminhada)",
 	"customProfile": "Perfil personalizado",
 	"setLineWidth": "Definir largura da linha",
-	"lineWidthDefaultSuffix": "(padrão)"
+	"lineWidthDefaultSuffix": "(padrão)",
+	"a11y": {
+		"routeActions": "Ações da rota",
+		"editRoute": "Editar rota"
+	}
 }

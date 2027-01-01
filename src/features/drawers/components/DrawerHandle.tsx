@@ -6,6 +6,7 @@ import { StyleSheet, View, ViewProps } from 'react-native';
 import { Button, Icon, useTheme } from 'react-native-paper';
 import { ComposedGesture, GestureDetector, GestureType } from 'react-native-gesture-handler';
 import { get } from 'lodash-es';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Internal dependencies
@@ -28,6 +29,7 @@ const DrawerHandle = ({
 	style?: ViewProps['style'];
 }) => {
 	const theme = useTheme();
+	const { t } = useTranslation();
 
 	const { side, activeItemKey } = useContext(DrawerContext);
 
@@ -49,6 +51,8 @@ const DrawerHandle = ({
 	}, [drawerItem]);
 
 	const isActive = itemKey && itemKey === activeItemKey;
+
+	const panelLabel = drawerItem?.label;
 
 	// Dark lines with a light edge, visible in front of light maps and dark space.
 	const lineColor = theme.dark ? theme.colors.background : theme.colors.onBackground;
@@ -145,6 +149,7 @@ const DrawerHandle = ({
 					{...{
 						...(onPress && { onPress }),
 					}}
+					accessibilityLabel={panelLabel ? t(panelLabel) : undefined}
 				>
 					<ContrastIcon
 						renderIcon={renderIcon}
@@ -162,6 +167,8 @@ const DrawerHandle = ({
 		edgeColor,
 		styleHandle,
 		onPress,
+		panelLabel,
+		t,
 	]);
 
 	return (

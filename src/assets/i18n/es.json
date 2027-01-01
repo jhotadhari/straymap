@@ -94,5 +94,8 @@
 		"emptyGroup": "Grupo de captura vacío",
 		"expensive": "Este patrón puede causar rendimiento lento",
 		"empty": "El patrón no puede estar vacío"
+	},
+	"a11y": {
+		"back": "Atrás"
 	}
 }

@@ -26,6 +26,7 @@ import Animated, {
 	useSharedValue,
 	withTiming,
 } from 'react-native-reanimated';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Internal dependencies
@@ -94,6 +95,7 @@ const ModalWrapper: FC<{
 	const windowH = screenH - insets.top - insets.bottom;
 
 	const theme = useTheme();
+	const { t } = useTranslation();
 	const context = useContext(AppContext);
 
 	// Track the keyboard's top edge from `endCoordinates.screenY` — this is
@@ -271,6 +273,7 @@ const ModalWrapper: FC<{
 											style={styleBackButton}
 											onPress={handleDismiss}
 											disabled={dismissDisabled}
+											accessibilityLabel={t('a11y.back')}
 										>
 											<Icon
 												source="arrow-left"
