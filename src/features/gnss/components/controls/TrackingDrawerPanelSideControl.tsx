@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
 	},
 	anchorStyle: {
 		alignSelf: 'flex-start',
-		marginLeft: 'auto',
+		marginStart: 'auto',
 	},
 });
 

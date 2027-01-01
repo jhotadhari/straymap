@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
 		borderWidth: 3,
 	},
 	componentWrapper: {
-		marginLeft: 10,
+		marginStart: 10,
 		marginTop: 10,
 	},
 });

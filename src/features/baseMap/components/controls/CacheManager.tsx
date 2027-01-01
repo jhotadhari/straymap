@@ -280,15 +280,15 @@ const CacheManager = () => {
 const styles = StyleSheet.create({
 	controls: {
 		marginBottom: 24,
-		paddingRight: 24,
+		paddingEnd: 24,
 		gap: 16,
 	},
 	cacheLabel: {
-		marginLeft: 16,
-		marginRight: -16,
+		marginStart: 16,
+		marginEnd: -16,
 	},
 	cacheHeader: {
-		paddingRight: 12,
+		paddingEnd: 12,
 	},
 	cacheRow: {
 		flexDirection: 'row',

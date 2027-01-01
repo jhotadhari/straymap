@@ -23,8 +23,8 @@ export const sharedStyles = StyleSheet.create({
 		alignItems: 'flex-start',
 	},
 	controlIcon: {
-		marginLeft: 7,
-		marginRight: -7,
+		marginStart: 7,
+		marginEnd: -7,
 		justifyContent: 'center',
 	},
 	modal: {

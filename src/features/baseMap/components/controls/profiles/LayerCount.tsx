@@ -68,7 +68,7 @@ const LayerCount = ({ profile }: { profile: MapsforgeProfile }) => {
 };
 
 const styles = StyleSheet.create({
-	content: { paddingLeft: 12, marginBottom: -10 },
+	content: { paddingStart: 12, marginBottom: -10 },
 	listItem: { maxWidth: '80%', marginBottom: 10 },
 });
 

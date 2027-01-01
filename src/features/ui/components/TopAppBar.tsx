@@ -163,8 +163,8 @@ const styles = StyleSheet.create({
 	zObove: { zIndex: 999 },
 	button: {
 		padding: 10,
-		marginLeft: 5,
-		marginRight: 5,
+		marginStart: 5,
+		marginEnd: 5,
 	},
 	menuFix: { right: 999 },
 	menuAbsolute: {

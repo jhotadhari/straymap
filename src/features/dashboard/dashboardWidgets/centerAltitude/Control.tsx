@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
 	blockquote: {
 		marginVertical: 10,
 		paddingVertical: 10,
-		marginLeft: 0,
+		marginStart: 0,
 	},
 });
 

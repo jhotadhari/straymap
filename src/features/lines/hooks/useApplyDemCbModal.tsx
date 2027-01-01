@@ -684,7 +684,7 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 	},
 	iconFix: {
-		marginLeft: 2,
+		marginStart: 2,
 	},
 	statsRow: {
 		marginTop: 2,

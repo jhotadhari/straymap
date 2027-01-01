@@ -85,14 +85,14 @@ const styles = StyleSheet.create({
 	row: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		paddingLeft: 15,
-		paddingRight: 15,
+		paddingStart: 15,
+		paddingEnd: 15,
 		paddingTop: 15,
 		paddingBottom: 15,
-		marginLeft: 8,
+		marginStart: 8,
 	},
 	iconWrapper: {
-		marginRight: 10,
+		marginEnd: 10,
 	},
 	content: {
 		flex: 1,
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
 	},
 	anchorStyle: {
 		alignSelf: 'flex-start',
-		marginLeft: 'auto',
+		marginStart: 'auto',
 	},
 });
 

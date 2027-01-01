@@ -691,7 +691,7 @@ const AddIcon: IconSource = () => {
 
 const styles = StyleSheet.create({
 	controlInfo: { gap: 16 },
-	themeLabelReverse: { marginRight: 10 },
+	themeLabelReverse: { marginEnd: 10 },
 	metaText: {
 		flexShrink: 1,
 		minWidth: 0,

@@ -27,8 +27,8 @@ export const sharedStyles = StyleSheet.create({
 	},
 	disabled: { opacity: OPACITY_DISABLED },
 	colorColumnLeft: {
-		marginLeft: 2,
-		marginRight: -16,
+		marginStart: 2,
+		marginEnd: -16,
 		paddingHorizontal: 8,
 		// Fixed total width so the inner bar can grow (under-center
 		// highlight) without resizing the column / shifting the row.

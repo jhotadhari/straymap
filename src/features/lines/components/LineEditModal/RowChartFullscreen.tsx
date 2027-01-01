@@ -118,7 +118,7 @@ const RowChartFullscreen: FC = () => {
 
 const styles = StyleSheet.create({
 	iconFix: {
-		marginRight: 2,
+		marginEnd: 2,
 	},
 });
 

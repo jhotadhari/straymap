@@ -98,7 +98,7 @@ const DraggableItem: FC<{
 					value={pattern.enabled}
 					onValueChange={onToggle}
 					style={[[styles.control,{
-						marginRight: 0,
+						marginEnd: 0,
 					}]]}
 				/>
 			</View>

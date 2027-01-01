@@ -27,7 +27,7 @@ export const localStyles = StyleSheet.create({
 	},
 	featureListItem: {
 		padding: 0, // overwrite ListItem innerStyle
-		marginLeft: 0, // // overwrite ListItem innerStyle
+		marginStart: 0, // // overwrite ListItem innerStyle
 		paddingVertical: 4,
 	},
 	tagSelectList: {
@@ -60,7 +60,7 @@ export const localStyles = StyleSheet.create({
 	},
 	unmatchedListItem: {
 		padding: 0,
-		marginLeft: 0,
+		marginStart: 0,
 		paddingVertical: 4,
 	},
 	buttonBar: {
