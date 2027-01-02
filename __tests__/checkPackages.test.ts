@@ -57,9 +57,61 @@ it.each(['file:.yalc/x', 'link:../x', 'portal:../x'])('stops for %s', (spec) => 
 	expect(find()).toEqual([expect.stringContaining(`${WRAPPER} in dependencies`)]);
 });
 
-it('stops for a local folder in devDependencies', () => {
-	write('package.json', { devDependencies: { other: 'file:../other' } });
-	expect(find()).toEqual([expect.stringContaining('other in devDependencies')]);
+it.each(['devDependencies', 'optionalDependencies', 'resolutions'])(
+	'stops for a local folder in %s',
+	(field) => {
+		write('package.json', { [field]: { other: 'file:../other' } });
+		expect(find()).toEqual([expect.stringContaining(`other in ${field}`)]);
+	}
+);
+
+it.each(['../x', './x.tgz', '/home/x', '~/x', 'git+file:///home/x'])(
+	'stops for %s of any package',
+	(spec) => {
+		write('package.json', { dependencies: { other: spec } });
+		expect(find()).toEqual([expect.stringContaining('other in dependencies')]);
+	}
+);
+
+it.each(['~1.2.0', 'github:user/other', 'user/other'])('accepts %s of another package', (spec) => {
+	write('package.json', { dependencies: { other: spec } });
+	expect(find()).toEqual([]);
+});
+
+it.each(['user/wrapper', 'github:user/wrapper', 'https://example.org/x.tgz', 'latest'])(
+	'takes only a version range for an own package, not %s',
+	(spec) => {
+		setUp('0.10.0', '^0.10.0', spec);
+		expect(find()).toEqual([expect.stringContaining('is not a version from npm')]);
+	}
+);
+
+it('stops for a local own package in resolutions', () => {
+	setUp('0.10.0', '^0.10.0');
+	const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+	write('package.json', { ...manifest, resolutions: { [`**/${WRAPPER}`]: '../wrapper' } });
+	expect(find()).toEqual([expect.stringContaining(`${WRAPPER} in resolutions`)]);
+});
+
+it('stops when yarn install was forgotten', () => {
+	setUp('0.10.0', '^0.10.0', '^0.11.0');
+	expect(find()).toEqual([
+		`${WRAPPER} 0.10.0 is installed, but package.json wants ^0.11.0. Run yarn install.`,
+	]);
+});
+
+it.each(['*', '>=0.10.0'])('accepts a pre-release for the open range %s', (range) => {
+	setUp('0.11.0-beta.1', range, '^0.11.0-beta.1');
+	expect(find()).toEqual([]);
+});
+
+it('stops for a second copy inside an own package', () => {
+	setUp('0.10.0', '^0.10.0');
+	install(`${EXT}/node_modules/${WRAPPER}`, '0.9.0');
+	expect(find()).toEqual([
+		expect.stringContaining(`has its own copy of ${WRAPPER} (0.9.0)`),
+		expect.stringContaining('but 0.9.0 is installed'),
+	]);
 });
 
 it.each([
@@ -85,4 +137,11 @@ it('stops for a missing peer, unless it is optional', () => {
 it('stops when an own package is not installed', () => {
 	write('package.json', { dependencies: { [WRAPPER]: '^0.10.0' } });
 	expect(find()).toEqual([`${WRAPPER} is not installed. Run yarn install.`]);
+});
+
+it('is checked before a release, after what is installed', () => {
+	const { preflight } = require('../release.config').default;
+	expect(preflight.typecheck).toBe(
+		'yarn check --integrity && yarn checkPackages && yarn typecheck'
+	);
 });

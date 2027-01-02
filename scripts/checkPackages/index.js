@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Stops a release when a package comes from a local folder, or when own packages
- * don't fit together. Yarn 1 only warns about the latter.
+ * are not installed as package.json says or don't fit together. Yarn 1 only warns
+ * about the latter.
  */
 const { findPackageProblems } = require('./check');
 

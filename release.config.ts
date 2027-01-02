@@ -22,8 +22,9 @@ export default {
 		preReleaseOffsets: { alpha: 0, beta: 33, rc: 66 },
 	},
 	preflight: {
-		// With the typecheck, which release-kit has no flag to skip.
-		typecheck: 'yarn checkPackages && yarn typecheck',
+		// With the typecheck, which release-kit has no flag to skip. The integrity check stops
+		// when node_modules is older than package.json or yarn.lock.
+		typecheck: 'yarn check --integrity && yarn checkPackages && yarn typecheck',
 		lint: false,
 		test: false,
 	},
