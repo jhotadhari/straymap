@@ -1,9 +1,9 @@
 /**
  * External dependencies
  */
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { BackHandler, Dimensions, StyleSheet, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 /**
  * Internal dependencies
@@ -12,9 +12,10 @@ import Drawer from '../components/Drawer';
 import useDrawerState from '../hooks/useDrawerState';
 import DrawerControlModal from '../components/controls/DrawerControlModal';
 import { AppContext } from '../../../Context';
-import { DRAWER_WIDTH } from '../constants';
+import { getDrawerWidthResponsive } from '../utils';
 import { useAppSelector } from '../../../store/hooks';
 import { selectUiItemKeys } from '../../ui/selectors';
+import { registerDrawerHandles } from '../../../lib/drawerHandles';
 
 const Drawers = () => {
 	const { drawerControlsRef, mapHeight } = useContext(AppContext);
@@ -22,9 +23,12 @@ const Drawers = () => {
 	const uiItemsKeys = useAppSelector(selectUiItemKeys);
 	const hidden = !!uiItemsKeys?.length;
 
-	const translationXLeft = useSharedValue(-DRAWER_WIDTH);
+	// Closed is exactly this far off the screen, see `getIsFullyCollapsed`.
+	const drawerWidth = useMemo(() => getDrawerWidthResponsive(Dimensions.get('window').width), []);
 
-	const translationXRight = useSharedValue(DRAWER_WIDTH);
+	const translationXLeft = useSharedValue(-drawerWidth);
+
+	const translationXRight = useSharedValue(drawerWidth);
 
 	const drawerStateLeft = useDrawerState({
 		side: 'left',
@@ -55,7 +59,7 @@ const Drawers = () => {
 	]);
 
 	useEffect(() => {
-		drawerControlsRef.current = {
+		const controls = {
 			left: {
 				translationX: translationXLeft,
 				getIsFullyCollapsed: drawerStateLeft.getIsFullyCollapsed,
@@ -67,6 +71,9 @@ const Drawers = () => {
 				expand: drawerStateRight.expand,
 			},
 		};
+		drawerControlsRef.current = controls;
+		// For code outside of React.
+		return registerDrawerHandles(controls);
 	}, [
 		drawerStateLeft,
 		drawerStateRight,

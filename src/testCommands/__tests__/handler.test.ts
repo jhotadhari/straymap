@@ -26,6 +26,9 @@ import {
 } from '../../features/view3d/selectors';
 import { saveToStorage } from '../../features/view3d/connectStorage';
 import gnssReducer, { setIsCenterActive } from '../../features/gnss/slice';
+import uiReducer from '../../features/ui/slice';
+import drawersReducer from '../../features/drawers/slice';
+import bottomDrawerReducer from '../../features/bottomDrawer/slice';
 
 const createStore = () =>
 	configureStore({
@@ -33,6 +36,9 @@ const createStore = () =>
 			view3d: view3dReducer,
 			baseMap: (state: { hgtDirPath?: string } = { hgtDirPath: '/dem' }) => state,
 			gnss: gnssReducer,
+			ui: uiReducer,
+			drawers: drawersReducer,
+			bottomDrawer: bottomDrawerReducer,
 		},
 	});
 
@@ -61,6 +67,14 @@ const setup = () => {
 		},
 		requestFrame: (callback) => frames.push(callback),
 		wait: async () => {},
+		now: () => 0,
+		getIsFetching: () => false,
+		setTimer: () => () => {},
+		getDrawer: () => null,
+		getIsDialogOpen: () => false,
+		getPageKeys: () => [],
+		getPanelKeys: () => [],
+		getTabKeys: () => [],
 	});
 	/** Runs one frame at the given time in ms. */
 	const frame = async (now: number) => {
@@ -148,8 +162,8 @@ describe('test commands', () => {
 	it('says when the map is not there', async () => {
 		const { handle, answers, getMap } = setup();
 		getMap.mockReturnValue(null);
-		await handle('straymaptest://state');
-		expect(answers[0]).toMatchObject({ ok: false });
+		await handle('straymaptest://jump?zoom=3');
+		expect(answers[0]).toMatchObject({ ok: false, error: 'the map is not there yet' });
 	});
 
 	it('plays a flight and reports frames and the longest gap', async () => {
@@ -327,6 +341,16 @@ describe('test commands', () => {
 				tilt: true,
 				rotation: true,
 				isSuspended: false,
+			},
+			ui: {
+				pages: [],
+				drawers: {
+					left: { selected: 'lines', isOpen: false },
+					right: { selected: 'maps', isOpen: false },
+					bottom: { selected: null, isOpen: false },
+				},
+				busy: [],
+				isDialogOpen: false,
 			},
 		});
 	});

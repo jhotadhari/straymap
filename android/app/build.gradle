@@ -132,6 +132,12 @@ android {
         getByName("test") {
             java.srcDirs += ["build/generated/source/codegen/java"]
         }
+        // The receiver for the test commands, see src/testCommands.
+        if (isTestCommandsBuild) {
+            getByName("main") {
+                java.srcDirs += ["src/testCommands/java"]
+            }
+        }
     }
 
     testOptions {

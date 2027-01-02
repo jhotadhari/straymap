@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Added to test builds only, see build.gradle. Without the category
-     BROWSABLE, so web pages can't send the commands. -->
+     BROWSABLE, so web pages can't send the commands. The receiver needs the
+     permission DUMP, which adb has and normal apps don't. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <activity
@@ -12,5 +13,13 @@
                 <data android:scheme="straymaptest" />
             </intent-filter>
         </activity>
+        <receiver
+            android:name=".TestCommandReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.jhotadhari.straymap.TEST_COMMAND" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

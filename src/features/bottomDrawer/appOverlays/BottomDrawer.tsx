@@ -18,6 +18,7 @@ import BottomDrawerHandle from '../components/BottomDrawerHandle';
 import BottomDrawerContent from '../components/BottomDrawerContent';
 import { AppContext } from '../../../Context';
 import { BOTTOM_DRAWER_CONTENT_HEIGHT } from '../constants';
+import { registerDrawerHandles } from '../../../lib/drawerHandles';
 
 const BottomDrawer: FC = () => {
 	const dispatch = useAppDispatch();
@@ -126,11 +127,14 @@ const BottomDrawer: FC = () => {
 
 	// Wire the imperative controls so other logic can open/close the drawer.
 	useEffect(() => {
-		bottomDrawerControlsRef.current = {
+		const controls = {
 			height,
 			getIsFullyCollapsed,
 			expand,
 		};
+		bottomDrawerControlsRef.current = controls;
+		// For code outside of React.
+		return registerDrawerHandles({ bottom: controls });
 	}, [
 		bottomDrawerControlsRef,
 		height,

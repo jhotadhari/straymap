@@ -25,8 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   whole world" still appears for them. Picking a source sets the layer's max
   zoom to the highest level the provider has (USGS 16, EOX 14, IGN and PNOA 19).
 - For developers: a test build (Gradle property `straymapTestCommands`) takes
-  commands from the computer, to move the camera and play camera flights. A
-  normal build doesn't contain this.
+  commands from the computer, to move the camera and play camera flights, open
+  pages and drawers, and read the app's state. A normal build doesn't contain
+  this.
 - 3D terrain: the map shows mountains and valleys. The heights can be drawn up
   to three times as high. Needs elevation files. Buildings are not shown in 3D
   then.
@@ -91,6 +92,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Side drawers on narrow screens: after the start the closed drawers counted as
+  open, so the first press on back did nothing and their handles were partly off
+  the screen.
 - Tags: the button in the dialog of a tag that lists its routes was always
   disabled. The tag "recorded" has a note like the other system tags.
 - Statistics of several routes: the average speed was too high when only some of
