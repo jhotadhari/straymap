@@ -261,9 +261,12 @@ nothing again, so whoever puts `before` back reports that instead.
   lines the user has put on the map.
 - Whether a drawer is open is not in the store: `src/lib/drawerHandles.ts` reaches it from outside of React.
 - `wait` needs the app in front: timers rest otherwise, and then its time limit does too.
-- `get` hides user info and query of URLs (`?***`), as own online maps often have a key there. **A key which is part
-  of a URL's path cannot be recognised** and is answered as it is. `NaN`, `Infinity`, functions and `undefined` are
-  answered as the texts `[NaN]`, `[Infinity]`, `[function]` and `[undefined]`.
+- `get` hides user info, query and fragment of URLs (`***@`, `?***`, `#***`), as own online maps often have a key
+  there. **These stay readable:** a key which is part of a URL's path, a password with a slash in it, a URL without a
+  scheme (or with one of more than 21 characters), a percent-encoded URL, and the rest of a query after a space or a
+  quote. `NaN`, `Infinity`, functions and `undefined` are answered as the texts `[NaN]`, `[Infinity]`, `[function]`
+  and `[undefined]`.
+- `state` answers with an error when the map doesn't answer within 5 seconds.
 - What `get` reads can be private (positions, lines, keys).
 
 A flight is answered twice, at its start and at its end. The end has `frames`, `longestGapMs` and `durationMs`: those
