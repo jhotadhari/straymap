@@ -70,7 +70,6 @@ const ResumeRecordingPrompt: FC = () => {
 			onDismiss={handleDiscard}
 			headerLabel={t('trackRecording.resumePromptTitle')}
 			hasBackButton={false}
-			innerStyle={styles.modal}
 		>
 			<Text>{t('trackRecording.resumePromptBody')}</Text>
 
@@ -94,9 +93,6 @@ const ResumeRecordingPrompt: FC = () => {
 };
 
 const styles = StyleSheet.create({
-	modal: {
-		paddingHorizontal: 16,
-	},
 	controls: {
 		flexDirection: 'row',
 		justifyContent: 'space-between',

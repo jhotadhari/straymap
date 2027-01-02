@@ -51,8 +51,8 @@ const SelectedLinesCountPrompt: FC = () => {
 		systemLineIds,
 	]);
 
-	const buttonPropsKeep = useButtonProps({ mode: 'outlined' });
-	const buttonPropsClear = useButtonProps({ mode: 'outlined' });
+	const buttonPropsKeep = useButtonProps({ mode: 'outlined', style: styles.button });
+	const buttonPropsClear = useButtonProps({ mode: 'outlined', style: styles.button });
 
 	const body = useMemo(
 		() => sprintf(t('lines.selectedLinesPromptBody'), selected.length),
@@ -68,7 +68,6 @@ const SelectedLinesCountPrompt: FC = () => {
 			onDismiss={handleKeep}
 			headerLabel={t('lines.selectedLinesPromptTitle')}
 			hasBackButton={false}
-			innerStyle={styles.modal}
 		>
 			<Text>{body}</Text>
 
@@ -92,14 +91,14 @@ const SelectedLinesCountPrompt: FC = () => {
 };
 
 const styles = StyleSheet.create({
-	modal: {
-		paddingHorizontal: 16,
-	},
+	// Each button on its own row, centered; never wider than the dialog.
 	controls: {
-		flexDirection: 'row',
-		justifyContent: 'space-between',
+		alignItems: 'center',
 		gap: 12,
 		marginTop: 16,
+	},
+	button: {
+		maxWidth: '100%',
 	},
 });
 
