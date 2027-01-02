@@ -41,6 +41,7 @@ const STILL_AFTER_MS = 300;
 
 /** How long `wait` waits when no timeout is given. */
 const WAIT_TIMEOUT_MS = 20000;
+const WAIT_TIMEOUT_MAX_MS = 600000;
 /** How many checks in a row have to find the app ready. */
 const WAIT_CHECKS = 2;
 
@@ -62,6 +63,8 @@ export interface CommandContext extends UiContext {
 	wait: (ms: number) => Promise<void>;
 	/** Time in ms, for the time limit of `wait`. */
 	now: () => number;
+	/** Calls back after that time. Returns how to cancel it. */
+	setTimer: (callback: () => void, ms: number) => () => void;
 }
 
 type Params = Record<string, string>;
@@ -168,7 +171,7 @@ const parseSet = (
 };
 
 export const createCommandHandler = (context: CommandContext) => {
-	const { getMap, store, log, requestFrame, wait, now } = context;
+	const { getMap, store, log, requestFrame, wait, now, setTimer } = context;
 	const { readUi, open, close } = createUiCommands(context);
 	let count = 0;
 	/** Ends the running flight. Null when there is none. */
@@ -283,34 +286,48 @@ export const createCommandHandler = (context: CommandContext) => {
 		};
 	};
 
+	/** What the promise gives, or null when that takes longer. */
+	const within = <T>(ms: number, promise: Promise<T>) =>
+		new Promise<T | null>((resolve, reject) => {
+			const cancel = setTimer(() => resolve(null), ms);
+			promise.then(resolve, reject).finally(cancel);
+		});
+
+	const checkStill = async () => {
+		const map = getMap();
+		if (!map) {
+			await wait(STILL_AFTER_MS);
+			return false;
+		}
+		// A map which is just being made is not still.
+		return readPosition(map).then(
+			(position) => position.isStill,
+			() => false
+		);
+	};
+
 	/** Waits until no task runs and the map stands still. */
 	const waitUntilReady = async (params: Params, answer: Answer) => {
 		const timeout = 'timeout' in params ? toNumber(params, 'timeout') : WAIT_TIMEOUT_MS;
-		if (timeout <= 0) {
-			throw new Error('timeout has to be above 0');
+		if (timeout <= 0 || timeout > WAIT_TIMEOUT_MAX_MS) {
+			throw new Error(`timeout has to be above 0 and at most ${WAIT_TIMEOUT_MAX_MS}`);
 		}
 		const start = now();
 		let passed = 0;
+		let isStill = false;
 		for (;;) {
-			const map = getMap();
-			let isStill = false;
-			if (map) {
-				// A map which is just being made is not still.
-				isStill = await readPosition(map).then(
-					(position) => position.isStill,
-					() => false
-				);
-			} else {
-				await wait(STILL_AFTER_MS);
-			}
+			// A check which hangs must not hold back the answer.
+			const remaining = timeout - (now() - start);
+			const checked = await within(remaining, checkStill());
+			isStill = checked ?? isStill;
 			const busy = store.getState().ui.busyKeys;
-			passed = isStill && !busy.length ? passed + 1 : 0;
+			passed = checked && !busy.length ? passed + 1 : 0;
 			const waitedMs = Math.round(now() - start);
 			if (passed >= WAIT_CHECKS) {
 				answer({ ok: true, waitedMs });
 				return;
 			}
-			if (waitedMs >= timeout) {
+			if (null === checked || waitedMs >= timeout) {
 				answer({ ok: false, error: 'not ready in time', busy, isStill });
 				return;
 			}

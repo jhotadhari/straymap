@@ -99,6 +99,8 @@ const setup = ({ baseMap = {} }: { baseMap?: object } = {}) => {
 	const wait = jest.fn(async (ms: number) => {
 		time += ms;
 	});
+	/** Timers of the time limit, which a test can let run out. */
+	const timers = new Set<() => void>();
 	const handle = createCommandHandler({
 		getMap,
 		store: store as any,
@@ -109,6 +111,10 @@ const setup = ({ baseMap = {} }: { baseMap?: object } = {}) => {
 		requestFrame: () => {},
 		wait,
 		now: () => time,
+		setTimer: (callback) => {
+			timers.add(callback);
+			return () => timers.delete(callback);
+		},
 		getDrawer: getDrawerHandle,
 		getIsDialogOpen,
 		getPageKeys: () => PAGES,
@@ -132,6 +138,10 @@ const setup = ({ baseMap = {} }: { baseMap?: object } = {}) => {
 		run,
 		wait,
 		getMap,
+		map,
+		timers,
+		handle,
+		answers,
 		setMoving: (value: boolean) => (isMoving = value),
 	};
 };
@@ -254,6 +264,39 @@ describe('wait', () => {
 		const { run, getMap } = setup();
 		getMap.mockReturnValue(null);
 		expect(await run('wait?timeout=600')).toMatchObject({ ok: false, isStill: false });
+	});
+
+	it('answers in time also when the map never does', async () => {
+		const { handle, answers, map, timers } = setup();
+		map.getPosition.mockReturnValue(new Promise<never>(() => {}));
+		const done = handle('straymaptest://wait?n=1');
+		expect(answers).toEqual([]);
+		timers.forEach((runOut) => runOut());
+		await done;
+		expect(answers).toEqual([expect.objectContaining({ n: 1, ok: false, isStill: false })]);
+	});
+
+	it('ends both of two waits at once', async () => {
+		const { handle, answers, timers } = setup();
+		await Promise.all([
+			handle('straymaptest://wait?n=1'),
+			handle('straymaptest://wait?n=2'),
+		]);
+		expect(answers.map(({ n, ok }) => [n, ok]).sort()).toEqual([
+			[1, true],
+			[2, true],
+		]);
+		// No timer is left over.
+		expect(timers.size).toBe(0);
+	});
+
+	it('takes a time limit of 10 minutes at most', async () => {
+		const { run } = setup();
+		expect((await run('wait?timeout=600000')).ok).toBe(true);
+		expect(await run('wait?timeout=600001')).toMatchObject({
+			ok: false,
+			error: expect.stringContaining('600000'),
+		});
 	});
 
 	it.each([

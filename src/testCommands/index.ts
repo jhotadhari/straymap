@@ -41,6 +41,10 @@ const handleLink = createCommandHandler({
 	requestFrame: (callback) => requestAnimationFrame(callback),
 	wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 	now: () => Date.now(),
+	setTimer: (callback, ms) => {
+		const timer = setTimeout(callback, ms);
+		return () => clearTimeout(timer);
+	},
 	getDrawer: getDrawerHandle,
 	getIsDialogOpen,
 	getPageKeys: () => featureRegistry.getUiItems().map(({ key }) => key),
