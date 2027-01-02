@@ -97,6 +97,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   longer flickers while the map follows you.
 - Route planning: the busy indicator no longer stays on when route planning is
   stopped or a waypoint is removed while the route is being calculated.
+- Texts: the help about opening a route in route planning no longer promises
+  turn-by-turn navigation, which the app doesn't have.
 - Tags: the button in the dialog of a tag that lists its routes was always
   disabled. The tag "recorded" has a note like the other system tags.
 - Statistics of several routes: the average speed was too high when only some of

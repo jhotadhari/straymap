@@ -1,6 +1,6 @@
 # Routing feature
 
-Turn-by-turn routing powered by `react-native-brouter` (offline routing engine).
+Route planning powered by `react-native-brouter` (offline routing engine).
 Users create a route, place waypoints on the map, and the brouter engine
 computes path segments between consecutive waypoints. The resulting line
 geometry is stored in the `lines` table and linked to the route via `line_id`.

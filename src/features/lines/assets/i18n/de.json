@@ -101,7 +101,7 @@
 	"hintName": "Gib der Route einen aussagekräftigen Namen, um sie später leichter wiederzuerkennen. Der Name wird in der Routenliste und auf der Karte angezeigt.",
 	"hintCustomDate": "Setze ein eigenes Datum für diese Route. Leer lassen, um das Erstellungsdatum zu verwenden. Nützlich, um das tatsächliche Datum einer Fahrt oder Wanderung festzuhalten.",
 	"clearCustomDate": "Löschen",
-	"hintRouting": "Verwende diese Route für die Navigation. Die Geometrie der Route wird in die Routing-Engine geladen und die Karte schwenkt zu ihrer Mitte.",
+	"hintRouting": "Öffnet diese Route in der Routenplanung. Die Karte zeigt dann die ganze Route.",
 	"hintStats": "Zeigt aggregierte Statistiken für diese Route an, einschließlich Länge, Höhengewinn und -verlust sowie minimale und maximale Höhe.",
 	"hintExport": "Exportiere diese Route als Datei im GPX-, KML- oder GeoJSON-Format. Die Dateien werden im Straymap-Exportverzeichnis gespeichert.",
 	"hintToggleOnMap": "Zeigt diese Route auf der Karte an oder blendet sie aus. Ausgeblendete Routen bleiben in deiner Bibliothek, werden aber nicht auf der Karte gezeichnet — so bleibt die Karte übersichtlich, während du mit anderen Routen arbeitest.",
