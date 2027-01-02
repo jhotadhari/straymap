@@ -96,7 +96,7 @@ it('stops for a local own package in resolutions', () => {
 it('stops when yarn install was forgotten', () => {
 	setUp('0.10.0', '^0.10.0', '^0.11.0');
 	expect(find()).toEqual([
-		`${WRAPPER} 0.10.0 is installed, but package.json wants ^0.11.0. Run yarn install.`,
+		`${WRAPPER} 0.10.0 is installed, but package.json wants ^0.11.0. Run yarn install --check-files.`,
 	]);
 });
 
@@ -136,10 +136,14 @@ it('stops for a missing peer, unless it is optional', () => {
 
 it('stops when an own package is not installed', () => {
 	write('package.json', { dependencies: { [WRAPPER]: '^0.10.0' } });
-	expect(find()).toEqual([`${WRAPPER} is not installed. Run yarn install.`]);
+	expect(find()).toEqual([`${WRAPPER} is not installed. Run yarn install --check-files.`]);
 });
 
 it('is checked before a release, after what is installed', () => {
+	// It refuses to load while test commands are switched on for this computer.
+	jest.doMock('../scripts/checkTestCommands/property', () => ({
+		findTestCommandsProperty: () => undefined,
+	}));
 	const { preflight } = require('../release.config').default;
 	expect(preflight.typecheck).toBe(
 		'yarn check --integrity && yarn checkPackages && yarn typecheck'

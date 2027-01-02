@@ -74,12 +74,12 @@ const findPackageProblems = ({ root = path.resolve(__dirname, '../..') } = {}) =
 	wanted.forEach((range, name) => {
 		const pkg = read(folder(name));
 		if (!pkg) {
-			problems.push(`${name} is not installed. Run yarn install.`);
+			problems.push(`${name} is not installed. Run yarn install --check-files.`);
 			return;
 		}
 		if (semver.validRange(range) && !fits(pkg.version, range)) {
 			problems.push(
-				`${name} ${pkg.version} is installed, but package.json wants ${range}. Run yarn install.`
+				`${name} ${pkg.version} is installed, but package.json wants ${range}. Run yarn install --check-files.`
 			);
 		}
 
