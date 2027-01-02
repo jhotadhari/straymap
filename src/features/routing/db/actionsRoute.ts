@@ -10,6 +10,7 @@ import { dbConnection } from '../../dbLoader/DBConnection';
 import { routesTable, routingPointsTable } from './schema/schema';
 import { withDbErrorHandling, withDbTransaction } from '../../dbLoader/utils';
 import { RoutingProfile } from '../types';
+import { execDeleteLines } from '../../lines/db/actionsLine';
 
 export const createRoutes = withDbErrorHandling(
 	'routing/actionsRoute.createRoutes',
@@ -76,18 +77,18 @@ export const updateRoute = withDbErrorHandling(
 	}
 );
 
-export const deleteRoute = withDbErrorHandling(
-	'routing/actionsRoute.deleteRoute',
-	async (id?: number | false) => {
-		if (id && dbConnection?.drizzle) {
-			await withDbTransaction(async (exec) => {
-				await exec(
-					dbConnection
-						.drizzle!.delete(routingPointsTable)
-						.where(eq(routingPointsTable.route_id, id))
-				);
-				await exec(dbConnection.drizzle!.delete(routesTable).where(eq(routesTable.id, id)));
-			});
+/** Deletes the route, its waypoints and its line, all or nothing. */
+export const deleteRouteAndLine = withDbErrorHandling(
+	'routing/actionsRoute.deleteRouteAndLine',
+	async (id: number, lineId?: number | null) => {
+		const db = dbConnection?.drizzle;
+		if (!id || !db) {
+			return;
 		}
+		await withDbTransaction(async (exec) => {
+			await exec(db.delete(routingPointsTable).where(eq(routingPointsTable.route_id, id)));
+			await exec(db.delete(routesTable).where(eq(routesTable.id, id)));
+			lineId && (await execDeleteLines(exec, [lineId]));
+		});
 	}
 );

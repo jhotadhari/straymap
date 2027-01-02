@@ -68,7 +68,7 @@ type DrizzleQuery = {
 		params: unknown[];
 	};
 };
-type ExecFn = (query: DrizzleQuery) => Promise<QueryResult>;
+export type ExecFn = (query: DrizzleQuery) => Promise<QueryResult>;
 
 /**
  * Thin wrapper around op-sqlite's native transaction API (which is genuinely

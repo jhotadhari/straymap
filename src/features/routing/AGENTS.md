@@ -298,6 +298,9 @@ switching the database) keep the route.
 `delete` is the only path which deletes a route, and only when the user chose
 it. Never delete routes automatically otherwise.
 
+Route, waypoints and line are deleted in one transaction
+(`deleteRouteAndLine`).
+
 `delete` passes `skipLineCleanup` to `setIsRouting`, so the background cleanup
 of that thunk doesn't work on the same line. What refers to the deleted line is
 dropped by `cleanupDeletedLines` (`lines/utils`), as for other line deletions.

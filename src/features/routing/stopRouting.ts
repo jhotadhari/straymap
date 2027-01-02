@@ -4,10 +4,9 @@
 import type { AppThunk } from '../../store/store';
 import { dbConnection } from '../dbLoader/DBConnection';
 import { cleanupDeletedLines } from '../lines/utils/cleanupDeletedLines';
-import { deleteLines } from '../lines/db/actionsLine';
 import { cancelLineGeomQueries, cancelLinesQueries } from '../lines/db/queryFns';
 import { setLineSelected } from '../lines/slice';
-import { deleteRoute } from './db/actionsRoute';
+import { deleteRouteAndLine } from './db/actionsRoute';
 import { fetchRoutes } from './db/fetch';
 import { routesAwaitingLine, withRouteLock } from './routeLock';
 import { selectIsRouting, selectRoutingLineId } from './selectors';
@@ -38,8 +37,7 @@ const deleteRouteWithLine =
 				await queryClient.cancelQueries({ queryKey: ['routeForLine', id] });
 				dispatch(setLineSelected(id, false));
 			}
-			await deleteRoute(routeId);
-			id && (await deleteLines([id]));
+			await deleteRouteAndLine(routeId, id);
 			return id;
 		});
 		await queryClient.invalidateQueries({ queryKey: ['route', routeId] });
