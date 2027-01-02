@@ -3,6 +3,13 @@
  * nothing else.
  *
  * 	adb shell "am start -a android.intent.action.VIEW -d 'straymaptest://state?n=1'"
+ *
+ * Without pausing the app, through TestCommandReceiver, which emits the same
+ * event as a link:
+ *
+ * 	adb shell "am broadcast -a com.jhotadhari.straymap.TEST_COMMAND \
+ * 		-p com.jhotadhari.straymap --es url 'straymaptest://state?n=1'"
+ *
  * 	adb logcat -s ReactNativeJS | grep STRAYMAP-TEST
  */
 
@@ -17,6 +24,9 @@ import { Linking } from 'react-native';
 import { store } from '../store/store';
 import { altitudeService } from '../lib/AltitudeService';
 import { setVersionSuffix } from '../lib/buildInfo';
+import { getDrawerHandle } from '../lib/drawerHandles';
+import { featureRegistry } from '../features/FeatureRegistry';
+import { selectItemKeys as selectTabKeys } from '../features/bottomDrawer/selectors';
 import { createCommandHandler } from './handler';
 
 // As the Android version name has it, see build.gradle.
@@ -29,6 +39,11 @@ const handleLink = createCommandHandler({
 	log: (line) => console.log(line),
 	requestFrame: (callback) => requestAnimationFrame(callback),
 	wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+	now: () => Date.now(),
+	getDrawer: getDrawerHandle,
+	getPageKeys: () => featureRegistry.getUiItems().map(({ key }) => key),
+	getPanelKeys: () => Object.keys(featureRegistry.getDrawerPanels()),
+	getTabKeys: selectTabKeys,
 });
 
 Linking.addEventListener('url', ({ url }) => handleLink(url));

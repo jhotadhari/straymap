@@ -1,0 +1,231 @@
+/**
+ * The commands `open` and `close`, and `ui` of the answers: which pages and
+ * drawers are open.
+ */
+
+/**
+ * Internal dependencies
+ */
+import type { AppStore, RootState } from '../store/store';
+import type { DrawerHandle, DrawerHandleSide } from '../lib/drawerHandles';
+import { setUiItemKeys } from '../features/ui/slice';
+import { setSelectedKey } from '../features/drawers/slice';
+import { SETTINGS_HANDLE_KEY } from '../features/drawers/constants';
+import { setActiveKey } from '../features/bottomDrawer/slice';
+
+/** Time for React to show a changed stack of pages. */
+const PAGE_SETTLE_MS = 300;
+/** How often and how long to look whether a drawer has moved. */
+const DRAWER_SETTLE_MS = 100;
+const DRAWER_SETTLE_CHECKS = 10;
+
+const SIDES: DrawerHandleSide[] = [
+	'left',
+	'right',
+	'bottom',
+];
+
+export interface UiContext {
+	store: Pick<AppStore, 'getState' | 'dispatch'>;
+	wait: (ms: number) => Promise<void>;
+	getDrawer: (side: DrawerHandleSide) => DrawerHandle | null;
+	/** Keys of all registered pages. */
+	getPageKeys: () => string[];
+	/** Keys of all registered panels of the side drawers. */
+	getPanelKeys: () => string[];
+	/** Keys of the tabs which the bottom drawer has now. */
+	getTabKeys: (state: RootState) => string[];
+}
+
+type Params = Record<string, string>;
+type Answer = (data: object) => void;
+
+/**
+ * Pages which commands don't open, and why.
+ */
+const NOT_OPENED: Record<string, string> = {
+	chartFullscreen: 'it shows the chart of a line, which is picked in the app first',
+	import: 'leaving it stops a running import, and commands cannot tell whether one runs',
+};
+
+/** Pages which commands don't leave either. */
+const NOT_LEFT: Record<string, string> = {
+	import: NOT_OPENED.import!,
+};
+
+/**
+ * The page "maps" saves when it is left. Without changes that writes the
+ * settings as they are, with changes it would save what the user edits.
+ */
+const hasUnsavedMapEdits = ({ baseMap }: RootState) =>
+	[
+		baseMap.layersTemp,
+		baseMap.layerTemp,
+		baseMap.mapsforgeProfilesTemp,
+		baseMap.mapsforgeProfileTemp,
+	].some((value) => undefined !== value && null !== value);
+
+const oneOf = (keys: string[]) => (keys.length ? `one of ${keys.join(', ')}` : 'nothing yet');
+
+export const createUiCommands = ({
+	store,
+	wait,
+	getDrawer,
+	getPageKeys,
+	getPanelKeys,
+	getTabKeys,
+}: UiContext) => {
+	const readDrawer = (side: DrawerHandleSide, selected?: string) => {
+		const handle = getDrawer(side);
+		return {
+			selected: selected ?? null,
+			isOpen: !!handle && !handle.getIsFullyCollapsed(),
+		};
+	};
+
+	const readUi = () => {
+		const { ui, drawers, bottomDrawer } = store.getState();
+		return {
+			pages: ui.uiItemKeys,
+			drawers: {
+				left: readDrawer('left', drawers.selectedKeyLeft),
+				right: readDrawer('right', drawers.selectedKeyRight),
+				bottom: readDrawer('bottom', bottomDrawer.activeKey),
+			},
+			busy: ui.busyKeys,
+		};
+	};
+
+	/** Throws when the stack of pages must not change like this. */
+	const checkPages = (next: string[]) => {
+		const state = store.getState();
+		const current = state.ui.uiItemKeys;
+		const left = current.filter((key) => !next.includes(key));
+		const entered = next.filter((key) => !current.includes(key));
+		left.forEach((key) => {
+			if (Object.prototype.hasOwnProperty.call(NOT_LEFT, key)) {
+				throw new Error(`commands don't leave the page ${key}: ${NOT_LEFT[key]}`);
+			}
+		});
+		if ([...left, ...entered].includes('maps') && hasUnsavedMapEdits(state)) {
+			throw new Error('the page maps has unsaved changes, which leaving it would save');
+		}
+	};
+
+	const setPages = async (next: string[]) => {
+		const current = store.getState().ui.uiItemKeys;
+		if (current.length === next.length && current.every((key, i) => key === next[i])) {
+			return;
+		}
+		store.dispatch(setUiItemKeys(next));
+		await wait(PAGE_SETTLE_MS);
+	};
+
+	const requireDrawer = (side: DrawerHandleSide) => {
+		const handle = getDrawer(side);
+		if (!handle) {
+			throw new Error(`the drawer ${side} is not there yet`);
+		}
+		return handle;
+	};
+
+	/** Moves a drawer and waits until it is there. */
+	const moveDrawer = async (side: DrawerHandleSide, isOpen: boolean) => {
+		requireDrawer(side).expand(isOpen);
+		for (let check = 0; check < DRAWER_SETTLE_CHECKS; check++) {
+			await wait(DRAWER_SETTLE_MS);
+			if (requireDrawer(side).getIsFullyCollapsed() !== isOpen) {
+				return;
+			}
+		}
+		throw new Error(`the drawer ${side} did not ${isOpen ? 'open' : 'close'}`);
+	};
+
+	const open = async (params: Params, answer: Answer) => {
+		const names = Object.keys(params).filter((name) => 'n' !== name);
+		const [kind] = names;
+		if (
+			1 !== names.length ||
+			![
+				'page',
+				'drawer',
+				'bottom',
+			].includes(kind!)
+		) {
+			throw new Error('open needs one of page, drawer, bottom');
+		}
+		const key = params[kind!]!;
+		const before = readUi();
+
+		if ('page' === kind) {
+			const keys = getPageKeys();
+			if (Object.prototype.hasOwnProperty.call(NOT_OPENED, key)) {
+				throw new Error(`commands don't open the page ${key}: ${NOT_OPENED[key]}`);
+			}
+			if (!keys.includes(key)) {
+				const valid = keys.filter((name) => !(name in NOT_OPENED));
+				throw new Error(`unknown page, page has to be ${oneOf(valid)}`);
+			}
+			checkPages([key]);
+			await setPages([key]);
+		} else if ('drawer' === kind) {
+			const { itemKeysLeft, itemKeysRight } = store.getState().drawers;
+			const panels = getPanelKeys().filter((name) => SETTINGS_HANDLE_KEY !== name);
+			const side = itemKeysLeft.includes(key)
+				? 'left'
+				: itemKeysRight.includes(key)
+					? 'right'
+					: null;
+			if (SETTINGS_HANDLE_KEY === key) {
+				throw new Error(`${key} is a button on the drawer, not a panel`);
+			}
+			if (!panels.includes(key)) {
+				const valid = panels.filter(
+					(name) => itemKeysLeft.includes(name) || itemKeysRight.includes(name)
+				);
+				throw new Error(`unknown panel, drawer has to be ${oneOf(valid)}`);
+			}
+			if (!side) {
+				throw new Error(`the panel ${key} is on no side`);
+			}
+			requireDrawer(side);
+			checkPages([]);
+			// Drawers are hidden while a page is open.
+			await setPages([]);
+			store.dispatch(setSelectedKey({ side, selectedKey: key }));
+			await moveDrawer(side, true);
+		} else {
+			const tabs = getTabKeys(store.getState());
+			if (!tabs.includes(key)) {
+				throw new Error(`unknown tab, bottom has to be ${oneOf(tabs)}`);
+			}
+			requireDrawer('bottom');
+			checkPages([]);
+			await setPages([]);
+			store.dispatch(setActiveKey(key));
+			await moveDrawer('bottom', true);
+		}
+		answer({ ok: true, before, ui: readUi() });
+	};
+
+	const close = async (params: Params, answer: Answer) => {
+		const names = Object.keys(params).filter((name) => 'n' !== name);
+		if (names.some((name) => 'drawer' !== name)) {
+			throw new Error('close takes nothing or drawer');
+		}
+		const before = readUi();
+		if (names.length) {
+			const side = SIDES.find((name) => name === params.drawer);
+			if (!side) {
+				throw new Error(`drawer has to be ${oneOf(SIDES)}`);
+			}
+			await moveDrawer(side, false);
+		} else {
+			checkPages([]);
+			await setPages([]);
+		}
+		answer({ ok: true, before, ui: readUi() });
+	};
+
+	return { readUi, open, close };
+};

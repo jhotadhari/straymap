@@ -2,9 +2,11 @@
  * The commands for tests and videos. Each is answered with one line in the log,
  * a flight with two: when it starts and when it ends.
  *
- * They move the camera and switch things for this run of the app (a flight also
- * pauses center mode). They never
- * write lines, tags, points or settings, and never start or stop a recording.
+ * They move the camera, switch things for this run of the app (a flight also
+ * pauses center mode), open and close pages and drawers, and read the store.
+ * They never write lines, tags, points or settings, and never start or stop a
+ * recording. Only exceptions: the map position, and which drawer panel is
+ * selected, as the app saves those.
  */
 
 /**
@@ -29,11 +31,18 @@ import { setIsCenterPaused } from '../features/gnss/slice';
 import { CameraPose, createFlightPath, FlightKey, isLngLat, parseFlightKeys } from './flightPath';
 import { FLIGHTS } from './flights';
 import { parseCommandLink } from './link';
+import { fitAnswer, readPath } from './getValue';
+import { createUiCommands, UiContext } from './ui';
 
 export const LOG_PREFIX = 'STRAYMAP-TEST ';
 
 /** Two positions this far apart tell whether the map stands still. */
 const STILL_AFTER_MS = 300;
+
+/** How long `wait` waits when no timeout is given. */
+const WAIT_TIMEOUT_MS = 20000;
+/** How many checks in a row have to find the app ready. */
+const WAIT_CHECKS = 2;
 
 export interface CommandMap {
 	jumpTo: (target: Partial<CameraPose>) => Promise<void>;
@@ -45,16 +54,24 @@ export interface CommandMap {
 	}>;
 }
 
-export interface CommandContext {
+export interface CommandContext extends UiContext {
 	getMap: () => CommandMap | null;
 	store: Pick<AppStore, 'getState' | 'dispatch'>;
 	log: (line: string) => void;
 	requestFrame: (callback: (now: number) => void) => void;
 	wait: (ms: number) => Promise<void>;
+	/** Time in ms, for the time limit of `wait`. */
+	now: () => number;
 }
 
 type Params = Record<string, string>;
 type Answer = (data: object) => void;
+type Command = (
+	params: Params,
+	answer: Answer,
+	/** The line in the log with this data, to measure it. */
+	toLine: (data: object) => string
+) => Promise<void> | void;
 
 /** Not `in`: a command from outside must not reach what every object has. */
 const hasOwn = (object: object, name: string) => Object.prototype.hasOwnProperty.call(object, name);
@@ -150,13 +167,9 @@ const parseSet = (
 	return next;
 };
 
-export const createCommandHandler = ({
-	getMap,
-	store,
-	log,
-	requestFrame,
-	wait,
-}: CommandContext) => {
+export const createCommandHandler = (context: CommandContext) => {
+	const { getMap, store, log, requestFrame, wait, now } = context;
+	const { readUi, open, close } = createUiCommands(context);
 	let count = 0;
 	/** Ends the running flight. Null when there is none. */
 	let stopFlight: (() => void) | null = null;
@@ -241,7 +254,70 @@ export const createCommandHandler = ({
 		requestFrame(step);
 	};
 
-	const commands: Record<string, (params: Params, answer: Answer) => Promise<void> | void> = {
+	/** Where the map is, and whether it stands still. */
+	const readPosition = async (map: CommandMap) => {
+		const before = await map.getPosition();
+		await wait(STILL_AFTER_MS);
+		const { center, zoomLevel, bearing, tilt } = await map.getPosition();
+		return {
+			center,
+			zoom: zoomLevel,
+			bearing,
+			tilt,
+			isStill:
+				!stopFlight &&
+				isEqual(
+					[
+						before.center,
+						before.zoomLevel,
+						before.bearing,
+						before.tilt,
+					],
+					[
+						center,
+						zoomLevel,
+						bearing,
+						tilt,
+					]
+				),
+		};
+	};
+
+	/** Waits until no task runs and the map stands still. */
+	const waitUntilReady = async (params: Params, answer: Answer) => {
+		const timeout = 'timeout' in params ? toNumber(params, 'timeout') : WAIT_TIMEOUT_MS;
+		if (timeout <= 0) {
+			throw new Error('timeout has to be above 0');
+		}
+		const start = now();
+		let passed = 0;
+		for (;;) {
+			const map = getMap();
+			let isStill = false;
+			if (map) {
+				// A map which is just being made is not still.
+				isStill = await readPosition(map).then(
+					(position) => position.isStill,
+					() => false
+				);
+			} else {
+				await wait(STILL_AFTER_MS);
+			}
+			const busy = store.getState().ui.busyKeys;
+			passed = isStill && !busy.length ? passed + 1 : 0;
+			const waitedMs = Math.round(now() - start);
+			if (passed >= WAIT_CHECKS) {
+				answer({ ok: true, waitedMs });
+				return;
+			}
+			if (waitedMs >= timeout) {
+				answer({ ok: false, error: 'not ready in time', busy, isStill });
+				return;
+			}
+		}
+	};
+
+	const commands: Record<string, Command> = {
 		jump: async (params, answer) => {
 			const map = requireMap();
 			const target = parseJump(params);
@@ -255,35 +331,16 @@ export const createCommandHandler = ({
 			answer({ ok: true });
 		},
 		state: async (_params, answer) => {
-			const map = requireMap();
-			const before = await map.getPosition();
-			await wait(STILL_AFTER_MS);
-			const { center, zoomLevel, bearing, tilt } = await map.getPosition();
+			const map = getMap();
+			// Without a map all but the position.
+			const position = map ? await readPosition(map) : {};
 			// Whether the tiles are loaded is not known to the app.
 			answer({
 				ok: true,
-				center,
-				zoom: zoomLevel,
-				bearing,
-				tilt,
+				...position,
 				isFlying: !!stopFlight,
-				isStill:
-					!stopFlight &&
-					isEqual(
-						[
-							before.center,
-							before.zoomLevel,
-							before.bearing,
-							before.tilt,
-						],
-						[
-							center,
-							zoomLevel,
-							bearing,
-							tilt,
-						]
-					),
 				view3d: readView3d(),
+				ui: readUi(),
 			});
 		},
 		set: (params, answer) => {
@@ -291,13 +348,23 @@ export const createCommandHandler = ({
 			store.dispatch(setSessionOverrides(overrides));
 			answer({ ok: true, view3d: readView3d() });
 		},
+		get: ({ path }, answer, toLine) => {
+			if (!path) {
+				throw new Error('get needs a path, like ui.uiItemKeys');
+			}
+			answer(fitAnswer(path, readPath(store.getState(), path), toLine));
+		},
+		wait: waitUntilReady,
+		open,
+		close,
 	};
 
 	/** Takes any link and ignores those which are no commands. */
 	return async (url: string | null) => {
 		let n: number | undefined;
 		let command: string | undefined;
-		const answer: Answer = (data) => log(LOG_PREFIX + JSON.stringify({ n, command, ...data }));
+		const toLine = (data: object) => LOG_PREFIX + JSON.stringify({ n, command, ...data });
+		const answer: Answer = (data) => log(toLine(data));
 		try {
 			const link = url ? parseCommandLink(url) : null;
 			if (!link) {
@@ -308,7 +375,7 @@ export const createCommandHandler = ({
 			if (!hasOwn(commands, command)) {
 				throw new Error('unknown command');
 			}
-			await commands[command](link.params, answer);
+			await commands[command]!(link.params, answer, toLine);
 		} catch (error) {
 			n ??= ++count;
 			answer({ ok: false, error: errorMessage(error) });
