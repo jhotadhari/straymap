@@ -54,9 +54,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Lines: per-line slope color ramp assignment — the map context menu
   color picker and the selected-lines list color column offer toggling a
   slope color ramp (single lines only, requires elevation data).
-- Screen readers: the back button of dialogs, the drawer handles, the menu and
-  back buttons at the top, the map attribution button and the icon buttons of
-  route planning have a name. Other icon buttons don't have one yet.
+- Screen readers: buttons that only have an icon have a name, in all languages.
+- Drawers: the handle of the routes is purple while a route is on the map, the
+  one of route planning while a route is being planned.
 
 ### Changed
 
@@ -78,6 +78,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Lines: with thousands of lines on the map, the app reacts faster, and lines show
   up sooner when the map is moved.
 - Tags browser: the icons in the rows are as large as in the routes browser.
+- Texts: what the app stores is called a route everywhere, "track" is only used
+  for the contents of files. "Track recording" is now "Route recording". Labels
+  are no longer written with capitals in every word.
+- Settings: the sections of a page have larger headings and a line between them.
+- Chart: the axis colors are called "Left axis color" and "Right axis color".
 
 ### Removed
 
@@ -86,6 +91,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Tags: the button in the dialog of a tag that lists its routes was always
+  disabled. The tag "recorded" has a note like the other system tags.
+- Statistics of several routes: the average speed was too high when only some of
+  them had times.
+- Routes browser: the dialog of a route knows whether the route was just put on
+  the map. Closing the browser no longer undoes what was changed in the dialog.
+- The question about many routes on the map: its text is in line with the
+  heading, and each button has its own row.
 - The app needed more and more memory when routes were listed or changed, up to
   several GB with thousands of routes.
 - After Android created the app's screen again while the app kept running,
