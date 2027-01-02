@@ -29,6 +29,8 @@ export interface UiContext {
 	store: Pick<AppStore, 'getState' | 'dispatch'>;
 	wait: (ms: number) => Promise<void>;
 	getDrawer: (side: DrawerHandleSide) => DrawerHandle | null;
+	/** Whether a dialog is visible. */
+	getIsDialogOpen: () => boolean;
 	/** Keys of all registered pages. */
 	getPageKeys: () => string[];
 	/** Keys of all registered panels of the side drawers. */
@@ -72,6 +74,7 @@ export const createUiCommands = ({
 	store,
 	wait,
 	getDrawer,
+	getIsDialogOpen,
 	getPageKeys,
 	getPanelKeys,
 	getTabKeys,
@@ -94,11 +97,16 @@ export const createUiCommands = ({
 				bottom: readDrawer('bottom', bottomDrawer.activeKey),
 			},
 			busy: ui.busyKeys,
+			isDialogOpen: getIsDialogOpen(),
 		};
 	};
 
 	/** Throws when commands must not open or close anything now. */
 	const checkMayChange = () => {
+		// It may hold changes which only it knows.
+		if (getIsDialogOpen()) {
+			throw new Error('a dialog is open, close it first with the back key or its button');
+		}
 		if (hasUnsavedMapEdits(store.getState())) {
 			throw new Error('there are unsaved changes to the maps, save or drop them first');
 		}

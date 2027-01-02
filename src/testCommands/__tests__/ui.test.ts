@@ -15,6 +15,7 @@ import DefaultPreference from 'react-native-default-preference';
 import { createCommandHandler, LOG_PREFIX } from '../handler';
 import { MAX_LINE_BYTES, utf8Length } from '../getValue';
 import { DrawerHandleSide, getDrawerHandle, registerDrawerHandles } from '../../lib/drawerHandles';
+import { getIsDialogOpen, registerOpenDialog } from '../../lib/openDialogs';
 import { listenerMiddleware } from '../../store/listenerMiddleware';
 import uiReducer, { addBusyKey, removeBusyKey, setUiItemKeys } from '../../features/ui/slice';
 import drawersReducer, {
@@ -109,6 +110,7 @@ const setup = ({ baseMap = {} }: { baseMap?: object } = {}) => {
 		wait,
 		now: () => time,
 		getDrawer: getDrawerHandle,
+		getIsDialogOpen,
 		getPageKeys: () => PAGES,
 		getPanelKeys: () => [
 			'lines',
@@ -415,6 +417,33 @@ describe('open and close', () => {
 		}
 		expect(store.getState().ui.uiItemKeys).toEqual([]);
 		Object.values(drawers).forEach((drawer) => expect(drawer.expand).not.toHaveBeenCalled());
+	});
+
+	it('neither opens nor closes anything while a dialog is open', async () => {
+		const { run, store, drawers } = setup();
+		const closeDialog = registerOpenDialog();
+		const before = store.getState();
+		for (const command of [
+			'open?page=settings',
+			'open?drawer=lines',
+			'open?bottom=chart%3Aline%3A1',
+			'close',
+			'close?drawer=right',
+		]) {
+			expect(await run(command)).toMatchObject({
+				ok: false,
+				error: expect.stringContaining('a dialog is open'),
+			});
+		}
+		expect(store.getState()).toBe(before);
+		Object.values(drawers).forEach((drawer) => expect(drawer.expand).not.toHaveBeenCalled());
+		expect((await run('state')).ui.isDialogOpen).toBe(true);
+
+		closeDialog();
+		expect(await run('open?page=settings')).toMatchObject({
+			ok: true,
+			ui: { isDialogOpen: false },
+		});
 	});
 
 	it('says when a drawer does not move', async () => {

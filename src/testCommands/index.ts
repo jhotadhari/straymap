@@ -25,6 +25,7 @@ import { store } from '../store/store';
 import { altitudeService } from '../lib/AltitudeService';
 import { setVersionSuffix } from '../lib/buildInfo';
 import { getDrawerHandle } from '../lib/drawerHandles';
+import { getIsDialogOpen } from '../lib/openDialogs';
 import { featureRegistry } from '../features/FeatureRegistry';
 import { selectItemKeys as selectTabKeys } from '../features/bottomDrawer/selectors';
 import { createCommandHandler } from './handler';
@@ -41,6 +42,7 @@ const handleLink = createCommandHandler({
 	wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 	now: () => Date.now(),
 	getDrawer: getDrawerHandle,
+	getIsDialogOpen,
 	getPageKeys: () => featureRegistry.getUiItems().map(({ key }) => key),
 	getPanelKeys: () => Object.keys(featureRegistry.getDrawerPanels()),
 	getTabKeys: selectTabKeys,

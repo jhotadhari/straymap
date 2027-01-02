@@ -69,6 +69,7 @@ const setup = () => {
 		wait: async () => {},
 		now: () => 0,
 		getDrawer: () => null,
+		getIsDialogOpen: () => false,
 		getPageKeys: () => [],
 		getPanelKeys: () => [],
 		getTabKeys: () => [],
@@ -347,6 +348,7 @@ describe('test commands', () => {
 					bottom: { selected: null, isOpen: false },
 				},
 				busy: [],
+				isDialogOpen: false,
 			},
 		});
 	});
