@@ -42,6 +42,8 @@ const STILL_AFTER_MS = 300;
 /** How long `wait` waits when no timeout is given. */
 const WAIT_TIMEOUT_MS = 20000;
 const WAIT_TIMEOUT_MAX_MS = 600000;
+/** How long `state` waits for the map. */
+const STATE_TIMEOUT_MS = 5000;
 /** How many checks in a row have to find the app ready. */
 const WAIT_CHECKS = 2;
 
@@ -353,7 +355,10 @@ export const createCommandHandler = (context: CommandContext) => {
 		state: async (_params, answer) => {
 			const map = getMap();
 			// Without a map all but the position.
-			const position = map ? await readPosition(map) : {};
+			const position = map ? await within(STATE_TIMEOUT_MS, readPosition(map)) : {};
+			if (!position) {
+				throw new Error('the map does not answer');
+			}
 			// Whether the tiles are loaded is not known to the app.
 			answer({
 				ok: true,

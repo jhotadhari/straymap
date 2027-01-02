@@ -13,7 +13,7 @@ import DefaultPreference from 'react-native-default-preference';
  * Internal dependencies
  */
 import { createCommandHandler, LOG_PREFIX } from '../handler';
-import { MAX_LINE_BYTES, utf8Length } from '../getValue';
+import { maskUrls, MAX_LINE_BYTES, utf8Length } from '../getValue';
 import { DrawerHandleSide, getDrawerHandle, registerDrawerHandles } from '../../lib/drawerHandles';
 import { getIsDialogOpen, registerOpenDialog } from '../../lib/openDialogs';
 import { listenerMiddleware } from '../../store/listenerMiddleware';
@@ -236,6 +236,35 @@ describe('get', () => {
 		expect((await run('get?path=baseMap.layers.0.url')).value).not.toContain('secret');
 	});
 
+	it('masks the fragment of a URL', async () => {
+		const { run } = setup({
+			baseMap: {
+				texts: [
+					'https://example.org/map#key=secret',
+					'https://example.org/map?a=1#secret',
+				],
+			},
+		});
+		expect((await run('get?path=baseMap.texts')).value).toEqual([
+			'https://example.org/map#***',
+			'https://example.org/map?***',
+		]);
+	});
+
+	it.each([
+		'a.',
+		'a+',
+		'a-',
+		'a://',
+		'a://b@',
+	])('stays fast for a long text of "%s"', (part) => {
+		const text = part.repeat(100000 / part.length);
+		const start = Date.now();
+		maskUrls(text);
+		// Seconds without the limit of the scheme.
+		expect(Date.now() - start).toBeLessThan(1000);
+	});
+
 	it('leaves other texts alone', async () => {
 		const texts = [
 			'https://tiles.example.org/{z}/{x}/{y}.png',
@@ -395,6 +424,20 @@ describe('wait', () => {
 		const { run, wait } = setup();
 		expect((await run(`wait?${query}`)).ok).toBe(false);
 		expect(wait).not.toHaveBeenCalled();
+	});
+});
+
+describe('state with a map which never answers', () => {
+	it('answers with an error', async () => {
+		const { handle, answers, map, timers } = setup();
+		map.getPosition.mockReturnValue(new Promise<never>(() => {}));
+		const done = handle('straymaptest://state?n=1');
+		expect(answers).toEqual([]);
+		timers.forEach((runOut) => runOut());
+		await done;
+		expect(answers).toEqual([
+			{ n: 1, command: 'state', ok: false, error: 'the map does not answer' },
+		]);
 	});
 });
 
