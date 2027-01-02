@@ -17,7 +17,7 @@ import {
 } from '../selectors';
 import { selectMeasureActive } from '../../measure/selectors';
 import { selectMovedPointId } from '../../routing/selectors';
-import { selectUnitPrefs } from '../../general/selectors';
+import { selectMapUpdateInterval, selectUnitPrefs } from '../../general/selectors';
 import { AppContext, MapContext } from '../../../Context';
 import { useIsAppActive } from '../../../lib/appActive';
 import { useMapEventInterval } from '../../dashboard/hooks/useMapEventInterval';
@@ -46,9 +46,10 @@ const RESUME_DURATION_MS = 0;
  * holds the pre-flight position, which — against a new fix — reads as a
  * pan and flickers the connection line+label (centered→pannedAway→centered
  * per fix). Suppressing detection for this window swallows the lag; a real
- * user pan easily outlasts it.
+ * user pan easily outlasts it. The window is two update intervals (the
+ * event and the poll), and never shorter than this.
  */
-const CENTER_SETTLE_MS = 300;
+const CENTER_SETTLE_MIN_MS = 300;
 
 /**
  * Center-mode state machine:
@@ -73,6 +74,7 @@ export function useGnssCenterMode(): {
 	const movedPointId = useAppSelector(selectMovedPointId);
 	const isPaused = useAppSelector(selectIsCenterPaused);
 	const unitPrefs = useAppSelector(selectUnitPrefs);
+	const mapUpdateInterval = useAppSelector(selectMapUpdateInterval);
 
 	// Interactions that suspend center-mode map movement while active —
 	// measure-distance measurements and waypoint moves (move point /
@@ -105,6 +107,8 @@ export function useGnssCenterMode(): {
 	centerBlocksRef.current = centerBlocks;
 	const unitPrefsRef = useRef(unitPrefs);
 	unitPrefsRef.current = unitPrefs;
+	const mapUpdateIntervalRef = useRef(mapUpdateInterval);
+	mapUpdateIntervalRef.current = mapUpdateInterval;
 	const modeRef = useRef(mode);
 	modeRef.current = mode;
 	// While the app is backgrounded (screen off, recording keeps JS alive)
@@ -134,6 +138,8 @@ export function useGnssCenterMode(): {
 		}
 	}, []);
 
+	useEffect(() => clearReturnTimer, [clearReturnTimer]);
+
 	const flyToGnss = useCallback(
 		async (duration: number): Promise<void> => {
 			if (!mapViewNativeNodeHandle) {
@@ -155,7 +161,9 @@ export function useGnssCenterMode(): {
 				flightSeqRef.current = 0;
 				// Start the settle window: the next onMapUpdate tick still
 				// reports the pre-flight center, so don't treat that as a pan.
-				settleUntilRef.current = Date.now() + CENTER_SETTLE_MS;
+				settleUntilRef.current =
+					Date.now() +
+					Math.max(CENTER_SETTLE_MIN_MS, 2 * mapUpdateIntervalRef.current);
 			}
 		},
 		[flyTo, mapViewNativeNodeHandle]

@@ -93,6 +93,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - Import: a file that can't be read no longer makes the files after it in the
   folder fail. Only that file is reported.
+- GNSS center mode: with a slow map refresh rate, the line to your position no
+  longer flickers while the map follows you.
 - Tags: the button in the dialog of a tag that lists its routes was always
   disabled. The tag "recorded" has a note like the other system tags.
 - Statistics of several routes: the average speed was too high when only some of
