@@ -100,6 +100,8 @@ const importFiles = async (names: string[]) => {
 	});
 	await act(async () => {
 		await mutation.mutateAsync().catch(() => {});
+		// React Query tells about the end in a timer of its own.
+		await new Promise((resolve) => setTimeout(resolve, 10));
 	});
 	const results = mockContext.setImportResults.mock.calls.at(-1)?.[0] as {
 		name: string;
