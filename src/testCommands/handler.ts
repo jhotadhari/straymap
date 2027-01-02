@@ -61,6 +61,8 @@ export interface CommandContext extends UiContext {
 	log: (line: string) => void;
 	requestFrame: (callback: (now: number) => void) => void;
 	wait: (ms: number) => Promise<void>;
+	/** Whether a query of the database runs. */
+	getIsFetching: () => boolean;
 	/** Time in ms, for the time limit of `wait`. */
 	now: () => number;
 	/** Calls back after that time. Returns how to cancel it. */
@@ -171,7 +173,7 @@ const parseSet = (
 };
 
 export const createCommandHandler = (context: CommandContext) => {
-	const { getMap, store, log, requestFrame, wait, now, setTimer } = context;
+	const { getMap, store, log, requestFrame, wait, now, setTimer, getIsFetching } = context;
 	const { readUi, open, close } = createUiCommands(context);
 	let count = 0;
 	/** Ends the running flight. Null when there is none. */
@@ -306,7 +308,7 @@ export const createCommandHandler = (context: CommandContext) => {
 		);
 	};
 
-	/** Waits until no task runs and the map stands still. */
+	/** Waits until no task and no query runs and the map stands still. */
 	const waitUntilReady = async (params: Params, answer: Answer) => {
 		const timeout = 'timeout' in params ? toNumber(params, 'timeout') : WAIT_TIMEOUT_MS;
 		if (timeout <= 0 || timeout > WAIT_TIMEOUT_MAX_MS) {
@@ -321,14 +323,15 @@ export const createCommandHandler = (context: CommandContext) => {
 			const checked = await within(remaining, checkStill());
 			isStill = checked ?? isStill;
 			const busy = store.getState().ui.busyKeys;
-			passed = checked && !busy.length ? passed + 1 : 0;
+			const isFetching = getIsFetching();
+			passed = checked && !busy.length && !isFetching ? passed + 1 : 0;
 			const waitedMs = Math.round(now() - start);
 			if (passed >= WAIT_CHECKS) {
 				answer({ ok: true, waitedMs });
 				return;
 			}
 			if (null === checked || waitedMs >= timeout) {
-				answer({ ok: false, error: 'not ready in time', busy, isStill });
+				answer({ ok: false, error: 'not ready in time', busy, isStill, isFetching });
 				return;
 			}
 		}

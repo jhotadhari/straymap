@@ -68,6 +68,7 @@ const setup = () => {
 		requestFrame: (callback) => frames.push(callback),
 		wait: async () => {},
 		now: () => 0,
+		getIsFetching: () => false,
 		setTimer: () => () => {},
 		getDrawer: () => null,
 		getIsDialogOpen: () => false,

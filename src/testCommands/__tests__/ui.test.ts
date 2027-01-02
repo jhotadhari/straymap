@@ -101,6 +101,7 @@ const setup = ({ baseMap = {} }: { baseMap?: object } = {}) => {
 	});
 	/** Timers of the time limit, which a test can let run out. */
 	const timers = new Set<() => void>();
+	const getIsFetching = jest.fn(() => false);
 	const handle = createCommandHandler({
 		getMap,
 		store: store as any,
@@ -111,6 +112,7 @@ const setup = ({ baseMap = {} }: { baseMap?: object } = {}) => {
 		requestFrame: () => {},
 		wait,
 		now: () => time,
+		getIsFetching,
 		setTimer: (callback) => {
 			timers.add(callback);
 			return () => timers.delete(callback);
@@ -140,6 +142,7 @@ const setup = ({ baseMap = {} }: { baseMap?: object } = {}) => {
 		getMap,
 		map,
 		timers,
+		getIsFetching,
 		handle,
 		answers,
 		setMoving: (value: boolean) => (isMoving = value),
@@ -249,6 +252,7 @@ describe('wait', () => {
 			error: 'not ready in time',
 			busy: ['lines:load'],
 			isStill: false,
+			isFetching: false,
 		});
 	});
 
@@ -264,6 +268,19 @@ describe('wait', () => {
 		const { run, getMap } = setup();
 		getMap.mockReturnValue(null);
 		expect(await run('wait?timeout=600')).toMatchObject({ ok: false, isStill: false });
+	});
+
+	it('waits for the queries of the database', async () => {
+		const { run, getIsFetching } = setup();
+		getIsFetching.mockReturnValueOnce(true).mockReturnValueOnce(true);
+		expect(await run('wait')).toMatchObject({ ok: true, waitedMs: 1200 });
+
+		getIsFetching.mockReturnValue(true);
+		expect(await run('wait?timeout=900')).toMatchObject({
+			ok: false,
+			isStill: true,
+			isFetching: true,
+		});
 	});
 
 	it('answers in time also when the map never does', async () => {

@@ -27,6 +27,7 @@ import { setVersionSuffix } from '../lib/buildInfo';
 import { getDrawerHandle } from '../lib/drawerHandles';
 import { getIsDialogOpen } from '../lib/openDialogs';
 import { featureRegistry } from '../features/FeatureRegistry';
+import { dbConnection } from '../features/dbLoader/DBConnection';
 import { selectItemKeys as selectTabKeys } from '../features/bottomDrawer/selectors';
 import { createCommandHandler } from './handler';
 
@@ -41,6 +42,8 @@ const handleLink = createCommandHandler({
 	requestFrame: (callback) => requestAnimationFrame(callback),
 	wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 	now: () => Date.now(),
+	// The client is there once the database is.
+	getIsFetching: () => !!dbConnection.queryClient?.isFetching(),
 	setTimer: (callback, ms) => {
 		const timer = setTimeout(callback, ms);
 		return () => clearTimeout(timer);
