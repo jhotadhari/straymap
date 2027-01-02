@@ -150,6 +150,7 @@ const setup = ({ baseMap = {} }: { baseMap?: object } = {}) => {
 	};
 };
 
+/** Only the saving of the two drawers is wired here. */
 const savedKeys = () => (DefaultPreference.set as jest.Mock).mock.calls.map(([key]) => key);
 
 beforeEach(() => jest.clearAllMocks());
@@ -409,7 +410,7 @@ describe('state without a map', () => {
 });
 
 describe('open and close', () => {
-	it('opens a page as the only one, and closes all', async () => {
+	it('opens a page as the only one, and closes all, which saves no drawer', async () => {
 		const { run, store } = setup();
 		store.dispatch(setUiItemKeys(['settings', 'downloads']));
 
@@ -429,7 +430,7 @@ describe('open and close', () => {
 		expect(savedKeys()).toEqual([]);
 	});
 
-	it('opens a drawer panel, closing the pages first, and saves only the drawers', async () => {
+	it('opens a drawer panel, closing the pages first, and of the drawers saves its selection', async () => {
 		const { run, store, drawers } = setup();
 		store.dispatch(setUiItemKeys(['settings']));
 
@@ -448,7 +449,7 @@ describe('open and close', () => {
 		});
 	});
 
-	it('opens a tab of the bottom drawer, and saves only that', async () => {
+	it('opens a tab of the bottom drawer, and of the drawers saves only that', async () => {
 		const { run, drawers } = setup();
 		const answer = await run('open?bottom=chart%3Aline%3A1');
 		expect(answer).toMatchObject({
@@ -463,7 +464,7 @@ describe('open and close', () => {
 		'left',
 		'right',
 		'bottom',
-	] as DrawerHandleSide[])('closes the drawer %s without saving', async (side) => {
+	] as DrawerHandleSide[])('closes the drawer %s without saving a drawer', async (side) => {
 		const { run, drawers } = setup();
 		await run('open?drawer=lines');
 		jest.clearAllMocks();
