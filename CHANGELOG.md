@@ -92,6 +92,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Side drawers on narrow screens: after the start the closed drawers counted as
+  open, so the first press on back did nothing and their handles were partly off
+  the screen.
 - Tags: the button in the dialog of a tag that lists its routes was always
   disabled. The tag "recorded" has a note like the other system tags.
 - Statistics of several routes: the average speed was too high when only some of
