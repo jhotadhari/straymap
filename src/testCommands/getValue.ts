@@ -34,8 +34,7 @@ export const readPath = (state: unknown, path: string): unknown => {
 		}
 		value = (value as Record<string, unknown>)[name];
 	}
-	// JSON would leave it out of the answer.
-	return value ?? null;
+	return value;
 };
 
 /** A URL up to where it surely ends. */
@@ -52,15 +51,31 @@ export const maskUrls = (text: string) =>
 			scheme + (user ? '***@' : '') + rest + (query ? '?***' : '')
 	);
 
-/** A copy of the value with the URLs in all its texts masked. */
+/**
+ * A copy of the value for the answer: URLs in all its texts are masked, and
+ * what JSON would drop or turn into null is a readable text.
+ */
 export const toAnswerable = (value: unknown): unknown => {
 	if ('string' === typeof value) {
 		return maskUrls(value);
 	}
+	if (undefined === value) {
+		return '[undefined]';
+	}
+	if ('number' === typeof value && !Number.isFinite(value)) {
+		return `[${value}]`;
+	}
+	if ('function' === typeof value) {
+		return '[function]';
+	}
 	if (Array.isArray(value)) {
-		return value.map(toAnswerable);
+		// Also holes, which map would keep.
+		return Array.from(value, toAnswerable);
 	}
 	if ('object' === typeof value && null !== value) {
+		if ('toJSON' in value && 'function' === typeof value.toJSON) {
+			return toAnswerable(value.toJSON());
+		}
 		return Object.fromEntries(
 			Object.entries(value).map(([name, entry]) => [maskUrls(name), toAnswerable(entry)])
 		);

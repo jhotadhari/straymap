@@ -167,7 +167,7 @@ describe('get', () => {
 			value: ['settings', 'maps'],
 		});
 		expect((await run('get?path=ui.uiItemKeys.1')).value).toBe('maps');
-		expect((await run('get?path=bottomDrawer.activeKey')).value).toBeNull();
+		expect((await run('get?path=bottomDrawer.activeKey')).value).toBe('[undefined]');
 	});
 
 	it.each([
@@ -244,6 +244,38 @@ describe('get', () => {
 		];
 		const { run } = setup({ baseMap: { texts } });
 		expect((await run('get?path=baseMap.texts')).value).toEqual(texts);
+	});
+
+	it('says what JSON cannot hold', async () => {
+		const { run } = setup({
+			baseMap: {
+				odd: {
+					list: [
+						NaN,
+						Infinity,
+						-Infinity,
+						undefined,
+						() => {},
+						null,
+					],
+					missing: undefined,
+					date: new Date(0),
+				},
+			},
+		});
+		expect((await run('get?path=baseMap.odd')).value).toEqual({
+			list: [
+				'[NaN]',
+				'[Infinity]',
+				'[-Infinity]',
+				'[undefined]',
+				'[function]',
+				null,
+			],
+			missing: '[undefined]',
+			date: '1970-01-01T00:00:00.000Z',
+		});
+		expect((await run('get?path=baseMap.odd.list.0')).value).toBe('[NaN]');
 	});
 
 	it('does not cut what just fits', async () => {
