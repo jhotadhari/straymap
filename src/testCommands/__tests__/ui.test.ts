@@ -397,14 +397,24 @@ describe('open and close', () => {
 		'layerTemp',
 		'mapsforgeProfilesTemp',
 		'mapsforgeProfileTemp',
-	])('neither leaves nor enters the page maps with unsaved %s', async (key) => {
-		const { run, store } = setup({ baseMap: { [key]: [] } });
-		expect((await run('open?page=maps')).ok).toBe(false);
-
-		store.dispatch(setUiItemKeys(['maps']));
-		expect((await run('close')).ok).toBe(false);
-		expect((await run('open?drawer=lines')).ok).toBe(false);
-		expect(store.getState().ui.uiItemKeys).toEqual(['maps']);
+	])('neither opens nor closes anything with unsaved %s', async (key) => {
+		const { run, store, drawers } = setup({ baseMap: { [key]: [] } });
+		// Also without the page: the drawer panel has the same dialogs.
+		for (const command of [
+			'open?page=settings',
+			'open?page=maps',
+			'open?drawer=lines',
+			'open?bottom=chart%3Aline%3A1',
+			'close',
+			'close?drawer=right',
+		]) {
+			expect(await run(command)).toMatchObject({
+				ok: false,
+				error: expect.stringContaining('unsaved changes'),
+			});
+		}
+		expect(store.getState().ui.uiItemKeys).toEqual([]);
+		Object.values(drawers).forEach((drawer) => expect(drawer.expand).not.toHaveBeenCalled());
 	});
 
 	it('says when a drawer does not move', async () => {

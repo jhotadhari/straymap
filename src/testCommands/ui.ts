@@ -54,8 +54,9 @@ const NOT_LEFT: Record<string, string> = {
 };
 
 /**
- * The page "maps" saves when it is left. Without changes that writes the
- * settings as they are, with changes it would save what the user edits.
+ * The page "maps" saves when it is left, and the drawer panel "maps" has the
+ * same dialogs. Without changes leaving the page writes the settings as they
+ * are, with changes it would save what the user edits.
  */
 const hasUnsavedMapEdits = ({ baseMap }: RootState) =>
 	[
@@ -96,20 +97,22 @@ export const createUiCommands = ({
 		};
 	};
 
+	/** Throws when commands must not open or close anything now. */
+	const checkMayChange = () => {
+		if (hasUnsavedMapEdits(store.getState())) {
+			throw new Error('there are unsaved changes to the maps, save or drop them first');
+		}
+	};
+
 	/** Throws when the stack of pages must not change like this. */
 	const checkPages = (next: string[]) => {
-		const state = store.getState();
-		const current = state.ui.uiItemKeys;
+		const current = store.getState().ui.uiItemKeys;
 		const left = current.filter((key) => !next.includes(key));
-		const entered = next.filter((key) => !current.includes(key));
 		left.forEach((key) => {
 			if (Object.prototype.hasOwnProperty.call(NOT_LEFT, key)) {
 				throw new Error(`commands don't leave the page ${key}: ${NOT_LEFT[key]}`);
 			}
 		});
-		if ([...left, ...entered].includes('maps') && hasUnsavedMapEdits(state)) {
-			throw new Error('the page maps has unsaved changes, which leaving it would save');
-		}
 	};
 
 	const setPages = async (next: string[]) => {
@@ -155,6 +158,7 @@ export const createUiCommands = ({
 			throw new Error('open needs one of page, drawer, bottom');
 		}
 		const key = params[kind!]!;
+		checkMayChange();
 		const before = readUi();
 
 		if ('page' === kind) {
@@ -213,6 +217,7 @@ export const createUiCommands = ({
 		if (names.some((name) => 'drawer' !== name)) {
 			throw new Error('close takes nothing or drawer');
 		}
+		checkMayChange();
 		const before = readUi();
 		if (names.length) {
 			const side = SIDES.find((name) => name === params.drawer);
