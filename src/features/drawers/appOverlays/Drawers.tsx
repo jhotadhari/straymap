@@ -24,10 +24,7 @@ const Drawers = () => {
 	const hidden = !!uiItemsKeys?.length;
 
 	// Closed is exactly this far off the screen, see `getIsFullyCollapsed`.
-	const drawerWidth = useMemo(
-		() => getDrawerWidthResponsive(Dimensions.get('window').width),
-		[]
-	);
+	const drawerWidth = useMemo(() => getDrawerWidthResponsive(Dimensions.get('window').width), []);
 
 	const translationXLeft = useSharedValue(-drawerWidth);
 
