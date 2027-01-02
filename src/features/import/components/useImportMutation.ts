@@ -420,7 +420,11 @@ const useImportMutation = () => {
 				}
 
 				try {
-					const content = pendingRead ? await pendingRead : await readFile(uri, 'utf8');
+					// Taken out before waiting: a failed read must not be
+					// waited for again by the next file.
+					const currentRead = pendingRead;
+					pendingRead = null;
+					const content = await (currentRead ?? readFile(uri, 'utf8'));
 					const nextUri = i + 1 < limitedUris.length ? limitedUris[i + 1] : null;
 					if (nextUri != null) {
 						// Never prefetch a file that will be fast-skipped —
@@ -430,6 +434,10 @@ const useImportMutation = () => {
 						const nextWillFastSkip =
 							!dryRun && overwriteMode === 'skip' && nextExisting.length > 0;
 						pendingRead = nextWillFastSkip ? null : readFile(nextUri, 'utf8');
+						// The error is reported when the file's turn comes.
+						// Until then, or if the import stops before, it
+						// must not count as unhandled.
+						pendingRead?.catch(() => {});
 					}
 					// No explicit yield before the parse: the awaited
 					// readFile above already returned control to the

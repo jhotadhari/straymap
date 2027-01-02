@@ -40,9 +40,10 @@ jest.mock('../db/fetch', () => ({
 }));
 
 jest.mock('../db/actionsRoute', () => ({
-	deleteRoute: jest.fn(async (id: number) => {
+	deleteRouteAndLine: jest.fn(async (id: number, lineId?: number) => {
 		mockDb.routes.delete(id);
 		mockDb.points.delete(id);
+		lineId && mockDb.lines.delete(lineId);
 	}),
 	updateRoute: jest.fn(async (id: number, data: object) => {
 		const route = mockDb.routes.get(id);
@@ -56,9 +57,6 @@ jest.mock('../../lines/db/actionsLine', () => ({
 	lineAddTag: jest.fn(),
 	deleteLine: jest.fn(async (id: number) => {
 		mockDb.lines.delete(id);
-	}),
-	deleteLines: jest.fn(async (ids: number[]) => {
-		ids.forEach((id) => mockDb.lines.delete(id));
 	}),
 }));
 

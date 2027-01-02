@@ -39,14 +39,11 @@ const RETURN_DURATION_MS = 600;
 /** Catch-up jump when the app returns to the foreground — no animation. */
 const RESUME_DURATION_MS = 0;
 /**
- * Pan-detection settle window after a flyTo resolves. The flight clears
- * flightSeqRef the instant flyTo's promise resolves, but
- * currentMapEventRef.center only refreshes on the next onMapUpdate tick
- * (every mapUpdateInterval ms). For one poll the center therefore still
- * holds the pre-flight position, which — against a new fix — reads as a
- * pan and flickers the connection line+label (centered→pannedAway→centered
- * per fix). Suppressing detection for this window swallows the lag; a real
- * user pan easily outlasts it.
+ * After a flyTo resolves, currentMapEventRef may still hold the event from
+ * before the flight, which against a new fix reads as a pan and flickers the
+ * connection line+label. So the pan detection skips that event object until
+ * the map sends the next one, for this long at most: a map which has already
+ * sent its last event doesn't send another.
  */
 const CENTER_SETTLE_MS = 300;
 
@@ -120,9 +117,9 @@ export function useGnssCenterMode(): {
 	// A counter (not a boolean) survives overlapping flights — only the
 	// awaiter of the newest flight clears it.
 	const flightSeqRef = useRef(0);
-	// Epoch ms until which pan detection is suppressed after a flight, to
-	// cover the onMapUpdate lag that still reports the pre-flight center.
-	const settleUntilRef = useRef(0);
+	// The map event which was there when the last flight ended, see
+	// CENTER_SETTLE_MS.
+	const settleRef = useRef<{ event: unknown; until: number }>({ event: null, until: 0 });
 	const returnTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const lastCenterRef = useRef<[number, number] | null>(null);
 	const pendingReturnRef = useRef(false);
@@ -133,6 +130,8 @@ export function useGnssCenterMode(): {
 			returnTimerRef.current = null;
 		}
 	}, []);
+
+	useEffect(() => clearReturnTimer, [clearReturnTimer]);
 
 	const flyToGnss = useCallback(
 		async (duration: number): Promise<void> => {
@@ -153,12 +152,17 @@ export function useGnssCenterMode(): {
 			}
 			if (flightSeqRef.current === seq) {
 				flightSeqRef.current = 0;
-				// Start the settle window: the next onMapUpdate tick still
-				// reports the pre-flight center, so don't treat that as a pan.
-				settleUntilRef.current = Date.now() + CENTER_SETTLE_MS;
+				settleRef.current = {
+					event: currentMapEventRef.current,
+					until: Date.now() + CENTER_SETTLE_MS,
+				};
 			}
 		},
-		[flyTo, mapViewNativeNodeHandle]
+		[
+			flyTo,
+			mapViewNativeNodeHandle,
+			currentMapEventRef,
+		]
 	);
 
 	const armReturnTimer = useCallback(() => {
@@ -303,9 +307,8 @@ export function useGnssCenterMode(): {
 		if (!isCenterActiveRef.current || !isAppActiveRef.current || flightSeqRef.current > 0) {
 			return;
 		}
-		// Within the post-flight settle window the reported center is still
-		// the pre-flight one; skip so the chase doesn't mis-read it as a pan.
-		if (Date.now() < settleUntilRef.current) {
+		// Nothing new from the map since the flight, see CENTER_SETTLE_MS.
+		if (event === settleRef.current.event && Date.now() < settleRef.current.until) {
 			return;
 		}
 		const gnss = gnssPositionRef.current;

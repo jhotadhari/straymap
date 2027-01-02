@@ -16,6 +16,7 @@ import { drizzle } from 'drizzle-orm/op-sqlite';
 import { dbConnection } from '../../dbLoader/DBConnection';
 import { queryTrackPointsStats } from '../../trackRecording/db/queryFns';
 import { deleteLine, deleteLines } from '../db/actionsLine';
+import { deleteRouteAndLine } from '../../routing/db/actionsRoute';
 
 // Jest strips the `node:` prefix of core modules, and `sqlite` only exists
 // with it — so load it around Jest's module system.
@@ -156,6 +157,40 @@ describe('deleting lines', () => {
 
 		await expect(deleteLines([1])).rejects.toThrow('disk full');
 
+		expect(rowsOf(1)).toEqual(ALL_ROWS);
+	});
+
+	/** A route with two waypoints and the line `id`. */
+	const addRoute = (id: number) =>
+		db.exec(`
+			INSERT INTO routes (id, line_id, profile) VALUES (${id}, ${id}, '{}');
+			INSERT INTO routing_points (geometry, route_id) VALUES ('x', ${id}), ('x', ${id});
+		`);
+	const routeRows = () =>
+		['routes', 'routing_points'].map(
+			(table) => db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n
+		);
+
+	it('deletes a route with its line, with foreign keys on', async () => {
+		db.exec('PRAGMA foreign_keys = ON');
+		addLine(1);
+		addRoute(1);
+
+		await deleteRouteAndLine(1, 1);
+
+		expect(routeRows()).toEqual([0, 0]);
+		expect(total()).toEqual(NO_ROWS);
+	});
+
+	it('keeps the route when its line can’t be deleted', async () => {
+		jest.spyOn(console, 'error').mockImplementation(() => {});
+		addLine(1);
+		addRoute(1);
+		failOn = /delete from "lines"/i;
+
+		await expect(deleteRouteAndLine(1, 1)).rejects.toThrow('disk full');
+
+		expect(routeRows()).toEqual([1, 2]);
 		expect(rowsOf(1)).toEqual(ALL_ROWS);
 	});
 

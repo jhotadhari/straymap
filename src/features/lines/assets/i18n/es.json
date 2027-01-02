@@ -101,7 +101,7 @@
 	"hintName": "Dale a la ruta un nombre descriptivo para ayudarte a identificarla más tarde. El nombre se muestra en la lista de rutas y en el mapa.",
 	"hintCustomDate": "Establece una fecha personalizada para esta ruta. Déjala vacía para usar la fecha de creación. Útil para registrar la fecha real de un paseo o caminata.",
 	"clearCustomDate": "Limpiar",
-	"hintRouting": "Usa esta ruta para navegación paso a paso. La geometría de la ruta se carga en el motor de enrutamiento y el mapa se centra en ella.",
+	"hintRouting": "Abre esta ruta en la planificación de ruta. El mapa se mueve para mostrar la ruta entera.",
 	"hintStats": "Ve estadísticas agregadas para esta ruta, incluyendo longitud, ganancia y pérdida de elevación, y elevación mínima y máxima.",
 	"hintExport": "Exporta esta ruta a un archivo en formato GPX, KML o GeoJSON. Los archivos se guardan en el directorio de exportación de Straymap.",
 	"hintToggleOnMap": "Añade esta ruta al mapa o quítala. Las rutas que no están en el mapa permanecen en tu biblioteca.",

@@ -10,7 +10,12 @@ import { eq, and, inArray, sql } from 'drizzle-orm';
 import { dbConnection } from '../../dbLoader/DBConnection';
 import { trackPointsTable, tracksTable } from '../../trackRecording/db/schema/schema';
 import { linePointsTable, linesTable, tagsTable, tagsToLinesTable } from './schema/schema';
-import { withDbErrorHandling, withDbTransaction, parseReturningIds } from '../../dbLoader/utils';
+import {
+	ExecFn,
+	withDbErrorHandling,
+	withDbTransaction,
+	parseReturningIds,
+} from '../../dbLoader/utils';
 import { featureRegistry } from '../../FeatureRegistry';
 import { parseSerialized } from '../../../lib/utilsLight';
 import { pointToFakeLineStringFeature } from '../../../lib/utils';
@@ -411,6 +416,16 @@ export const lineRemoveTag = withDbErrorHandling(
 	}
 );
 
+/** The deletes of `deleteLines`, for a transaction which deletes more than that. */
+export const execDeleteLines = async (exec: ExecFn, ids: number[]) => {
+	const db = dbConnection.drizzle!;
+	await exec(db.delete(trackPointsTable).where(inArray(trackPointsTable.line_id, ids)));
+	await exec(db.delete(tracksTable).where(inArray(tracksTable.line_id, ids)));
+	await exec(db.delete(linePointsTable).where(inArray(linePointsTable.line_id, ids)));
+	await exec(db.delete(tagsToLinesTable).where(inArray(tagsToLinesTable.line_id, ids)));
+	await exec(db.delete(linesTable).where(inArray(linesTable.id, ids)));
+};
+
 /**
  * Deletes lines with everything that belongs to them, in one transaction.
  * The schema has ON DELETE rules, but PRAGMA foreign_keys may not be ON at
@@ -424,14 +439,7 @@ export const deleteLines = withDbErrorHandling(
 		if (!ids?.length || !dbConnection?.drizzle) {
 			return;
 		}
-		const db = dbConnection.drizzle;
-		await withDbTransaction(async (exec) => {
-			await exec(db.delete(trackPointsTable).where(inArray(trackPointsTable.line_id, ids)));
-			await exec(db.delete(tracksTable).where(inArray(tracksTable.line_id, ids)));
-			await exec(db.delete(linePointsTable).where(inArray(linePointsTable.line_id, ids)));
-			await exec(db.delete(tagsToLinesTable).where(inArray(tagsToLinesTable.line_id, ids)));
-			await exec(db.delete(linesTable).where(inArray(linesTable.id, ids)));
-		});
+		await withDbTransaction((exec) => execDeleteLines(exec, ids));
 	}
 );
 

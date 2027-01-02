@@ -30,7 +30,7 @@
 	"provider": "Provider",
 	"providerBrouter": "BRouter",
 	"providerStraightLine": "Straight line",
-	"hintProvider": "Select the routing engine used to calculate paths between waypoints. BRouter uses real road and path networks for turn-by-turn routing. Straight line draws a direct line subdivided at the given interval — useful for off-trail navigation.",
+	"hintProvider": "Select the routing engine used to calculate paths between waypoints. BRouter uses real road and path networks. Straight line draws a direct line subdivided at the given interval — useful for off-trail navigation.",
 	"interval": "Interval",
 	"hintInterval": "Distance between subdivision points along the straight line. Smaller values produce smoother lines but more data points.",
 	"brouterUnavailableTitle": "BRouter not available",

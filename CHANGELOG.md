@@ -95,6 +95,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Side drawers on narrow screens: after the start the closed drawers counted as
   open, so the first press on back did nothing and their handles were partly off
   the screen.
+- Import: a file that can't be read no longer makes the files after it in the
+  folder fail. Only that file is reported.
+- Route planning: the busy indicator no longer stays on when route planning is
+  stopped while the route is being calculated.
+- Texts: the help about opening a route in route planning no longer promises
+  turn-by-turn navigation, which the app doesn't have.
 - Tags: the button in the dialog of a tag that lists its routes was always
   disabled. The tag "recorded" has a note like the other system tags.
 - Statistics of several routes: the average speed was too high when only some of
