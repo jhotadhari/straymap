@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import { FC, memo, ReactNode, useCallback, useMemo, useRef, useState } from 'react';
+import { FC, memo, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, ViewStyle } from 'react-native';
 import { Icon, PaperProvider, useTheme } from 'react-native-paper';
@@ -16,6 +16,7 @@ import ButtonHighlight from '../primitives/ButtonHighlight';
 import InfoLabelRow from '../infoWrapper/InfoLabelRow';
 import { useButtonProps } from '../../../compose/useButtonProps';
 import { sharedStyles } from '../../../sharedStyles';
+import { registerOpenDialog } from '../../../lib/openDialogs';
 
 const DateTimePickerControl: FC<{
 	value: Date | undefined;
@@ -47,6 +48,9 @@ const DateTimePickerControl: FC<{
 	const [timePickerVisible, setTimePickerVisible] = useState(false);
 
 	const hasVisiblePicker = datePickerVisible || timePickerVisible;
+
+	// For code outside of React.
+	useEffect(() => (hasVisiblePicker ? registerOpenDialog() : undefined), [hasVisiblePicker]);
 
 	const customTheme = useMemo(
 		() => ({

@@ -41,6 +41,7 @@ import {
 import { sharedStyles } from '../../../sharedStyles';
 import useKeyboardShown from '../../../compose/useKeyboardShown';
 import { getHitSlop } from '../primitives/hitSlop';
+import { registerOpenDialog } from '../../../lib/openDialogs';
 
 const BACK_ICON_SIZE = DRAWER_ICON_SIZE;
 
@@ -102,6 +103,9 @@ const ModalWrapper: FC<{
 	const theme = useTheme();
 	const { t } = useTranslation();
 	const context = useContext(AppContext);
+
+	// For code outside of React.
+	useEffect(() => (visible ? registerOpenDialog() : undefined), [visible]);
 
 	// Track the keyboard's top edge from `endCoordinates.screenY` — this is
 	// the Y coordinate of the keyboard's top in screen space.  It is more
