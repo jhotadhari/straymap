@@ -416,13 +416,6 @@ export const lineRemoveTag = withDbErrorHandling(
 	}
 );
 
-/**
- * Deletes lines with everything that belongs to them, in one transaction.
- * The schema has ON DELETE rules, but PRAGMA foreign_keys may not be ON at
- * runtime, so each table is cleaned up here. The lines go last: with foreign
- * keys on, their deletion would clear `tracks.line_id`, and the tracks would
- * not be found any more.
- */
 /** The deletes of `deleteLines`, for a transaction which deletes more than that. */
 export const execDeleteLines = async (exec: ExecFn, ids: number[]) => {
 	const db = dbConnection.drizzle!;
@@ -433,6 +426,13 @@ export const execDeleteLines = async (exec: ExecFn, ids: number[]) => {
 	await exec(db.delete(linesTable).where(inArray(linesTable.id, ids)));
 };
 
+/**
+ * Deletes lines with everything that belongs to them, in one transaction.
+ * The schema has ON DELETE rules, but PRAGMA foreign_keys may not be ON at
+ * runtime, so each table is cleaned up here. The lines go last: with foreign
+ * keys on, their deletion would clear `tracks.line_id`, and the tracks would
+ * not be found any more.
+ */
 export const deleteLines = withDbErrorHandling(
 	'lines/actionsLine.deleteLines',
 	async (ids?: number[]) => {

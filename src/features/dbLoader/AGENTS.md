@@ -123,11 +123,11 @@ action` / `ON DELETE set null`, so orphaned rows are still possible there and th
   intentionally catches errors per-label so one failure doesn't skip the rest — its callee
   (`ensureTagByLabel`) is itself wrapped.
 - **Transactions**: multi-statement writes (`createLines`, `createRoutes`, `createRoutingPoints`,
-  `updateRoutingPoint`, `deleteRoute`, `createTrack` in `trackRecording/db/actionsTrack.ts`)
+  `updateRoutingPoint`, `deleteRouteAndLine`, `createTrack` in `trackRecording/db/actionsTrack.ts`)
   use `withDbTransaction()` from `dbLoader/utils.ts`. If a later statement throws, earlier
   statements in the same transaction are rolled back — no partial writes.
 - **Orphaned rows on delete**: don't rely on the `onDelete` rules of the schema, foreign keys may
-  not be enforced at runtime. `deleteLines`, `deleteTag` and `deleteRoute` delete the rows that
+  not be enforced at runtime. `deleteLines`, `deleteTag` and `deleteRouteAndLine` delete the rows that
   belong to a line, tag or route themselves. Migration 0005 removed what `deleteLines` left behind
   before it did that.
 - **`forEach(async ...)` is unsafe and was previously used for tag-linking** in `createLines`
