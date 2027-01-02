@@ -15,6 +15,7 @@ import { AppContext } from '../../../Context';
 import { DRAWER_WIDTH } from '../constants';
 import { useAppSelector } from '../../../store/hooks';
 import { selectUiItemKeys } from '../../ui/selectors';
+import { registerDrawerHandles } from '../../../lib/drawerHandles';
 
 const Drawers = () => {
 	const { drawerControlsRef, mapHeight } = useContext(AppContext);
@@ -55,7 +56,7 @@ const Drawers = () => {
 	]);
 
 	useEffect(() => {
-		drawerControlsRef.current = {
+		const controls = {
 			left: {
 				translationX: translationXLeft,
 				getIsFullyCollapsed: drawerStateLeft.getIsFullyCollapsed,
@@ -67,6 +68,9 @@ const Drawers = () => {
 				expand: drawerStateRight.expand,
 			},
 		};
+		drawerControlsRef.current = controls;
+		// For code outside of React.
+		return registerDrawerHandles(controls);
 	}, [
 		drawerStateLeft,
 		drawerStateRight,
