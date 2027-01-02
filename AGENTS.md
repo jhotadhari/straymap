@@ -228,32 +228,43 @@ stops while the property is set in a `gradle.properties` or the environment. The
   meanwhile counts. After the flight, and after a `jump`, center mode goes back to the own position after its usual
   delay.
 
-| Command  | Values                                                                                                        | Answer                                                                                                                                     |
-| -------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `jump`   | `lng` with `lat`, `zoom`, `bearing`, `tilt`; any of them                                                      |                                                                                                                                            |
-| `flight` | `name` (`flights.ts`) or `keys` (URL-encoded JSON, see `FlightKey`), `speed`                                  | at the start and at the end                                                                                                                |
-| `stop`   |                                                                                                               |                                                                                                                                            |
-| `state`  |                                                                                                               | position, zoom, tilt, bearing, `isFlying`, `isStill`, what of 3D is drawn (`view3d`) and `ui`. Without a map, no position and no `isStill` |
-| `set`    | `terrain`, `globe`, `tilt`, `rotation`: `on`, `off` or `saved` (back to the setting), for this run of the app | `view3d`                                                                                                                                   |
-| `get`    | `path` in the store, for example `ui.uiItemKeys`; arrays by index                                             | `path`, `value`. Too long for a line of the log: `isCut: true` and `value` as the beginning of the JSON text                               |
-| `wait`   | `timeout` in ms, 20000 if left out                                                                            | `waitedMs` when no task runs and the map stands still, for two checks in a row. Otherwise an error with `busy` and `isStill`               |
-| `open`   | one of `page=<key>`, `drawer=<panel key>`, `bottom=<tab key>`                                                 | `before` and `ui`                                                                                                                          |
-| `close`  | nothing: all pages. Or `drawer=left`, `right`, `bottom`                                                       | `before` and `ui`                                                                                                                          |
+| Command  | Values                                                                                                        | Answer                                                                                                                                                           |
+| -------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `jump`   | `lng` with `lat`, `zoom`, `bearing`, `tilt`; any of them                                                      |                                                                                                                                                                  |
+| `flight` | `name` (`flights.ts`) or `keys` (URL-encoded JSON, see `FlightKey`), `speed`                                  | at the start and at the end                                                                                                                                      |
+| `stop`   |                                                                                                               |                                                                                                                                                                  |
+| `state`  |                                                                                                               | position, zoom, tilt, bearing, `isFlying`, `isStill`, what of 3D is drawn (`view3d`) and `ui`. Without a map, no position and no `isStill`                       |
+| `set`    | `terrain`, `globe`, `tilt`, `rotation`: `on`, `off` or `saved` (back to the setting), for this run of the app | `view3d`                                                                                                                                                         |
+| `get`    | `path` in the store, for example `ui.uiItemKeys`; arrays by index                                             | `path`, `value`. Too long for a line of the log: `isCut: true` and `value` as the beginning of the JSON text. See below                                          |
+| `wait`   | `timeout` in ms, 20000 if left out, 600000 at most                                                            | `waitedMs` when no task and no database query runs and the map stands still, for two checks in a row. Otherwise an error with `busy`, `isStill` and `isFetching` |
+| `open`   | one of `page=<key>`, `drawer=<panel key>`, `bottom=<tab key>`                                                 | `before` and `ui`                                                                                                                                                |
+| `close`  | nothing: all pages. Or `drawer=left`, `right`, `bottom`                                                       | `before` and `ui`                                                                                                                                                |
 
-`ui` and `before` are `{ pages, drawers: { left: { selected, isOpen }, right, bottom }, busy }`; `selected` is `null`
-when nothing is. `isOpen` says where the drawer is, also while a page hides it.
+`ui` and `before` are `{ pages, drawers: { left: { selected, isOpen }, right, bottom }, busy, isDialogOpen }`.
+`isOpen` says where the drawer is, also while a page hides it. `selected` is `null` when nothing is: no command selects
+nothing again, so whoever puts `before` back reports that instead.
 
 - `open page` makes that page the only one. `open drawer` and `open bottom` close all pages first. An unknown key is
   answered with the valid ones, and a panel which is on no side is not moved.
-- Pages which commands don't open (`src/testCommands/ui.ts`): `chartFullscreen` needs a line picked in the app.
-  `import` stops a running import when it is left, so commands don't leave it either.
-- The page `maps` saves when it is left. Without changes that writes the settings as they are. While it has unsaved
-  changes, commands neither leave nor enter it.
+- `open` and `close` which fail after they have started answer with `before` and `ui` too, as part may be done.
+- `open` and `close` do nothing while a dialog is open (`isDialogOpen`): it may hold changes which only it knows. Close
+  it with the back key or its button. Counted are the dialogs of `ModalWrapper` and the date and time pickers
+  (`src/lib/openDialogs.ts`). Not counted are the menus of `react-native-popover-view` and the map's context menu.
+  A new kind of dialog has to register there.
+- They also do nothing while the maps have unsaved changes, from the page or the drawer panel `maps`.
+- Text typed into a field of a page, without a dialog, can still be lost when a command leaves the page or drawer.
+- Commands only open and leave pages which were checked (`PAGES` in `src/testCommands/ui.ts`); a test fails when the
+  app has a page which is not listed. `chartFullscreen` is not opened, as it needs a line picked in the app. `import`
+  stops a running import when it is left, so commands neither open nor leave it.
+- The page `maps` saves when it is left. Without changes that writes the settings as they are.
 - Otherwise leaving a page which the user opened does what the back button does: for example `linesBrowser` keeps which
   lines the user has put on the map.
 - Whether a drawer is open is not in the store: `src/lib/drawerHandles.ts` reaches it from outside of React.
-- A new page has to be checked: does opening and leaving it write something or go online? Then refuse it in `ui.ts`.
-- What `get` reads can be private (positions, lines).
+- `wait` needs the app in front: timers rest otherwise, and then its time limit does too.
+- `get` hides user info and query of URLs (`?***`), as own online maps often have a key there. **A key which is part
+  of a URL's path cannot be recognised** and is answered as it is. `NaN`, `Infinity`, functions and `undefined` are
+  answered as the texts `[NaN]`, `[Infinity]`, `[function]` and `[undefined]`.
+- What `get` reads can be private (positions, lines, keys).
 
 A flight is answered twice, at its start and at its end. The end has `frames`, `longestGapMs` and `durationMs`: those
 are frames of the app's JavaScript, not of the map. Whether tiles are loaded is not known; play a flight once before
