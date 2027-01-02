@@ -1,16 +1,16 @@
 {
 	"createdBy": "Created by",
-	"label": "label",
+	"label": "Label",
 	"zoom": "Zoom",
 	"globalDEM": "Global DEM",
 	"file": "Map file",
 	"selectFile": "Select map file",
-	"demDir": "DEM Directory",
+	"demDir": "DEM directory",
 	"demLabel": {
 		"shading": "Shading, {{label}}",
 		"shadingGlobal": "Shading, global, {{label}}"
 	},
-	"selectDemDir": "Select layer DEM Directory",
+	"selectDemDir": "Select layer DEM directory",
 	"useAppHgt": "Use global",
 	"useCache": "Use cache",
 	"openAppHgt": "Global",
@@ -51,7 +51,7 @@
 	"overlay_one": "Overlay",
 	"overlay_other": "Overlays",
 	"hasLabels": "Labels",
-	"hasBuildings": "3D Buildings",
+	"hasBuildings": "3D buildings",
 	"layer_one": "Map layer",
 	"layer_other": "Map layers",
 	"layerShort_one": "Layer",
@@ -128,15 +128,15 @@
 			"hint": "The magnitude determines the intensity of the shading."
 		},
 		"maxSlope": {
-			"label": "Maximum Slope",
+			"label": "Maximum slope",
 			"hint": "The smallest slope that will have the darkest shade.\n\nAll larger slopes will have the same shade, the darkest one.\n\nShould be larger than zero.\n\nThe default is 80.\n\n[percentage, %]"
 		},
 		"minSlope": {
-			"label": "Minimum Slope",
-			"hint": "The largest slope that will have the lightest shade.\n\nAll smaller slopes will have the same shade, the lightest one.\n\nShould be in the range of zero and \"Maximum Slope\".\n\nThe default is 0 (zero).\n\n[percentage, %]"
+			"label": "Minimum slope",
+			"hint": "The largest slope that will have the lightest shade.\n\nAll smaller slopes will have the same shade, the lightest one.\n\nShould be in the range of zero and \"Maximum slope\".\n\nThe default is 0 (zero).\n\n[percentage, %]"
 		},
 		"asymmetryFactor": {
-			"label": "Asymmetry Factor",
+			"label": "Asymmetry factor",
 			"hint": "Number between 0 and 1.\n\nWhen 1 the reference direction (NW by default) slopes will get minimal shading (max asymmetry effect),\n\nwhen 0 the shading will be symmetrical in all directions (no asymmetry effect).\n\nAny value larger than 0 will make the shading smoothly asymmetrical, with slopes closer to the reference direction less shaded than slopes in the opposite direction as the factor increases.\n\nThe default is 0.5"
 		}
 	},
@@ -195,7 +195,7 @@
 			"canada": "Canada",
 			"southamerica": "South and Middle America",
 			"oceania": "Australia, New Zealand, Oceania",
-			"world": "General Maps"
+			"world": "General maps"
 		},
 		"button": {
 			"maps": "Download a map",

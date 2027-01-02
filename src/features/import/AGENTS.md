@@ -61,7 +61,7 @@ Renders all configuration controls in order:
 9. **`DateExtractRowControl`** — switch for auto date extraction + gear icon to open `DatePatternEditorModal`.
    Date patterns are tried in order — the first matching pattern wins.
 
-10. **`ImportButton`** — dry-run switch + "Start Import" / "Start dry run" button.
+10. **`ImportButton`** — dry-run switch + "Start import" / "Start dry run" button.
     Disabled when `selectionCount === 0` or when `titleMode === 'regex'` and `getRegexWarnings()` returns a warning.
 
 ### Result display (`StepResult/`)
@@ -70,9 +70,9 @@ The result page is split into four files:
 
 | File                                 | Role                                                                                                                                                                                                                                                                  |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `StepResult/index.tsx`               | Container: dry-run notice banner, button bar ("Back to Configuration" / "Close Importer"), FlashList of file rows. In dry-run mode, hardware back button is intercepted → goes back to configuration instead of popping the navigation stack.                         |
+| `StepResult/index.tsx`               | Container: dry-run notice banner, button bar ("Back to configuration" / "Close importer"), FlashList of file rows. In dry-run mode, hardware back button is intercepted → goes back to configuration instead of popping the navigation stack.                         |
 | `StepResult/FileRow.tsx`             | Per-file result row. Shows: status icon, filename, per-file counts (merged / new tracks / overwritten / skipped / skipped-geom), title extraction info, tag badges via `TagBadge`, custom date extraction info. Renders `<UnmatchedLines />` for stale unmatched IDs. |
-| `StepResult/UnmatchedLines.tsx`      | Owns the `remainingIds` local state. Conditionally renders the warning button (`"N unmatched track(s) need attention"`) + `UnmatchedLinesModal`. Button auto-hides when all IDs are deleted.                                                                          |
+| `StepResult/UnmatchedLines.tsx`      | Owns the `remainingIds` local state. Conditionally renders the warning button (`"N unmatched route(s) need attention"`) + `UnmatchedLinesModal`. Button auto-hides when all IDs are deleted.                                                                          |
 | `StepResult/UnmatchedLinesModal.tsx` | Modal with explanatory text, select-all / select-none buttons, FlashList of unmatched lines with `ListItem` + `Checkbox` rows, and "Delete N checked" button. After delete, calls `onIdsChange` to update parent state.                                               |
 
 The `FileRow` counts logic handles merge mode, overwrite, and partial-import scenarios with distinct labels (`resultTracksMerged`, `resultNewTracks`, `resultTracksOf`, `resultSuccess`, `resultOverwritten`, `resultSkippedExisting`, `resultSkippedGeom`).
@@ -377,19 +377,19 @@ Feature translations at `assets/i18n/{en,de,es,pt}.json`. Notable keys:
 | `tagModeNoneLabel`             | Anchor button text: "No additional tags"                        |
 | `tagModeExistingLabel`         | Anchor button: "%s additional tags"                             |
 | `tagModeRegexLabel`            | Anchor button: "Regex — %s pattern(s)"                          |
-| `startImport`                  | Button: "Start Import"                                          |
+| `startImport`                  | Button: "Start import"                                          |
 | `startDryRun`                  | Button: "Start dry run"                                         |
 | `mergeMode`                    | Label: "Merge into one route per file"                          |
 | `resultDryRunNotice`           | Banner: "Dry run — no data was changed on device."              |
-| `resultCloseImporter`          | Button: "Close Importer"                                        |
-| `resultBackToConfiguration`    | Button: "Back to Configuration" (dry run only)                  |
+| `resultCloseImporter`          | Button: "Close importer"                                        |
+| `resultBackToConfiguration`    | Button: "Back to configuration" (dry run only)                  |
 | `resultTitleVia`               | "Title: '%s' (%s)" — extracted title + mode label               |
 | `resultTracksNamed`            | "%s named / %s unnamed" (non-merge mode)                        |
 | `resultTracksMerged`           | "%s tracks merged into 1 route"                                 |
-| `resultNewTracks`              | "%s new tracks imported" (when overwrite mode)                  |
+| `resultNewTracks`              | "%s new routes imported" (when overwrite mode)                  |
 | `resultDateApplied`            | "%s: %s (extracted from filename by '%s')"                      |
 | `resultRegexNoMatch`           | "Title regex produced no match"                                 |
-| `resultUnmatchedButton`        | "%s unmatched track(s) need attention"                          |
+| `resultUnmatchedButton`        | "%s unmatched route(s) need attention"                          |
 | `resultUnmatchedExplanation`   | Explanatory text in unmatched lines modal                       |
 | `resultUnmatchedDeleteChecked` | "Delete %s checked"                                             |
 | `routeN`                       | "Route %s" — fallback title for unmatched lines without a title |

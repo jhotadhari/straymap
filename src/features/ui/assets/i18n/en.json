@@ -3,7 +3,7 @@
 	"license": "License",
 	"readmeSections": {
 		"codeEcosystem": {
-			"title": "Straymap Code Ecosystem",
+			"title": "Straymap code ecosystem",
 			"body": "Core parts of Straymap are published as standalone, reusable packages — anyone can pick them up and use them in their own projects.\n\n- [react-native-mapsforge-vtm](https://github.com/jhotadhari/react-native-mapsforge-vtm) — React Native wrapper for mapsforge's vtm map rendering engine\n- [react-native-mapsforge-vtm-ext-path-color-ramp](https://github.com/jhotadhari/react-native-mapsforge-vtm-ext-path-color-ramp) — Extension for map path color-ramp styling\n- [react-native-brouter](https://github.com/jhotadhari/react-native-brouter) — React Native wrapper for the BRouter offline routing engine\n- [@jhotadhari/release-kit](https://github.com/jhotadhari/release-kit) — Release automation toolkit\n- [react-native-hardwarekey-event](https://github.com/jhotadhari/react-native-hardwarekey-event) — Hardware key event handling for React Native\n"
 		},
 		"contribution": {
@@ -19,12 +19,12 @@
 			"body": "Straymap is gratis, non-commercial, not intended for profit. If you can afford to pay for it, you're free to do so. Otherwise, just use it.\n\n[![liberapay](https://liberapay.com/assets/widgets/donate.svg)](https://liberapay.com/jhotadhari/donate)\n[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/H2H3162PAG)\n"
 		},
 		"freeSoftware": {
-			"title": "Free Software",
+			"title": "Free software",
 			"body": "Straymap is [Free Software](https://www.gnu.org/philosophy/free-sw.en.html) ([source code](https://github.com/jhotadhari/straymap)):\n\n> \"Free software\" means that **the users have the freedom to run, copy, distribute, study, change and improve the software**. It's a matter of liberty, not price.\n"
 		},
 		"privacy": {
 			"title": "Privacy",
-			"body": "Straymap contains **no trackers** of any kind. All data stays on-device — nothing is collected, uploaded, or shared.\n\nWorks offline. Some features go online, only if you use them: see [the list](https://github.com/jhotadhari/straymap/blob/main/PRIVACY.md#online-access).\n\n[Full Privacy Policy](https://github.com/jhotadhari/straymap/blob/main/PRIVACY.md)\n"
+			"body": "Straymap contains **no trackers** of any kind. All data stays on-device — nothing is collected, uploaded, or shared.\n\nWorks offline. Some features go online, only if you use them: see [the list](https://github.com/jhotadhari/straymap/blob/main/PRIVACY.md#online-access).\n\n[Full privacy policy](https://github.com/jhotadhari/straymap/blob/main/PRIVACY.md)\n"
 		},
 		"whereToGetMaps": {
 			"title": "Where to get maps?",
@@ -33,13 +33,12 @@
 	},
 	"slogan": "Android offline map app for stray cyclists and roaming vagabonds",
 	"sourceHostedOnGithub": "Source code is hosted on github",
-	"gitStatus": "Git Status",
+	"gitStatus": "Git status",
 	"latestCommit": "Latest commit",
 	"items": {
 		"settings": "Settings",
 		"about": "About",
 		"general": "General",
-		"appearance": "Appearance",
 		"dashboard": "Dashboard",
 		"drawers": "Drawers",
 		"maps": "Maps",

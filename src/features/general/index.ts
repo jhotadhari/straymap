@@ -23,13 +23,11 @@ export default {
 	settingsControls: [
 		{
 			key: 'unitPref',
-			label: 'general.unitPref',
 			Control: UnitPrefControl,
 			priority: 100,
 		},
 		{
 			key: 'hardwareKey',
-			label: 'general.hardwareKeys',
 			Control: HardwareKeyControl,
 			priority: 500,
 		},

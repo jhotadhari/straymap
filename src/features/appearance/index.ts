@@ -22,7 +22,6 @@ export default {
 	settingsControls: [
 		{
 			key: 'theme',
-			label: 'appearance.theme',
 			Control: ThemeControl,
 			priority: 50,
 		},

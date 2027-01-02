@@ -119,7 +119,7 @@ export type NumType = 'int' | 'float';
 
 export interface SettingsControlFragment {
 	key: string;
-	label: string;
+	label?: string;
 	Control: ElementType;
 	priority?: number;
 }

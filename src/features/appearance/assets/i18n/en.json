@@ -10,7 +10,7 @@
 		"projected": "Follows the ground"
 	},
 	"target": "Target",
-	"target-variant": "Target-Variant",
+	"target-variant": "Target variant",
 	"themeOptions": {
 		"light": "Light",
 		"dark": "Dark",

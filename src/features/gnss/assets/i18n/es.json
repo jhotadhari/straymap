@@ -14,7 +14,7 @@
 	"enableGnss": "Activar GNSS",
 	"centerMode": "Modo de centrado automático",
 	"recenterDelay": "Recentrar tras (s)",
-	"drawerPanel": "Lado del panel",
+	"drawerPanel": "Panel de seguimiento",
 	"drawerPanelSide": {
 		"none": "Sin panel",
 		"left": "Lado izquierdo",
@@ -41,8 +41,8 @@
 	"hintMarkerPreview": "Vista previa en vivo del marcador configurado.",
 	"hideMeasurement": "Ocultar medición",
 	"showMeasurement": "Mostrar medición",
-	"sectionGnssPositioning": "GNSS Y POSICIONAMIENTO",
-	"sectionDisplayDrawer": "PANTALLA",
+	"sectionGnssPositioning": "GNSS y posicionamiento",
+	"sectionDisplayDrawer": "Pantalla",
 	"desc": {
 		"gnssCoordinates": "Tu posición actual según el receptor GNSS.",
 		"gnssAccuracy": "Precisión estimada de la posición GNSS actual.",
