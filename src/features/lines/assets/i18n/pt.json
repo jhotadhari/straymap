@@ -152,11 +152,12 @@
 	"editTags": "Editar tags",
 	"tagsBrowser": "Navegador de tags",
 	"tagsDeleteConfirmationBody": "Tem certeza de que deseja excluir %s tag(s)? Isso não pode ser desfeito. Nenhuma rota será excluída.",
-	"showRoutesWithTags": "Mostrar rotas com estas tags",
+	"showRoutesWithTags": "Listar rotas com estas tags",
 	"showRoutes": "Rotas",
 	"showRoutesWithTagHint": "Abre o navegador de rotas filtrado por rotas com esta tag.",
-	"showRoutesWithTag": "Mostrar rotas",
+	"showRoutesWithTag": "Listar rotas",
 	"hintSystemTagNote": {
+		"recorded": "Etiqueta do sistema: atribuída automaticamente a rotas gravadas.",
 		"imported": "Etiqueta do sistema: atribuída automaticamente a rotas importadas.",
 		"routing": "Etiqueta do sistema: atribuída automaticamente pelo modo de planejamento de rota."
 	},

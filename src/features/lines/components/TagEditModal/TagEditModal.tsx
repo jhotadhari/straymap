@@ -12,7 +12,7 @@ import ModalWrapper from '../../../../components/generic/wrapper/ModalWrapper';
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
 import { invalidateTagsTable, invalidateLinesQueries } from '../../db/queryFns';
 import { updateTag } from '../../db/actionsTag';
-import { queryAllTags } from '../../db/queryFns';
+import { queryTagsWithLineCounts } from '../../db/queryFns';
 import { selectTagTemp } from '../../selectors';
 import { setTagTemp } from '../../slice';
 import { TagEditModalContext } from './Context';
@@ -32,8 +32,12 @@ const TagEditModal: FC = () => {
 	const tagId = tagTemp?.id;
 
 	const { data: tag } = useQuery({
-		queryKey: ['tags'],
-		queryFn: queryAllTags,
+		// Under `tagsTable`, so invalidateTagsTable covers it. Not every change
+		// of a line's tags invalidates (a new recording doesn't), so the count
+		// is also refetched each time the modal opens.
+		queryKey: ['tagsTable'],
+		queryFn: queryTagsWithLineCounts,
+		staleTime: 0,
 		enabled: !!tagId,
 		select: (tags) => tags.find((t) => t.id === tagId) ?? null,
 	});
@@ -90,7 +94,7 @@ const TagEditModal: FC = () => {
 
 	const contextValue = useMemo(
 		() => ({
-			tag: tag ? { ...tag, line_count: 0 } : null,
+			tag,
 			onDismiss,
 		}),
 		[tag, onDismiss]

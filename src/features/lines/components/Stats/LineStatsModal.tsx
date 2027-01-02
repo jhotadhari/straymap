@@ -2,7 +2,7 @@
  * External dependencies
  */
 import { memo, useMemo } from 'react';
-import { get, pick } from 'lodash-es';
+import { pick } from 'lodash-es';
 import { useQuery } from '@tanstack/react-query';
 import { Text } from 'react-native-paper';
 import { sprintf } from 'sprintf-js';
@@ -46,7 +46,7 @@ const LineStatsModal = memo(
 		const { data: lines } = useQuery({
 			queryKey: ['lines', lineIds],
 			queryFn: queryLinesWithoutGeom,
-			select: (ls: LinePartial[]) => ls.map((line) => pick(line, ['stats'])),
+			select: (ls: LinePartial[]) => ls.map((line) => pick(line, ['id', 'stats'])),
 		});
 
 		const stats = useMemo(
@@ -84,16 +84,12 @@ const LineStatsModal = memo(
 			gcTime: 1000 * 10,
 		});
 
-		// Geometry length feeds the sections' avg-speed derivation
-		// (aggregated length over aggregated moving time).
-		const geometryLength = get(stats, 'length', 0) as number;
-
 		const recordingSection = useMemo(
 			() => ({
 				...buildTrackingStatsSection(
 					(perLineStats ?? []).map((stats) => ({ lineId: stats.lineId, stats })),
 					lineIds.length,
-					geometryLength
+					lines ?? []
 				),
 				headingKey: 'lines.statsRecording',
 				partialKey: 'lines.statsRecordingPartial',
@@ -101,7 +97,7 @@ const LineStatsModal = memo(
 			[
 				perLineStats,
 				lineIds,
-				geometryLength,
+				lines,
 			]
 		);
 
@@ -113,7 +109,7 @@ const LineStatsModal = memo(
 						stats: s as LineTrackPointsStats,
 					})),
 					lineIds.length,
-					geometryLength
+					lines ?? []
 				),
 				headingKey: 'lines.statsTime',
 				partialKey: 'lines.statsTimePartial',
@@ -121,7 +117,7 @@ const LineStatsModal = memo(
 			[
 				importedStats,
 				lineIds,
-				geometryLength,
+				lines,
 			]
 		);
 

@@ -152,11 +152,12 @@
 	"editTags": "Edit tags",
 	"tagsBrowser": "Tags browser",
 	"tagsDeleteConfirmationBody": "Are you sure you want to delete %s tag(s)? This cannot be undone. No routes will be deleted.",
-	"showRoutesWithTags": "Show routes with these tags",
+	"showRoutesWithTags": "List routes with these tags",
 	"showRoutes": "Routes",
 	"showRoutesWithTagHint": "Open the routes browser filtered to routes that have this tag.",
-	"showRoutesWithTag": "Show routes",
+	"showRoutesWithTag": "List routes",
 	"hintSystemTagNote": {
+		"recorded": "System tag: auto-assigned to recorded routes.",
 		"imported": "System tag: auto-assigned to imported routes.",
 		"routing": "System tag: auto-assigned by route planning mode."
 	},
