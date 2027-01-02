@@ -38,6 +38,36 @@ export const readPath = (state: unknown, path: string): unknown => {
 	return value ?? null;
 };
 
+/** A URL up to where it surely ends. */
+const URL_IN_TEXT = /\b([a-z][a-z0-9+.-]*:\/\/)([^\s/?#"<>]*@)?([^\s?#"<>]*)(\?[^\s"<>]*)?/gi;
+
+/**
+ * Hides user info and query of every URL in a text: own online maps often have
+ * a key there. A key as a part of the path cannot be told from the path.
+ */
+export const maskUrls = (text: string) =>
+	text.replace(
+		URL_IN_TEXT,
+		(_url, scheme, user, rest, query) =>
+			scheme + (user ? '***@' : '') + rest + (query ? '?***' : '')
+	);
+
+/** A copy of the value with the URLs in all its texts masked. */
+export const toAnswerable = (value: unknown): unknown => {
+	if ('string' === typeof value) {
+		return maskUrls(value);
+	}
+	if (Array.isArray(value)) {
+		return value.map(toAnswerable);
+	}
+	if ('object' === typeof value && null !== value) {
+		return Object.fromEntries(
+			Object.entries(value).map(([name, entry]) => [maskUrls(name), toAnswerable(entry)])
+		);
+	}
+	return value;
+};
+
 /**
  * The answer of `get`. When its line would be too long, the value is the
  * beginning of the JSON text, as long as it fits.

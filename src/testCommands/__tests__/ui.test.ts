@@ -211,6 +211,41 @@ describe('get', () => {
 		expect(bytes).toBe(Buffer.byteLength(lines[0]!, 'utf8'));
 	});
 
+	it('masks user info and query of URLs, also inside values and texts', async () => {
+		const { run } = setup({
+			baseMap: {
+				layers: [
+					{
+						url: 'https://user:secret@tiles.example.org/{z}/{x}/{y}.png?key=secret&v=2',
+						note: 'from http://example.org/a?token=secret and ftp://secret@example.org',
+					},
+				],
+				byUrl: { 'https://example.org/?key=secret': 1 },
+			},
+		});
+		expect((await run('get?path=baseMap.layers')).value).toEqual([
+			{
+				url: 'https://***@tiles.example.org/{z}/{x}/{y}.png?***',
+				note: 'from http://example.org/a?*** and ftp://***@example.org',
+			},
+		]);
+		expect((await run('get?path=baseMap.byUrl')).value).toEqual({
+			'https://example.org/?***': 1,
+		});
+		expect((await run('get?path=baseMap.layers.0.url')).value).not.toContain('secret');
+	});
+
+	it('leaves other texts alone', async () => {
+		const texts = [
+			'https://tiles.example.org/{z}/{x}/{y}.png',
+			'/storage/maps?a=b',
+			'why? a@b',
+			'content://provider/tree/primary%3Amaps',
+		];
+		const { run } = setup({ baseMap: { texts } });
+		expect((await run('get?path=baseMap.texts')).value).toEqual(texts);
+	});
+
 	it('does not cut what just fits', async () => {
 		const { run, lines } = setup({ baseMap: { text: 'a'.repeat(3700) } });
 		expect(await run('get?path=baseMap.text')).not.toHaveProperty('isCut');

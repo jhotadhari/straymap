@@ -31,7 +31,7 @@ import { setIsCenterPaused } from '../features/gnss/slice';
 import { CameraPose, createFlightPath, FlightKey, isLngLat, parseFlightKeys } from './flightPath';
 import { FLIGHTS } from './flights';
 import { parseCommandLink } from './link';
-import { fitAnswer, readPath } from './getValue';
+import { fitAnswer, readPath, toAnswerable } from './getValue';
 import { createUiCommands, UiContext } from './ui';
 
 export const LOG_PREFIX = 'STRAYMAP-TEST ';
@@ -372,7 +372,7 @@ export const createCommandHandler = (context: CommandContext) => {
 			if (!path) {
 				throw new Error('get needs a path, like ui.uiItemKeys');
 			}
-			answer(fitAnswer(path, readPath(store.getState(), path), toLine));
+			answer(fitAnswer(path, toAnswerable(readPath(store.getState(), path)), toLine));
 		},
 		wait: waitUntilReady,
 		open,
