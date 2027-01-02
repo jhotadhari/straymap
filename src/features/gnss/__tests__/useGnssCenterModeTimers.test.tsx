@@ -42,8 +42,6 @@ const fix = (lng: number) => ({
 	timestamp: lng * 1000,
 });
 
-type GeneralState = { unitPrefs: object; mapUpdateInterval: number };
-
 const createStore = (mapUpdateInterval: number) =>
 	configureStore({
 		reducer: {
@@ -51,15 +49,8 @@ const createStore = (mapUpdateInterval: number) =>
 			measure: (state = { position: null }) => state,
 			routing: (state = { movedPointId: null }) => state,
 			general: (
-				state: GeneralState = {
-					unitPrefs: { distance: { unit: 'km', round: 1 } },
-					mapUpdateInterval,
-				},
-				action: { type: string; payload?: number }
-			): GeneralState =>
-				'interval' === action.type
-					? { ...state, mapUpdateInterval: action.payload! }
-					: state,
+				state = { unitPrefs: { distance: { unit: 'km', round: 1 } }, mapUpdateInterval }
+			) => state,
 		},
 	});
 
@@ -94,15 +85,11 @@ const setup = async (mapUpdateInterval = 40) => {
 		});
 	const wait = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
 	const poll = () => act(async () => mockPoll(currentMapEventRef.current));
-	/** A new fix, while the map still reports the position before the flight. */
-	const staleAfterFlight = async (ms: number) => {
-		await wait(1000);
-		await dispatch(setGnssPosition(fix(2)));
-		await wait(ms);
-		await poll();
-		return result.mode;
+	/** The map sends an event, each one is a new object. */
+	const mapShows = (lng: number) => {
+		currentMapEventRef.current = { center: [lng, 0] };
 	};
-	return { dispatch, wait, poll, staleAfterFlight };
+	return { dispatch, wait, poll, mapShows };
 };
 
 beforeEach(() => {
@@ -133,35 +120,45 @@ describe('useGnssCenterMode timers', () => {
 	});
 
 	it.each([
-		// mapUpdateInterval, time since the flight, mode
-		[
-			40,
-			299,
-			'centered',
-		],
-		[
-			40,
-			301,
-			'pannedAway',
-		],
-		[
-			500,
-			999,
-			'centered',
-		],
-		[
-			500,
-			1001,
-			'pannedAway',
-		],
-	])('with an interval of %i ms, %i ms after a flight: %s', async (interval, ms, mode) => {
-		const { staleAfterFlight } = await setup(interval);
-		expect(await staleAfterFlight(ms)).toBe(mode);
+		// time since the flight, mode
+		[299, 'centered'],
+		[301, 'pannedAway'],
+	])('%i ms after a flight without a map event: %s', async (ms, mode) => {
+		const { dispatch, wait, poll } = await setup();
+		await wait(1000);
+		await dispatch(setGnssPosition(fix(2)));
+		await wait(ms);
+		await poll();
+		expect(result.mode).toBe(mode);
 	});
 
-	it('follows a change of the interval while running', async () => {
-		const { dispatch, staleAfterFlight } = await setup(40);
-		await dispatch({ type: 'interval', payload: 500 });
-		expect(await staleAfterFlight(999)).toBe('centered');
+	it.each([
+		40,
+		500,
+		1000,
+	])('notices a pan between fixes of every second, interval %i ms', async (interval) => {
+		const { dispatch, wait, poll, mapShows } = await setup(interval);
+		for (const lng of [
+			2,
+			3,
+			4,
+		]) {
+			await dispatch(setGnssPosition(fix(lng)));
+			// Still the event from before the flight.
+			await poll();
+			expect(result.mode).toBe('centered');
+			mapShows(lng);
+			await wait(1000);
+			await poll();
+			expect(result.mode).toBe('centered');
+		}
+
+		await dispatch(setGnssPosition(fix(5)));
+		mapShows(5);
+		await wait(100);
+		mapShows(20);
+		await poll();
+
+		expect(result.mode).toBe('pannedAway');
 	});
 });

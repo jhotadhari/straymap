@@ -48,12 +48,7 @@ const createStore = () =>
 			gnss: gnssReducer,
 			measure: (state = { position: null }) => state,
 			routing: (state = { movedPointId: null }) => state,
-			general: (
-				state = {
-					unitPrefs: { distance: { unit: 'km', round: 1 } },
-					mapUpdateInterval: 40,
-				}
-			) => state,
+			general: (state = { unitPrefs: { distance: { unit: 'km', round: 1 } } }) => state,
 		},
 	});
 
