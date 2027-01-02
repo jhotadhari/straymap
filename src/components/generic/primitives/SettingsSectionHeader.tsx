@@ -3,39 +3,32 @@
  */
 import { FC } from 'react';
 import { StyleSheet, TextStyle } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 
 /**
- * Muted section heading rendered above each settings group —
- * the flat list equivalent of the Material 3 grouped-list look.
+ * Section heading rendered above each settings group, larger than the
+ * labels of the rows below it.
  */
 const SettingsSectionHeader: FC<{ title: string; first?: boolean; style?: TextStyle }> = ({
 	title,
 	first,
 	style,
-}) => {
-	const theme = useTheme();
-
-	return (
-		<Text
-			accessibilityRole="header"
-			style={[
-				styles.header,
-				first && styles.first,
-				{ color: theme.colors.onSurfaceVariant },
-				style,
-			]}
-		>
-			{title}
-		</Text>
-	);
-};
+}) => (
+	<Text
+		variant="titleMedium"
+		accessibilityRole="header"
+		style={[
+			styles.header,
+			first && styles.first,
+			style,
+		]}
+	>
+		{title}
+	</Text>
+);
 
 const styles = StyleSheet.create({
 	header: {
-		fontSize: 12,
-		fontWeight: '600',
-		letterSpacing: 1,
 		marginTop: 24,
 		marginBottom: 8,
 	},
