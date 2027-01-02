@@ -12,6 +12,7 @@ import {
 	RoutingSettings,
 	RoutingState,
 	checkBrouterAvailability,
+	deleteSegments,
 	initialSettings,
 	processRouting,
 	setInitialized,
@@ -117,10 +118,7 @@ startAppListening({
 	actionCreator: setIsRoutingAction,
 	effect: async (action, listenerApi) => {
 		if (!action.payload) {
-			// Routing stopped.  Don't clear the busy key here — an
-			// in-flight processRouting may still be computing segments
-			// and updating the DB.  The setSegment listener below will
-			// clear the key when the last segment finishes.
+			// Routing stopped, nothing to calculate.
 			return;
 		}
 
@@ -175,19 +173,14 @@ startAppListening({
 	},
 });
 
-// Busy key 'routing:calc': set when any segment is being fetched from brouter.
-let routingCalcBusy = false;
+// Busy key 'routing:calc': set while a segment of the active route is being
+// fetched. Stopping or switching the route and removing a segment end that
+// too: the result of such a calculation isn't published any more.
 startAppListening({
-	actionCreator: setSegment,
+	matcher: isAnyOf(setSegment, deleteSegments, setIsRoutingAction),
 	effect: (_action, listenerApi) => {
 		const segments = listenerApi.getState().routing.segments;
 		const hasFetching = Object.values(segments).some((seg) => seg?.isFetching === true);
-		if (hasFetching && !routingCalcBusy) {
-			routingCalcBusy = true;
-			listenerApi.dispatch(addBusyKey('routing:calc'));
-		} else if (!hasFetching && routingCalcBusy) {
-			routingCalcBusy = false;
-			listenerApi.dispatch(removeBusyKey('routing:calc'));
-		}
+		listenerApi.dispatch((hasFetching ? addBusyKey : removeBusyKey)('routing:calc'));
 	},
 });

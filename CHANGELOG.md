@@ -95,6 +95,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   folder fail. Only that file is reported.
 - GNSS center mode: with a slow map refresh rate, the line to your position no
   longer flickers while the map follows you.
+- Route planning: the busy indicator no longer stays on when route planning is
+  stopped or a waypoint is removed while the route is being calculated.
 - Tags: the button in the dialog of a tag that lists its routes was always
   disabled. The tag "recorded" has a note like the other system tags.
 - Statistics of several routes: the average speed was too high when only some of
