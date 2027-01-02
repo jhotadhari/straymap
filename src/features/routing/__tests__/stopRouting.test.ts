@@ -58,9 +58,6 @@ jest.mock('../../lines/db/actionsLine', () => ({
 	deleteLine: jest.fn(async (id: number) => {
 		mockDb.lines.delete(id);
 	}),
-	deleteLines: jest.fn(async (ids: number[]) => {
-		ids.forEach((id) => mockDb.lines.delete(id));
-	}),
 }));
 
 jest.mock('../../lines/db/actionsTag', () => ({
