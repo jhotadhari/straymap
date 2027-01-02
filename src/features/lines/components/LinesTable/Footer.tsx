@@ -70,6 +70,7 @@ const Footer: FC = () => {
 					{...buttonPropsText}
 					compact={true}
 					onPress={toggleCheckedIds}
+					accessibilityLabel={t('lines.a11y.invertSelection')}
 				>
 					<Icon
 						source={'swap-horizontal-variant'}
@@ -81,6 +82,7 @@ const Footer: FC = () => {
 					icon="database-import"
 					size={DRAWER_ICON_SIZE}
 					onPress={() => dispatch(addUiItemKey('import'))}
+					accessibilityLabel={t('import.title')}
 				/>
 			</View>
 		</View>

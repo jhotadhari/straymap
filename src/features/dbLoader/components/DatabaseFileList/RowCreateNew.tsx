@@ -93,6 +93,7 @@ const RowCreateNew: FC<{
 							mode="outlined"
 							size={20}
 							onPress={handleConfirm}
+							accessibilityLabel={t('dbLoader.createNewDatabase')}
 							disabled={!nameInput.trim()}
 						/>
 					</View>

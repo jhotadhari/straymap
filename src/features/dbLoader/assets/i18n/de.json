@@ -19,5 +19,8 @@
 	"requireReload": "Neustart erforderlich, um Änderungen zu übernehmen.\n\nWische die App aus der Liste der letzten Apps, um sie vollständig zu schließen, und tippe dann auf das App-Symbol, um sie zu starten.",
 	"willRequireReload": "Das Ändern der aktiven Datenbank erfordert einen Neustart der App.",
 	"fileAlreadyExists": "Eine Datei namens \"%s\" existiert bereits.",
-	"fileOperationError": "Dateioperation fehlgeschlagen: %s"
+	"fileOperationError": "Dateioperation fehlgeschlagen: %s",
+	"a11y": {
+		"databaseActions": "Aktionen für \"%s\""
+	}
 }

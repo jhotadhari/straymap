@@ -194,6 +194,7 @@ const TagTableHeader: FC<{
 					mode="outlined"
 					size={20}
 					onPress={onCreatePress}
+					accessibilityLabel={t('lines.tagsCreate')}
 				/>
 			</View>
 

@@ -217,5 +217,11 @@
 		"basedOn": "Based on %s",
 		"world": "World, zoom %d to %d",
 		"worldSmall": "World, zoom %d to %d (smaller file)"
+	},
+	"a11y": {
+		"showLayer": "Show layer",
+		"hideLayer": "Hide layer",
+		"deleteCache": "Delete cache",
+		"reloadThemes": "Reload themes"
 	}
 }

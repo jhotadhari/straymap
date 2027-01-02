@@ -19,6 +19,8 @@ interface Props extends Omit<MenuControlProps, 'AnchorComponent'> {
 	anchorIcon?: IconSource;
 	compact?: boolean;
 	buttonPropsProps?: ButtonPropsProps;
+	/** For an anchor button without `anchorLabel`. */
+	accessibilityLabel?: string;
 }
 
 const ButtonHighlightMenuControl: FC<Props> = ({
@@ -31,6 +33,7 @@ const ButtonHighlightMenuControl: FC<Props> = ({
 	anchorIcon,
 	compact,
 	buttonPropsProps,
+	accessibilityLabel,
 }) => {
 	const { nestedIconColor, ...buttonProps } = useButtonProps(buttonPropsProps ?? {});
 
@@ -41,6 +44,7 @@ const ButtonHighlightMenuControl: FC<Props> = ({
 				compact={compact}
 				onPress={onPress}
 				icon={anchorIcon}
+				accessibilityLabel={accessibilityLabel}
 			>
 				{anchorIconNested && (
 					<Icon
@@ -59,6 +63,7 @@ const ButtonHighlightMenuControl: FC<Props> = ({
 		anchorIconNested,
 		anchorLabel,
 		nestedIconColor,
+		accessibilityLabel,
 	]);
 
 	return (

@@ -96,6 +96,21 @@
 		"empty": "Muster darf nicht leer sein"
 	},
 	"a11y": {
-		"back": "Zurück"
+		"back": "Zurück",
+		"chooseDate": "Datum wählen",
+		"showX": "\"%s\" anzeigen",
+		"hideX": "\"%s\" ausblenden",
+		"color": {
+			"red": "Rot",
+			"orange": "Orange",
+			"yellow": "Gelb",
+			"lightGreen": "Hellgrün",
+			"green": "Grün",
+			"turquoise": "Türkis",
+			"cyan": "Cyan",
+			"blue": "Blau",
+			"violet": "Violett",
+			"pink": "Pink"
+		}
 	}
 }

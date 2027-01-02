@@ -12,7 +12,7 @@ import { sprintf } from 'sprintf-js';
  * Internal dependencies
  */
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
-import { PALETTE_COLORS } from '../../../../constants';
+import { PALETTE_COLORS, PALETTE_COLOR_NAME_KEYS } from '../../../../constants';
 import { setLinesColor, setLinesWidth } from '../../slice';
 import { selectLineWidth } from '../../selectors';
 import { DEFAULT_LINE_WIDTH } from '../../constants';
@@ -211,6 +211,7 @@ const LinesActionsButton: FC<Props> = ({ actions, label, buttonProps }) => {
 										textStyle={styles.colorTextStyle}
 										title={' '}
 										onPress={() => handleColorSelect(palette.bg)}
+										accessibilityLabel={t(PALETTE_COLOR_NAME_KEYS[palette.bg])}
 									/>
 								))}
 							</View>

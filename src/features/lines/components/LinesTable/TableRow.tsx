@@ -2,9 +2,11 @@
  * External dependencies
  */
 import { FC, memo, useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { useTheme, Text } from 'react-native-paper';
 import { get } from 'lodash-es';
+import { sprintf } from 'sprintf-js';
 import dayjs from '../../../../lib/dayjs';
 
 /**
@@ -92,6 +94,7 @@ const TableRow: FC<TableRowProps> = memo(
 		stats: stats_,
 	}) => {
 		const theme = useTheme();
+		const { t } = useTranslation();
 
 		const buttonPropsText = useButtonProps({ mode: 'text' });
 
@@ -163,6 +166,15 @@ const TableRow: FC<TableRowProps> = memo(
 						<ButtonHighlight
 							{...buttonPropsText}
 							onPress={toggleOnMap}
+							accessibilityLabel={
+								isOnMap
+									? line.title
+										? sprintf(t('lines.a11y.removeFromMapX'), line.title)
+										: t('lines.removeFromMap')
+									: line.title
+										? sprintf(t('lines.a11y.showOnMapX'), line.title)
+										: t('lines.showOnMap')
+							}
 							compact={true}
 						>
 							<IconFontGis
@@ -180,6 +192,7 @@ const TableRow: FC<TableRowProps> = memo(
 							{...buttonPropsText}
 							compact={true}
 							onPress={handleRoutingBtnPress}
+							accessibilityLabel={t('lines.a11y.openRoutePlanning')}
 						>
 							<IconRouting color={theme.colors.primary} />
 						</ButtonHighlight>
@@ -188,6 +201,9 @@ const TableRow: FC<TableRowProps> = memo(
 					<ButtonHighlight
 						{...buttonPropsText}
 						onPress={handleEditPress}
+						accessibilityLabel={
+							line.title ? sprintf(t('edit"X"'), line.title) : t('lines.routeDetails')
+						}
 						compact={true}
 					>
 						<IconCustom

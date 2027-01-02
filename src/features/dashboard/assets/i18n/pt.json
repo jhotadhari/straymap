@@ -59,5 +59,9 @@
 			"showNumber": "Se o valor da direção da bússola em graus é apresentado junto ao ícone.\n\nSe nada for apresentado, o ícone pode estar desativado — pode voltar a ativá-lo nas definições deste item.",
 			"showNumberCourse": "Se o valor do rumo sobre o solo em graus é apresentado junto ao ícone.\n\nSe nada for apresentado, o ícone pode estar desativado — pode voltar a ativá-lo nas definições deste item."
 		}
+	},
+	"a11y": {
+		"moveLeft": "Mover para a esquerda",
+		"moveRight": "Mover para a direita"
 	}
 }

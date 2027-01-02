@@ -5,13 +5,13 @@ import { ReactNode, useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
-import { sprintf } from 'sprintf-js';
 
 /**
  * Internal dependencies
  */
 import ModalWrapper from '../wrapper/ModalWrapper';
 import { sharedStyles } from '../../../sharedStyles';
+import { getInfoTitle } from './infoTitle';
 
 const InfoWrapper = ({
 	label,
@@ -45,10 +45,7 @@ const InfoWrapper = ({
 					visible={modalVisible}
 					backgroundBlur={!!backgroundBlur}
 					onDismiss={handleClose}
-					headerLabel={sprintf(
-						t(labelPattern, { count: headerPlural ? 0 : 1 }),
-						label || ''
-					)}
+					headerLabel={getInfoTitle(t, { label, labelPattern, headerPlural })}
 				>
 					<View style={styles.infoWrapper}>
 						{Info && 'string' === typeof Info && <Text>{Info}</Text>}

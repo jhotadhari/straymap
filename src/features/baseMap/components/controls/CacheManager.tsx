@@ -111,6 +111,7 @@ const CacheRow = ({
 						{...buttonProps}
 						compact
 						onPress={handleDeletePress}
+						accessibilityLabel={t('baseMap.a11y.deleteCache')}
 					>
 						<Icon
 							source="delete-outline"

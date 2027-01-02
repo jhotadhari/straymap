@@ -96,6 +96,21 @@
 		"empty": "Padrão não pode estar vazio"
 	},
 	"a11y": {
-		"back": "Voltar"
+		"back": "Voltar",
+		"chooseDate": "Escolher data",
+		"showX": "Mostrar \"%s\"",
+		"hideX": "Ocultar \"%s\"",
+		"color": {
+			"red": "Vermelho",
+			"orange": "Laranja",
+			"yellow": "Amarelo",
+			"lightGreen": "Verde-claro",
+			"green": "Verde",
+			"turquoise": "Turquesa",
+			"cyan": "Ciano",
+			"blue": "Azul",
+			"violet": "Violeta",
+			"pink": "Rosa"
+		}
 	}
 }

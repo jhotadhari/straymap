@@ -119,6 +119,7 @@ const RowTags: FC = () => {
 					icon="tag-edit"
 					size={16}
 					onPress={() => setEditModalVisible(true)}
+					accessibilityLabel={t('lines.editTags')}
 					mode="outlined"
 				/>
 			</View>

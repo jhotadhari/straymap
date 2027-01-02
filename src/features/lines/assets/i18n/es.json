@@ -197,5 +197,18 @@
 	"tableErrorBoundary": "Algo salió mal al renderizar la tabla.",
 	"tableErrorRetry": "Reintentar",
 	"bottomDrawerChartButton": "Gráfico en el panel",
-	"openFullscreenChartButton": "Pantalla completa"
+	"openFullscreenChartButton": "Pantalla completa",
+	"a11y": {
+		"showOnMapX": "Mostrar \"%s\" en el mapa",
+		"removeFromMapX": "Quitar \"%s\" del mapa",
+		"changeColorOfX": "Cambiar color de \"%s\"",
+		"openRoutePlanning": "Abrir planificación de ruta",
+		"centerOnRecording": "Centrar mapa en la grabación",
+		"invertSelection": "Invertir selección",
+		"removeAllFilters": "Quitar todos los filtros",
+		"chooseMinDate": "Elegir fecha mínima",
+		"chooseMaxDate": "Elegir fecha máxima",
+		"clearMinDate": "Borrar fecha mínima",
+		"clearMaxDate": "Borrar fecha máxima"
+	}
 }

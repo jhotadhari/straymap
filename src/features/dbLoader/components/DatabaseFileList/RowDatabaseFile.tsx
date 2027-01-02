@@ -329,6 +329,7 @@ const RowDatabaseFile: FC<{
 						mode="outlined"
 						size={20}
 						onPress={() => setPopoverVisible(true)}
+						accessibilityLabel={sprintf(t('dbLoader.a11y.databaseActions'), fileName)}
 						disabled={isBusy}
 					/>
 				</View>

@@ -232,6 +232,7 @@ const ItemControl: FC<{}> = ({}) => {
 								<View style={styles.actionsRow}>
 									<ButtonHighlight
 										{...buttonPropsLeft}
+										accessibilityLabel={t('dashboard.a11y.moveLeft')}
 										onPress={0 === idx ? undefined : handleMoveLeft}
 									>
 										<IconPaper
@@ -243,6 +244,7 @@ const ItemControl: FC<{}> = ({}) => {
 
 									<ButtonHighlight
 										{...buttonPropsRight}
+										accessibilityLabel={t('dashboard.a11y.moveRight')}
 										onPress={
 											itemsCount - 1 === idx ? undefined : handleMoveRight
 										}

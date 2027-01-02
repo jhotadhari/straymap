@@ -2,6 +2,7 @@
  * External dependencies
  */
 import { FC, memo, ReactNode, useCallback, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, ViewStyle } from 'react-native';
 import { Icon, PaperProvider, useTheme } from 'react-native-paper';
 import { DatePickerModal, TimePickerModal } from 'react-native-paper-dates';
@@ -40,6 +41,7 @@ const DateTimePickerControl: FC<{
 	onBeforeOpen,
 }) => {
 	const theme = useTheme();
+	const { t } = useTranslation();
 
 	const [datePickerVisible, setDatePickerVisible] = useState(false);
 	const [timePickerVisible, setTimePickerVisible] = useState(false);
@@ -136,6 +138,8 @@ const DateTimePickerControl: FC<{
 			{...buttonProps}
 			onPress={handlePress}
 			icon={icon}
+			// The button has no text without a value.
+			accessibilityLabel={formattedValue ? undefined : t('a11y.chooseDate')}
 		>
 			{formattedValue || ''}
 		</ButtonHighlight>

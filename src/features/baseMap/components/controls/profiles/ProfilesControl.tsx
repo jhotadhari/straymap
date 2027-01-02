@@ -470,6 +470,11 @@ const DraggableItem = ({
 			<TouchableHighlight
 				underlayColor={theme.colors.elevation.level3}
 				onPress={handlePress}
+				accessibilityLabel={
+					item.name || themeLabel
+						? sprintf(t('edit"X"'), item.name || themeLabel)
+						: t('baseMap.mapsforge.profileEdit')
+				}
 				style={styleAction}
 			>
 				<IconCustom

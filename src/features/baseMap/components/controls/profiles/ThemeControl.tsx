@@ -39,6 +39,7 @@ const ResetCacheButton: FC<{
 	renderStylesCache: RenderStylesCache;
 	isFetchingTheme: boolean;
 }> = ({ renderStylesCache, isFetchingTheme }) => {
+	const { t } = useTranslation();
 	const dispatch = useAppDispatch();
 
 	const profileTemp = useAppSelector(selectMapsforgeProfileTemp);
@@ -77,6 +78,7 @@ const ResetCacheButton: FC<{
 			{...buttonProps}
 			compact
 			onPress={handlePress}
+			accessibilityLabel={t('baseMap.a11y.reloadThemes')}
 		>
 			<Icon
 				source="refresh"

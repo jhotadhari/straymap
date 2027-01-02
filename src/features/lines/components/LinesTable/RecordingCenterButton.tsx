@@ -2,6 +2,7 @@
  * External dependencies
  */
 import { FC } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Icon } from 'react-native-paper';
 
@@ -21,6 +22,7 @@ import useCenterRecordingPosition from '../../hooks/useCenterRecordingPosition';
  * GNSS-fix re-renders stay confined to one row.
  */
 const RecordingCenterButton: FC = () => {
+	const { t } = useTranslation();
 	const destructiveColor = useDestructiveColor();
 	const centerOnRecording = useCenterRecordingPosition();
 
@@ -31,6 +33,7 @@ const RecordingCenterButton: FC = () => {
 			{...buttonProps}
 			compact={true}
 			onPress={centerOnRecording}
+			accessibilityLabel={t('lines.a11y.centerOnRecording')}
 		>
 			<View style={styles.indicatorBox}>
 				<Icon

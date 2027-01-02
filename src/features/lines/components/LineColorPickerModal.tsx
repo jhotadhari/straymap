@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useAppDispatch } from '../../../store/hooks';
 import { setLineColor, setLineRamp } from '../slice';
 import { SLOPE_COLOR_RAMP } from '../../routing/constants';
-import { PALETTE_COLORS } from '../../../constants';
+import { PALETTE_COLORS, PALETTE_COLOR_NAME_KEYS } from '../../../constants';
 import ModalWrapper from '../../../components/generic/wrapper/ModalWrapper';
 import MenuItem from '../../../components/generic/wrapper/MenuItem';
 import ColorRampGradient from './ColorRampGradient';
@@ -86,6 +86,10 @@ const LineColorPickerModal: FC = () => {
 							key={palette.bg}
 							active={state.selectedColor === palette.bg && !state.rampActive}
 							onPress={() => handleSelect(palette.bg)}
+							accessibilityLabel={t(PALETTE_COLOR_NAME_KEYS[palette.bg])}
+							accessibilityState={{
+								selected: state.selectedColor === palette.bg && !state.rampActive,
+							}}
 							IconComponent={() => (
 								<View
 									style={[

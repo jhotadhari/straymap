@@ -57,6 +57,7 @@ const DateExtractRowControl: FC = () => {
 						icon="cog"
 						size={20}
 						onPress={handleOpenEditor}
+						accessibilityLabel={t('import.a11y.editDatePatterns')}
 					/>
 				</View>
 			</InfoLabelRow>

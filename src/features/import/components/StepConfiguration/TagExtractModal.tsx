@@ -343,6 +343,7 @@ const TagExtractModal: FC<{ visible: boolean; onDismiss: () => void }> = ({
 											<IconButtonHighlight
 												icon="delete-outline"
 												onPress={() => handleRemoveRegex(idx)}
+												accessibilityLabel={t('import.removePattern')}
 												size={20}
 											/>
 										</View>

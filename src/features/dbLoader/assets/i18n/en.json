@@ -19,5 +19,8 @@
 	"requireReload": "Restart required to apply changes.\n\nSwipe the app away from your recent apps list to fully close it, then tap the icon to start it again.",
 	"willRequireReload": "Changing the active database requires to restart the app.",
 	"fileAlreadyExists": "A file named \"%s\" already exists.",
-	"fileOperationError": "File operation failed: %s"
+	"fileOperationError": "File operation failed: %s",
+	"a11y": {
+		"databaseActions": "Actions for \"%s\""
+	}
 }

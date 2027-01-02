@@ -62,6 +62,7 @@ const TagFooter: FC = () => {
 					{...buttonPropsText}
 					compact
 					onPress={toggleCheckedIds}
+					accessibilityLabel={t('lines.a11y.invertSelection')}
 				>
 					<Icon
 						source="swap-horizontal-variant"

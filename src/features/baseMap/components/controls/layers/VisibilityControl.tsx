@@ -5,6 +5,7 @@ import { FC, useCallback, useMemo } from 'react';
 import { TouchableHighlight, ViewStyle } from 'react-native';
 import { useTheme, Icon } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
+import { sprintf } from 'sprintf-js';
 
 /**
  * Internal dependencies
@@ -17,8 +18,11 @@ const VisibilityControl: FC<{
 	style?: ViewStyle;
 	layer: LayerConfig;
 	updateLayer: (newLayer: LayerConfig) => void;
-}> = ({ style, layer, updateLayer }) => {
+	/** Name of the layer for screen readers, in a list of layers. */
+	name?: string;
+}> = ({ style, layer, updateLayer, name }) => {
 	const theme = useTheme();
+	const { t } = useTranslation();
 
 	const handlePress = useCallback(() => {
 		updateLayer({
@@ -36,6 +40,11 @@ const VisibilityControl: FC<{
 		<TouchableHighlight
 			underlayColor={theme.colors.elevation.level3}
 			onPress={handlePress}
+			accessibilityLabel={
+				name
+					? sprintf(t(layer.visible ? 'a11y.hideX' : 'a11y.showX'), name)
+					: t(layer.visible ? 'baseMap.a11y.hideLayer' : 'baseMap.a11y.showLayer')
+			}
 			style={styleTouchable}
 		>
 			<Icon

@@ -112,6 +112,7 @@ const TagHeader: FC = () => {
 					icon="filter-plus-outline"
 					size={20}
 					onPress={handleOpenNewFilter}
+					accessibilityLabel={t('lines.addFilter')}
 					mode="outlined"
 				/>
 
@@ -135,6 +136,7 @@ const TagHeader: FC = () => {
 						icon="alert-outline"
 						size={20}
 						onPress={handleOpenConflictModal}
+						accessibilityLabel={t('lines.filterConflictTitle')}
 						mode="outlined"
 						iconColor={theme.colors.error}
 					/>
@@ -169,6 +171,7 @@ const TagHeader: FC = () => {
 					icon="filter-remove-outline"
 					size={20}
 					onPress={handleResetFilters}
+					accessibilityLabel={t('lines.a11y.removeAllFilters')}
 					mode="outlined"
 					disabled={!hasFilters}
 					style={!hasFilters && disabledIconStyle}

@@ -5,6 +5,7 @@ import { FC, memo, useCallback, useMemo } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { useTheme, Text, Icon } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
+import { sprintf } from 'sprintf-js';
 import dayjs from '../../../../lib/dayjs';
 
 /**
@@ -107,6 +108,9 @@ const TagTableRow: FC<TagTableRowProps> = ({
 				<ButtonHighlight
 					{...buttonPropsText}
 					onPress={handleEdit}
+					accessibilityLabel={
+						tag.label ? sprintf(t('edit"X"'), tag.label) : t('lines.editTag')
+					}
 				>
 					<Icon
 						source="tag-edit-outline"

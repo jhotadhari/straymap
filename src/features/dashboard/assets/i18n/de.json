@@ -59,5 +59,9 @@
 			"showNumber": "Ob der Kompasswert in Grad neben dem Symbol angezeigt wird.\n\nWenn nichts angezeigt wird, ist möglicherweise das Symbol deaktiviert — du kannst es in den Einstellungen dieses Elements wieder aktivieren.",
 			"showNumberCourse": "Ob der Kurs über Grund in Grad neben dem Symbol angezeigt wird.\n\nWenn nichts angezeigt wird, ist möglicherweise das Symbol deaktiviert — du kannst es in den Einstellungen dieses Elements wieder aktivieren."
 		}
+	},
+	"a11y": {
+		"moveLeft": "Nach links verschieben",
+		"moveRight": "Nach rechts verschieben"
 	}
 }

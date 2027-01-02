@@ -59,5 +59,9 @@
 			"showNumber": "Si se muestra el valor de la dirección de la brújula en grados junto al icono.\n\nSi no se muestra nada, puede que el icono esté desactivado — puedes volver a activarlo en los ajustes de este elemento.",
 			"showNumberCourse": "Si se muestra el valor del rumbo sobre el suelo en grados junto al icono.\n\nSi no se muestra nada, puede que el icono esté desactivado — puedes volver a activarlo en los ajustes de este elemento."
 		}
+	},
+	"a11y": {
+		"moveLeft": "Mover a la izquierda",
+		"moveRight": "Mover a la derecha"
 	}
 }

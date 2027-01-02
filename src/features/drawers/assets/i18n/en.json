@@ -21,5 +21,9 @@
 	"sortableHandle": "Sortable",
 	"hintSortableHandle": "When enabled, drawer handles can be reordered by dragging. When disabled, the order is locked but handles can still be tapped.",
 	"sortableEnabled": "Sortable",
-	"sortableDisabled": "Not sortable"
+	"sortableDisabled": "Not sortable",
+	"a11y": {
+		"showOnLeft": "Show \"%s\" on the left side",
+		"showOnRight": "Show \"%s\" on the right side"
+	}
 }

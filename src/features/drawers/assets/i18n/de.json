@@ -21,5 +21,9 @@
 	"sortableHandle": "Sortierbar",
 	"hintSortableHandle": "Wenn aktiviert, können die Panele per Drag-and-Drop neu angeordnet werden. Wenn deaktiviert, ist die Reihenfolge gesperrt.",
 	"sortableEnabled": "Sortierbar",
-	"sortableDisabled": "Nicht sortierbar"
+	"sortableDisabled": "Nicht sortierbar",
+	"a11y": {
+		"showOnLeft": "\"%s\" auf der linken Seite anzeigen",
+		"showOnRight": "\"%s\" auf der rechten Seite anzeigen"
+	}
 }

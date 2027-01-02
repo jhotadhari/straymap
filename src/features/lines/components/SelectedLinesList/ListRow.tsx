@@ -15,6 +15,7 @@ import { useMap } from 'react-native-mapsforge-vtm';
 import Popover from 'react-native-popover-view';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
+import { sprintf } from 'sprintf-js';
 
 /**
  * Internal dependencies
@@ -33,7 +34,12 @@ import IconRouting from '../../../routing/drawerPanels/routing/IconComponent';
 import { selectIsRecording } from '../../../trackRecording/selectors';
 import { selectFollowingLineId } from '../../../lineFollow/selectors';
 import useActivateDrawerItem from '../../../drawers/hooks/useActivateDrawerItem';
-import { DRAWER_ICON_SIZE, MAP_ANIMATION_PADDING_PX, PALETTE_COLORS } from '../../../../constants';
+import {
+	DRAWER_ICON_SIZE,
+	MAP_ANIMATION_PADDING_PX,
+	PALETTE_COLORS,
+	PALETTE_COLOR_NAME_KEYS,
+} from '../../../../constants';
 import { sharedStyles } from './sharedDeps';
 import ColorRampColumn from './ColorRampColumn';
 import ColorRampGradient from '../ColorRampGradient';
@@ -246,6 +252,13 @@ const ListRow: FC<ListRowProps> = ({ line, idx, systemFeatureKey, isUnderCenter 
 		<View style={dynamicStyles.container}>
 			<TouchableHighlight
 				onPress={isSystemLine ? undefined : handleOpenColorMenu}
+				accessibilityLabel={
+					isSystemLine
+						? undefined
+						: line.title
+							? sprintf(t('lines.a11y.changeColorOfX'), line.title)
+							: t('lines.changeColor')
+				}
 				disabled={isSystemLine}
 				style={
 					'left' === side ? sharedStyles.colorColumnLeft : sharedStyles.colorColumnRight
@@ -304,6 +317,7 @@ const ListRow: FC<ListRowProps> = ({ line, idx, systemFeatureKey, isUnderCenter 
 											/>
 										)}
 										onPress={() => handleColorSelect(palette.bg)}
+										accessibilityLabel={t(PALETTE_COLOR_NAME_KEYS[palette.bg])}
 									/>
 								))}
 							</View>
@@ -367,6 +381,9 @@ const ListRow: FC<ListRowProps> = ({ line, idx, systemFeatureKey, isUnderCenter 
 					{...buttonPropsAny}
 					compact={true}
 					onPress={handleEditPress}
+					accessibilityLabel={
+						line.title ? sprintf(t('edit"X"'), line.title) : t('lines.routeDetails')
+					}
 				>
 					<IconCustom
 						name="route_cog"
@@ -380,6 +397,11 @@ const ListRow: FC<ListRowProps> = ({ line, idx, systemFeatureKey, isUnderCenter 
 						{...buttonPropsAny}
 						compact={true}
 						onPress={toggleSelected}
+						accessibilityLabel={
+							line.title
+								? sprintf(t('lines.a11y.removeFromMapX'), line.title)
+								: t('lines.removeFromMap')
+						}
 					>
 						<Icon
 							source={'map-minus'}
@@ -397,6 +419,11 @@ const ListRow: FC<ListRowProps> = ({ line, idx, systemFeatureKey, isUnderCenter 
 						{...buttonPropsAny}
 						compact={true}
 						onPress={toggleSelected}
+						accessibilityLabel={
+							line.title
+								? sprintf(t('lines.a11y.removeFromMapX'), line.title)
+								: t('lines.removeFromMap')
+						}
 					>
 						<Icon
 							source={'map-minus'}
@@ -411,6 +438,7 @@ const ListRow: FC<ListRowProps> = ({ line, idx, systemFeatureKey, isUnderCenter 
 						{...buttonPropsAny}
 						compact={true}
 						onPress={handleActivateRouting}
+						accessibilityLabel={t('lines.a11y.openRoutePlanning')}
 					>
 						<IconRouting
 							color={theme.colors.primary} // system lines primary.

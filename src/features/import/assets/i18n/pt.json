@@ -108,5 +108,9 @@
 	"resultTagsAppliedN": "%s tags aplicadas",
 	"resultRegexNoMatch": "Regex de título sem correspondência",
 	"resultTracksOf": "%s de %s trilhas importadas",
-	"resultTracksMerged": "%s trilhas mescladas em 1 rota"
+	"resultTracksMerged": "%s trilhas mescladas em 1 rota",
+	"a11y": {
+		"editDatePatterns": "Editar padrões de data",
+		"duplicateX": "Duplicar \"%s\""
+	}
 }
