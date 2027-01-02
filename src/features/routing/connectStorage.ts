@@ -174,8 +174,8 @@ startAppListening({
 });
 
 // Busy key 'routing:calc': set while a segment of the active route is being
-// fetched. Stopping or switching the route and removing a segment end that
-// too: the result of such a calculation isn't published any more.
+// fetched. Stopping or switching the route ends that too: the result of such a
+// calculation isn't published any more.
 startAppListening({
 	matcher: isAnyOf(setSegment, deleteSegments, setIsRoutingAction),
 	effect: (_action, listenerApi) => {
