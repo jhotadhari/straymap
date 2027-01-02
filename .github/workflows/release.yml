@@ -45,7 +45,10 @@ jobs:
         with:
           node-version: 24
       - name: install dependencies
-        run: yarn install --immutable
+        run: yarn install --frozen-lockfile
+
+      - name: Check that the packages can be released
+        run: yarn checkPackages
 
       - name: Build Release APK
         env:

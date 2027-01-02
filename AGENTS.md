@@ -4,7 +4,7 @@ This file provides guidance to OpenCode when working with code in this repositor
 
 ## Project
 
-Straymap is an offline Android mapping app for cyclists/hikers, built with React Native around `react-native-mapsforge-vtm` (a fork of mapsforge/vtm, also maintained by this author). Privacy-first: no trackers, all data stays on-device except optional `online-raster-xyz` raster tile requests.
+Straymap is an offline Android mapping app for cyclists/hikers, built with React Native around `react-native-mapsforge-vtm` (a fork of mapsforge/vtm, also maintained by this author). Privacy-first: no trackers, data stays on the device. What goes online is listed in `PRIVACY.md` (see _Online access_).
 
 ## Commands
 
@@ -18,7 +18,8 @@ yarn test <pattern>  # run a single test file/suite
 yarn format          # prettier . --write
 yarn sortI18n        # sort all i18n JSON files (app + per-feature) to match the fallback language's key structure
 yarn buildIcons       # regenerate the custom icon font from SVGs in src/assets/icons/
-yarn publish         # release automation: bump versions, merge branches, create GitHub release
+yarn checkPackages   # stop a release with local or mismatched packages
+yarn run publish <version> --dry-run   # check a release; without --dry-run it releases (`yarn publish` is Yarn's own command)
 ```
 
 The pull request base/development branch is `development` (not `main`).
@@ -32,7 +33,7 @@ yarn drizzle-kit generate   # generate a new migration from schema changes (chec
 
 ### Redux store and the "feature" convention
 
-`src/store/store.ts` wires together one reducer per slice in `src/features/`: `appearance`, `general`, `dbLoader`, `dirs`, `ui`, `dashboard`, `baseMap`, `drawers`, `routing`, `updater`, `lang`, `lines`, `view3d` and more. `devTools` is disabled (doesn't work in RN). A custom `listenerMiddleware` (`src/store/listenerMiddleware.ts`) is prepended before the serializability check middleware, since listener effects can carry functions — this is the mechanism for side effects like persisting to storage or reacting to other slices' state changes.
+`src/store/store.ts` wires together one reducer per slice in `src/features/`. The features, listed in `src/features/index.ts`: `appearance`, `baseMap`, `bottomDrawer`, `chart`, `dashboard`, `dbLoader`, `dem`, `dirs`, `downloads`, `drawers`, `general`, `gnss`, `import`, `lang`, `lineFollow`, `lines`, `mapContextMenu` (no slice), `measure`, `onlineAccess`, `routing`, `trackRecording`, `ui`, `updater`, `view3d`. `devTools` is disabled (doesn't work in RN). A custom `listenerMiddleware` (`src/store/listenerMiddleware.ts`) is prepended before the serializability check middleware, since listener effects can carry functions — this is the mechanism for side effects like persisting to storage or reacting to other slices' state changes.
 
 Each feature directory follows a consistent shape:
 
@@ -48,6 +49,8 @@ Each feature directory follows a consistent shape:
   drawerPanels/         — drawer panel definitions
   uiItems/              — UiItem components (settings pages, etc. Everything that can be fullscreen rendered by `UiItemComponent`)
   mapComponents/        — components rendered inside MapContainer
+  mapCornerComponents/  — components in the bottom right corner of the map
+  mapContextMenuSources/ — actions of the menu that a press on the map opens
   appOverlays/          — components rendered as sibling overlays above the map
   components/           — shared/internal components (controls, modals, etc.)
   hooks/                — custom hooks
@@ -62,10 +65,14 @@ The `AppFeature` interface (`src/types.ts`) is the contract each feature exposes
 | `settingsControls` | `SettingsControlFragment[]` | (any) | Settings → Controls page |
 | `dashboardWidgets` | `DashboardWidget[]` | `dashboardWidgets/` | Dashboard overlay on map |
 | `drawerPanels` | `DrawerPanel[]` | `drawerPanels/` | Side drawers |
+| `bottomDrawerItems` | `BottomDrawerItem[]` | (any) | Bottom drawer |
+| `mapContextMenuSources` | `MapContextMenuSource[]` | `mapContextMenuSources/` | Menu on a press on the map |
 | `mapComponents` | `MapComponentDescriptor[]` | `mapComponents/` | Inside MapContainer |
 | `appOverlays` | `AppOverlayDescriptor[]` | `appOverlays/` | Sibling overlays above map |
 | `mapCornerComponents` | `MapCornerComponentDescriptor[]` | `mapCornerComponents/` | Bottom right corner of the map |
 | `onlineAccess` | `OnlineAccessEntry[]` | `onlineAccess.ts` | Page "Online access" and the table in PRIVACY.md |
+
+A feature can also declare lines and tags it owns (`selectSystemLineIds`, `selectLineColorRamps`, `systemTagLabels`).
 
 The registry builds each of these lists once and shares it: call their getters without `useMemo`, and never change the
 result. The getters that take the `state` are not cached; components use the hooks in `src/store/hooks.ts` for them. In
@@ -75,24 +82,26 @@ replaces the registry with a stub (`jest.setup.js`); a test that needs the real 
 
 `AppThunk<T>` (defined in `src/store/store.ts`) is the standard thunk type across the codebase — use it instead of raw `ThunkAction`.
 
-App init sequence (`src/store/utils.ts: initializeAppState`, invoked once at the bottom of `store.ts`): lang → dbLoader → updater → remaining features, each via their `initializeFromStorage`/storage-restore path. `src/components/App.tsx` blocks rendering of `AppView` until all features report initialized, the db has migrated, and the initial map position is resolved.
+App init sequence (`src/features/utils.ts: initializeAppState`, invoked once at the bottom of `store.ts`): lang → dbLoader → updater → remaining features, each via their `initializeFromStorage`. `src/components/App.tsx` renders `AppView` only when all features report initialized, the db has migrated, the initial map position is resolved, no update is running and no restart is pending.
 
 ### Database layer (drizzle + op-sqlite + libspatialite)
 
-The DB stack is new/in-progress (see recent commits around making `dbPath` dynamic). Key pieces:
-
 - `drizzle.config.ts` discovers schema files via a glob across `src/features/*/db/schema/`, dialect `sqlite`, driver `expo`; migrations are emitted to `/drizzle/`.
-- `src/features/dbLoader/DBConnection.ts` is a singleton wrapping the `@op-engineering/op-sqlite` connection and the drizzle ORM instance. It loads the `libspatialite` extension and runs migrations on `initialize(dbPath)`.
-- Per-feature schemas live at `src/features/{lines,routing}/db/schema/schema.ts` and are aggregated in `src/features/dbLoader/schema.ts`. Spatial columns use custom `lineString()`/`point()` column types (geometry stored as LINESTRINGZ/POINTZ, SRID 4326) — see migration `0001_initSpatial.sql` for the libspatialite metadata bootstrap.
-- Per-feature DB actions (CRUD via drizzle) live under `src/features/{lines,routing}/db/actions*.ts`.
-- **Dynamic db path**: the path is stored in the `dbLoader` slice, persisted via `react-native-default-preference` (see `src/features/dbLoader/connectStorage.ts` and the analogous `src/features/dirs/connectStorage.ts`), and changing it currently requires telling the user to restart the app (per recent commit history) — features that care about the db path implement `onSetDbPath` on their `AppFeature`.
+- `src/features/dbLoader/DBConnection.ts` is a singleton wrapping the `@op-engineering/op-sqlite` connection and the drizzle ORM instance. `open(dbPath)` loads the `libspatialite` extension (and `liblinestringheights`, which replaces its leaking ascent/descent functions); `runMigrations()` migrates.
+- Per-feature schemas live at `src/features/{lines,routing,trackRecording}/db/schema/schema.ts` and are aggregated in `src/features/dbLoader/schema.ts`. Spatial columns use custom `lineString()`/`point()` column types (geometry stored as LINESTRINGZ/POINTZ, SRID 4326) — see migration `0001_initSpatial.sql` for the libspatialite metadata bootstrap.
+- Per-feature DB actions (CRUD via drizzle) live under `src/features/{lines,routing,trackRecording}/db/actions*.ts`.
+- **Dynamic db path**: the path is stored in the `dbLoader` slice, persisted via `react-native-default-preference` (`src/features/dbLoader/connectStorage.ts`). Changing it requires a restart of the app. Features that care about the db path implement `onSetDbPath` on their `AppFeature`.
 
 ### Native Android bridge
 
 Custom native modules live in `android/app/src/main/java/com/jhotadhari/straymap/`:
-- `HelperModule.java` — exposes app directories (internal, external media/file/cache dirs) to JS and auto-creates the app's subdirectories (`dem`, `mapfiles`, `databases`, `mapstyles`, `export`, `marker`, `cursor`).
+- `HelperModule.java` — app directories for JS (internal, external media/file/cache dirs), creating the app's subdirectories (`dem`, `mapfiles`, `databases`, `mapstyles`, `export`, `marker`, `cursor`, `import`, `brouterProfiles`), the window background colour, ending the process.
 - `FsModule.java` — filesystem listing/info operations, with extension filtering (`MatchExtensionsPredicate.java`).
-- `ReactNativePackage.java` — registers the native modules with React Native.
+- `BackgroundTaskModule.java` + `BackgroundTaskService.kt` — the foreground service.
+- `DownloadModule.java` + `download/` — downloads and unpacks files off the JS thread.
+- `BackgroundMemoryModule.java` — tells JS when to free the map's memory in the background.
+- `BidirectionalScrollHostManager.java` — a native view which scrolls both ways.
+- `ReactNativePackage.java` — registers them with React Native.
 - `MainActivity.kt` / `MainApplication.kt` — standard RN entry points.
 
 `MemoryProbe.kt` is a field memory-diagnostics probe (added to chase Java-heap
@@ -103,32 +112,25 @@ activity lifecycle / `onTrimMemory` / `onLowMemory` / dump event, to
 `/storage/emulated/0/Android/media/com.jhotadhari.straymap/logs/mem-YYYYMMDD.csv`
 (falls back to `getExternalFilesDir(null)/logs`). Columns: time, uptime, pid,
 event, visible/recording flags, Java used/max/%, native alloc, PSS
-(total/java/native/graphics) and thread count. At most one `.hprof` per process
-is written to the same dir: `heap-nearlimit-*.hprof` when the Java heap reaches
-85 % of `maxMemory()`, or `heap-oom-*.hprof` from a wrapping default uncaught
-exception handler on `OutOfMemoryError` (which always delegates to the previous
-handler). Heap dumps are roughly heap-sized (~200+ MB) — delete them after
-pulling. The probe swallows all errors and never crashes the app.
+(total/java/native/graphics) and thread count. On `OutOfMemoryError` a wrapping
+default uncaught exception handler writes `heap-oom-*.hprof` to the same dir,
+then delegates to the previous handler. The dump near the heap limit (85 %) is
+switched off (`NEARLIMIT_DUMP_ENABLED`): it stops the app for seconds. Heap dumps
+are roughly heap-sized (~200+ MB) — delete them after pulling. The probe swallows
+all errors and never crashes the app.
 
 ### Companion apps & extensions
 
 Cross-app integration follows one model: **all JS lives in straymap; a companion app is
 only ever a native (Java/Kotlin) backend** for a feature that needs a heavy side.
 
-- `grib-weather-companion` (sibling repo) is the reference: GRIB download/parse/state over
-  a multi-client AIDL API (`com.jhotadhari.gribweather.api`), payloads as
-  `ParcelFileDescriptor`s (binder ~1 MB limit is never hit by data), events via
-  `RemoteCallbackList`. The `weather` feature consumes it; rendering stays in straymap via
-  `react-native-mapsforge-vtm-ext-grib` (the GL-context owner renders, the companion
-  serves data — see the companion's DECISIONS 12–15).
+- The companion serves data over AIDL; straymap renders it.
 - **No executable code ever crosses the app boundary** — neither loading companion JS into
   straymap nor vice versa (Google Play executable-code policy; also avoids Metro-externals
   + ABI locks). No declarative UI-spec tier either: extension UI ships as regular JS
   features inside straymap.
-- Access control: companion grants `signature` FULL tier to same-cert apps; straymap gets
-  FULL via a runtime cert whitelist (straymap's release cert SHA-256) because the
-  companion uses its own dedicated keystore; third parties get a user-grantable
-  `dangerous` READ tier with quotas.
+- Access is granted by the user through Android permissions, not by a list of signing
+  certificates.
 - Binding pattern for consumers: a native module wraps `bindService`; re-bind on
   companion package updates, `linkToDeath` both ways, graceful fallback when the
   companion isn't installed.
@@ -142,42 +144,38 @@ up, so a cleanup must only undo what its own mount set in module state: `useWire
 ### Map and routing
 
 - `react-native-mapsforge-vtm` (the map rendering library, this author's own package) provides `MapContainer` and related layer/event types; `src/components/AppView.tsx` composes it with drawers, dashboard, and cursor-center UI.
-- `react-native-brouter` is consumed via `.yalc` (`file:.yalc/react-native-brouter` in `package.json` — a locally-linked package, not a registry release). Routing logic lives in `src/features/routing/utils.ts` (`getTrackFromParams`), which calls into brouter and flattens the resulting GeoJSON into coordinate arrays.
-- The `routing` and `lines` slices are the two features backed by the SQLite/drizzle db (routes/points and lines/tags respectively).
+- `react-native-brouter` (npm) does offline routing through the BRouter app. `getCoordsFromRouting` in `src/features/routing/utils.ts` returns the coordinates of a segment, from BRouter or a straight line.
+- The `routing`, `lines` and `trackRecording` features are backed by the SQLite/drizzle db.
 
 #### Map position and altitude APIs
 
-The library provides three tiers for consuming map position and one for altitude:
-
-| Tier | API | Bridge crossings | React re-renders | Best for |
-|---|---|---|---|---|
-| Callback | `MapContainer.onMapUpdate` with `mapUpdateInterval` (ms, default 40) | ~25/sec (native→JS) | ~25/sec | Coordinate tracking, debug overlays, one-shot reactions |
-| Shared values | `useMapPosition()` from `/reanimated` | 0 for reads (UI thread) | 0 | Smooth 60fps coordinate displays, worklet-driven overlays |
-| Imperative | `useMap().getPosition()` | 2 per call (round-trip) | 0–1 | Button-triggered snapshots |
-| Altitude | `useMap().getAltitudeAtPosition(lng, lat)` | 2 per call (round-trip) | 0–1 | Debounced center-altitude polling, tap-to-query, one-shot elevation lookups |
-
-**`mapUpdateInterval`**: The prop on `MapContainer` (in `general` slice) controls the interval in milliseconds between `onMapUpdate` events. It was renamed from `mapEventRate` — the old name suggested Hz but the value is actually milliseconds.
-
-**Altitude**: The `center` array in `MapEventResponse` is `[lng, lat]` when the HGT tile isn't cached, or `[lng, lat, altitude]` when the `ElevationReader` has the tile in its LRU cache — `MapFragment.getResponseBase()` queries elevation on every map update. `useMap().getAltitudeAtPosition(lng, lat)` is the explicit JS API; it runs on the Native Modules thread (not the render thread) to avoid map-movement jank. The native `ElevationReader` (LruCache-backed, 10-tile cap, ~29MB max) loads tiles on demand via a single-thread `PRELOAD_EXECUTOR` — cache-miss preloads triggered from the render-hot-path (`getResponseBase`) during rapid panning can overwhelm this executor.
-
-**Removed props** (no longer exist on `MapContainer`):
-- `hgtInterpolation` — bilinear interpolation is now always on
-- `hgtReadFileRate` — rate-limiting is unnecessary with on-demand reads
-- `hgtFileInfoPurgeThreshold` — replaced by Android's built-in `LruCache`
+- `MapContainer.onMapUpdate` comes on every change of the map position, there is no prop to slow it down. `AppView`
+  keeps the latest event in `currentMapEventRef` (`MapContext`). Components poll it with `useMapEventInterval`
+  (`src/features/dashboard/hooks/`) every `general.mapUpdateInterval` ms (default 40). That setting is for the polls in
+  JavaScript only, the map doesn't get it.
+- `useMapPosition()` from `react-native-mapsforge-vtm/reanimated` gives shared values (`centerSv`, `zoomSv`,
+  `bearingSv`, `tiltSv`), readable from worklets without bridge crossings:
+  ```typescript
+  const { centerSv, handleMapUpdate } = useMapPosition();
+  <MapContainer onMapUpdate={handleMapUpdate} ...>
+  ```
+- `useMap().getPosition()` is a round-trip to native, for single reads.
+- **Altitude**: the `center` of a `MapEventResponse` is `[lng, lat]`, or `[lng, lat, altitude]` when the elevation
+  tile is already in memory. `useMap().getAltitudeAtPosition(lng, lat)` asks for a position; it answers `null` while
+  the tile is not loaded, and when there is no folder or file for it. `getAltitudeAtPositionRetry` answers `null` at
+  once without data, otherwise it retries up to 10 times. Code outside React gets the map handle from
+  `altitudeService` (`src/lib/AltitudeService.ts`).
 
 **DEM directory resolution**: `hgtDirPath` can be set at two levels: a global
 default in the `baseMap` slice (`hgtDirPath`), and a per-layer override in each
 hillshading layer's options. `LayerRendererHillshading` resolves via
 `opts.hgtDirPath ?? appHgtDirPath`, rendering nothing when neither is set.
 `HgtSourceRowControl` supports a `fallbackAppHgt` mode that offers a "Use
-global" option driven by the store.
-
-**`useMapPosition()`** from `react-native-mapsforge-vtm/reanimated`:
-```typescript
-const { centerSv, zoomSv, bearingSv, tiltSv, handleMapUpdate } = useMapPosition();
-<MapContainer onMapUpdate={handleMapUpdate} ...>
-```
-`centerSv` is a `SharedValue<[number, number] | null>` readable from worklets at 60fps with zero bridge crossings.
+global" option driven by the store. Altitude and 3D terrain use the global
+folder only. `AppView` passes it to `MapContainer` for 3D
+(`terrainHgtDirPath`), and for altitude (`hgtDirPath`) while a widget with
+`shouldSetHgtDirPath` is in the bottom dashboard (the top one isn't checked), a
+recording uses DEM altitude, or routing is active.
 
 #### 3D terrain, globe, tilting and rotating (`view3d`)
 
@@ -275,7 +273,7 @@ measuring or recording it.
 
 ### i18n
 
-`src/assets/i18n/i18n.ts` configures i18next with `en`/`de` resources, falling back to `en`; `'system'` as a language selection resolves to the device locale. Each feature contributes its own translations via its `AppFeature.translation` export, merged into the i18next resources at init. Run `yarn sortI18n` (`scripts/sortI18n/index.js`) after editing any translation JSON — it keeps every language file's key order in sync with the fallback language, across both `src/assets/i18n/` and each feature's `assets/i18n/`.
+`src/assets/i18n/i18n.ts` configures i18next with `en`/`de`/`es`/`pt` resources, falling back to `en`; `'system'` as a language selection resolves to the device locale. Each feature contributes its own translations via its `AppFeature.translation` export, merged into the i18next resources at init. Run `yarn sortI18n` (`scripts/sortI18n/index.js`) after editing any translation JSON — it keeps every language file's key order in sync with the fallback language, across both `src/assets/i18n/` and each feature's `assets/i18n/`.
 
 ### Script infrastructure
 
@@ -287,19 +285,20 @@ See `scripts/AGENTS.md` for an overview. Key scripts:
 
 ### Publish / release pipeline
 
-`yarn publish` (`scripts/publish/index.js`) automates the full release workflow:
+Releases are made with [release-kit](https://github.com/jhotadhari/release-kit) (`docs/workflow.md` there), configured
+in `release.config.ts`: `yarn run publish <version>`, on a `release/<version>` branch cut from `development`.
 
-1. Validates: semver version (supports pre-releases: `1.0.0-alpha.1`), clean working tree, `[Unreleased]` in CHANGELOG.md, branch starts with `release`, typecheck passes
-2. Bumps `version` in `package.json` and `versionName` + `versionCode` in `android/app/build.gradle`
-3. Auto-generates `versionCode` from semver: `major*1M + minor*10K + patch*100 + offset` (alpha:0, beta:33, rc:66, release:99)
-4. Releases the `[Unreleased]` section in CHANGELOG.md via `keep-a-changelog` API
-5. Commits, checks out `main`, merges release branch (--no-ff), tags `v<version>`, pushes
-6. Creates/updates GitHub release via `@octokit/rest` (needs `GITHUB_TOKEN` env var)
-7. Checks out `development`, merges release branch, adds fresh `[Unreleased]` section, pushes
+- Before it changes anything, it runs `yarn check --integrity` (is `node_modules` up to date), `yarn checkPackages`
+  and the typecheck; lint and tests are not part of it.
+- It sets the version in `package.json` and `android/app/build.gradle`, releases `[Unreleased]` in `CHANGELOG.md`,
+  merges into `main` and `development`, pushes both with the tag `v<version>`, and creates the GitHub release (needs
+  `GITHUB_TOKEN`).
+- `versionCode` is `major*1M + minor*10K + patch*100`, plus 99 for a release, or for a pre-release 0 (alpha), 33
+  (beta) or 66 (rc) and its number.
 
-**Dependencies**: `semver` (version parsing), `simple-git` (git ops), `@octokit/rest` (GitHub releases), `keep-a-changelog` (changelog parser/writer).
-
-**CI** (`.github/workflows/release.yml`): triggers on `v*` tags → builds APK + AAB → attaches both to the GitHub release. AAB is required for Google Play Store submission.
+**CI** (`.github/workflows/release.yml`): on `v*` tags, installs with `--frozen-lockfile`, runs `yarn checkPackages`,
+builds APK + AAB and attaches both to the GitHub release. AAB is required for Google Play Store submission. It then
+lists the files of outdated releases (`release-kit prune-assets`).
 
 ### Signing
 
@@ -374,21 +373,3 @@ pattern applies to `onMutate`, `onError`, and `onSettled` callbacks.
 - **`Dimensions.get('window')`**: Always wrap in
   `useMemo(() => Dimensions.get('window'), [])` inside component bodies.
   A bare call recomputes on every render.
-
-## Known issues / TODOs
-
-- **Per-layer DEM is invisible to the map-level altitude API.** A DEM
-  directory configured only per-layer (hillshading
-  `baseMapSettings.layers[].hgtDirPath`) never reaches `MapContainer`,
-  so the 3D terrain is flat then, too (`terrainHgtDirPath`):
-  `AppView` passes only the global `baseMap.hgtDirPath`
-  (`selectHgtDirPath`). It is passed when an active dashboard widget
-  declares `shouldSetHgtDirPath` (currently just `centerAltitude`) or
-  routing is active (`selectIsRouting`) — the latter fixed the
-  resume-routing enrichment gap (segments computed before the map
-  mounted kept z=0; the resume `processRouting` is now deferred until
-  the altitude handle is wired, see the routing feature's `connectStorage.ts`).
-  Remaining TODO: resolve an effective dir (global ?? first hillshading
-  layer override), and gate the enrichment + fallback retry loop in
-  `src/features/routing/utils.ts` on that same effective dir (abort the
-  batch on "not configured" instead of retrying every coordinate).
