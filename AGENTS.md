@@ -162,7 +162,8 @@ up, so a cleanup must only undo what its own mount set in module state: `useWire
 - `useMap().getPosition()` is a round-trip to native, for single reads.
 - **Altitude**: the `center` of a `MapEventResponse` is `[lng, lat]`, or `[lng, lat, altitude]` when the elevation
   tile is already in memory. `useMap().getAltitudeAtPosition(lng, lat)` asks for a position; it answers `null` while
-  the tile is not loaded, `getAltitudeAtPositionRetry` waits for it. Code outside React gets the map handle from
+  the tile is not loaded, and when there is no folder or file for it. `getAltitudeAtPositionRetry` answers `null` at
+  once without data, otherwise it retries up to 10 times. Code outside React gets the map handle from
   `altitudeService` (`src/lib/AltitudeService.ts`).
 
 **DEM directory resolution**: `hgtDirPath` can be set at two levels: a global
@@ -172,9 +173,9 @@ hillshading layer's options. `LayerRendererHillshading` resolves via
 `HgtSourceRowControl` supports a `fallbackAppHgt` mode that offers a "Use
 global" option driven by the store. Altitude and 3D terrain use the global
 folder only. `AppView` passes it to `MapContainer` for 3D
-(`terrainHgtDirPath`), and for altitude (`hgtDirPath`) while a dashboard widget
-with `shouldSetHgtDirPath` is shown, a recording uses DEM altitude, or routing
-is active.
+(`terrainHgtDirPath`), and for altitude (`hgtDirPath`) while a widget with
+`shouldSetHgtDirPath` is in the bottom dashboard (the top one isn't checked), a
+recording uses DEM altitude, or routing is active.
 
 #### 3D terrain, globe, tilting and rotating (`view3d`)
 
@@ -248,7 +249,8 @@ See `scripts/AGENTS.md` for an overview. Key scripts:
 Releases are made with [release-kit](https://github.com/jhotadhari/release-kit) (`docs/workflow.md` there), configured
 in `release.config.ts`: `yarn run publish <version>`, on a `release/<version>` branch cut from `development`.
 
-- Before it changes anything, it runs `yarn checkPackages` and the typecheck; lint and tests are not part of it.
+- Before it changes anything, it runs `yarn check --integrity` (is `node_modules` up to date), `yarn checkPackages`
+  and the typecheck; lint and tests are not part of it.
 - It sets the version in `package.json` and `android/app/build.gradle`, releases `[Unreleased]` in `CHANGELOG.md`,
   merges into `main` and `development`, pushes both with the tag `v<version>`, and creates the GitHub release (needs
   `GITHUB_TOKEN`).
