@@ -36,6 +36,7 @@ const PAGES = [
 	'linesBrowser',
 	'import',
 	'chartFullscreen',
+	'brandNew',
 ];
 
 const createStore = (baseMap: object) =>
@@ -413,6 +414,7 @@ describe('open and close', () => {
 		['page=constructor', 'unknown page'],
 		['page=chartFullscreen', "commands don't open"],
 		['page=import', "commands don't open"],
+		['page=brandNew', 'not checked yet'],
 		['drawer=nothing', 'one of lines, maps, routing'],
 		['drawer=follow', 'on no side'],
 		['drawer=settingsHandle', 'not a panel'],
@@ -477,6 +479,22 @@ describe('open and close', () => {
 		}
 		expect(store.getState().ui.uiItemKeys).toEqual([]);
 		Object.values(drawers).forEach((drawer) => expect(drawer.expand).not.toHaveBeenCalled());
+	});
+
+	it('does not leave a page which was not checked', async () => {
+		const { run, store } = setup();
+		store.dispatch(setUiItemKeys(['brandNew']));
+		expect(await run('close')).toMatchObject({
+			ok: false,
+			error: expect.stringContaining('not checked yet'),
+		});
+		expect(store.getState().ui.uiItemKeys).toEqual(['brandNew']);
+	});
+
+	it('leaves the fullscreen chart, which it does not open', async () => {
+		const { run, store } = setup();
+		store.dispatch(setUiItemKeys(['chartFullscreen']));
+		expect(await run('close')).toMatchObject({ ok: true, ui: { pages: [] } });
 	});
 
 	it('neither opens nor closes anything while a dialog is open', async () => {

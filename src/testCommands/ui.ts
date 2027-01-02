@@ -42,17 +42,38 @@ export interface UiContext {
 type Params = Record<string, string>;
 type Answer = (data: object) => void;
 
+const IMPORT_REASON =
+	'leaving it stops a running import, and commands cannot tell whether one runs';
+
 /**
- * Pages which commands don't open, and why.
+ * Every page which was checked: true when commands may open and leave it, or
+ * why not. A page which is not here is refused. Check whether opening and
+ * leaving it write something, go online, lose or end something, or whether it
+ * needs something else first. Then add it.
  */
-const NOT_OPENED: Record<string, string> = {
+export const PAGES: Record<string, true | string> = {
+	about: true,
+	dashboard: true,
+	database: true,
+	downloads: true,
+	drawers: true,
+	general: true,
+	linesBrowser: true,
+	location: true,
+	maps: true,
+	onlineAccess: true,
+	settings: true,
+	tagEdit: true,
 	chartFullscreen: 'it shows the chart of a line, which is picked in the app first',
-	import: 'leaving it stops a running import, and commands cannot tell whether one runs',
+	import: IMPORT_REASON,
 };
 
-/** Pages which commands don't leave either. */
-const NOT_LEFT: Record<string, string> = {
-	import: NOT_OPENED.import!,
+/** Pages which commands don't open, but may leave. */
+const LEFT_ANYWAY = ['chartFullscreen'];
+
+const whyNot = (key: string) => {
+	const checked = Object.prototype.hasOwnProperty.call(PAGES, key) ? PAGES[key] : undefined;
+	return true === checked ? null : (checked ?? 'not checked yet');
 };
 
 /**
@@ -117,8 +138,9 @@ export const createUiCommands = ({
 		const current = store.getState().ui.uiItemKeys;
 		const left = current.filter((key) => !next.includes(key));
 		left.forEach((key) => {
-			if (Object.prototype.hasOwnProperty.call(NOT_LEFT, key)) {
-				throw new Error(`commands don't leave the page ${key}: ${NOT_LEFT[key]}`);
+			const reason = LEFT_ANYWAY.includes(key) ? null : whyNot(key);
+			if (reason) {
+				throw new Error(`commands don't leave the page ${key}: ${reason}`);
 			}
 		});
 	};
@@ -186,12 +208,13 @@ export const createUiCommands = ({
 
 		if ('page' === kind) {
 			const keys = getPageKeys();
-			if (Object.prototype.hasOwnProperty.call(NOT_OPENED, key)) {
-				throw new Error(`commands don't open the page ${key}: ${NOT_OPENED[key]}`);
-			}
 			if (!keys.includes(key)) {
-				const valid = keys.filter((name) => !(name in NOT_OPENED));
+				const valid = keys.filter((name) => !whyNot(name));
 				throw new Error(`unknown page, page has to be ${oneOf(valid)}`);
+			}
+			const reason = whyNot(key);
+			if (reason) {
+				throw new Error(`commands don't open the page ${key}: ${reason}`);
 			}
 			checkPages([key]);
 			await change(before, answer, () => setPages([key]));
