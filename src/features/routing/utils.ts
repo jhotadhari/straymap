@@ -698,3 +698,25 @@ export const getCoordsFromRouting = async ({
 			throw new Error(`Unknown routing provider: ${(profile as any)?.provider}`);
 	}
 };
+
+/**
+ * Whether BRouter was asked for nothing in vain: waypoints on the same spot
+ * have nothing between them to calculate.
+ */
+export const isSegmentFailed = (segment: RoutingSegment) =>
+	!!segment.errorMsg && 'routing.pointsAreOverlapping' !== segment.errorMsg;
+
+/**
+ * Whether the segments give the whole route. Only then may they replace a
+ * stored line, otherwise the line would be shorter than the route.
+ */
+export const isCalculationComplete = (segments: RoutingSegment[]) => {
+	const hasPath = (segment: RoutingSegment) => (segment.positions?.length ?? 0) > 1;
+	return (
+		segments.some(hasPath) &&
+		segments.every(
+			(segment) =>
+				!isSegmentFailed(segment) && (hasPath(segment) || !!segment.errorMsg)
+		)
+	);
+};

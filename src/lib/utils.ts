@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import { LineString, Point, Position } from 'geojson';
+import { LineString, Position } from 'geojson';
 
 declare function requestIdleCallback(
 	callback: (deadline: { didTimeout: boolean; timeRemaining: () => number }) => void,
@@ -17,7 +17,6 @@ import { dbOpExecute } from '../features/dbLoader/utils';
 import { NumType } from '../types';
 import { isEqual } from 'lodash-es';
 import { roundTo } from './utilsLight';
-import { lineString } from '@turf/turf';
 
 export const logError = (context: string, err: unknown) => {
 	console.error(`[${context}]`, err);
@@ -89,7 +88,7 @@ export const lineStringToStats = async (
 	return res?.rows?.length ? (res.rows[0] as LineStatsType) : undefined;
 };
 
-// Check if 2 coordinates are equal. Precision rounded to 4 so it will recognize the result of `pointToFakeLineStringFeature`.
+// Check if 2 coordinates are equal, with precision rounded to 4.
 export const pointsCoordsAreOverlapping = (coords1: Position, coords2: Position) => {
 	return isEqual(
 		[
@@ -103,21 +102,6 @@ export const pointsCoordsAreOverlapping = (coords1: Position, coords2: Position)
 	);
 };
 
-// Create a fake lineString from one point. Just duplicate the point with a slightly different geometry.
-// The points will be recognized by `pointsCoordsAreOverlapping` as overlapping.
-export const pointToFakeLineStringFeature = (point: Point) => {
-	return lineString([
-		point.coordinates,
-		[
-			point.coordinates[0] + 0.000001,
-			point.coordinates[1] + 0.000001,
-			point.coordinates[2],
-		],
-	]);
-};
-
-// Create a fake lineString from one point. Just duplicate the point with a slightly different geometry.
-// The the points will be recognized by `pointsCoordsAreOverlapping` as overlapping.
 // Converts an app directory path to a short descriptive label.
 // "/storage/emulated/0/Android/media/.../import" → "media"
 // "/storage/emulated/0/Android/data/.../files/dem" → "data"

@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import { Feature, LineString, GeoJsonProperties, Point } from 'geojson';
+import { Feature, LineString, GeoJsonProperties } from 'geojson';
 import { eq, and, inArray, sql } from 'drizzle-orm';
 
 /**
@@ -17,8 +17,6 @@ import {
 	parseReturningIds,
 } from '../../dbLoader/utils';
 import { featureRegistry } from '../../FeatureRegistry';
-import { parseSerialized } from '../../../lib/utilsLight';
-import { pointToFakeLineStringFeature } from '../../../lib/utils';
 
 export const createLines = withDbErrorHandling(
 	'lines/actionsLine.createLines',
@@ -107,10 +105,7 @@ export const updateLine = withDbErrorHandling(
 			tagIds?: number[];
 			custom_date?: string | null;
 			data?: any;
-		}>,
-		options?: {
-			truncateGeometry?: boolean;
-		}
+		}>
 	) => {
 		if (!id || !dbConnection?.drizzle) {
 			return;
@@ -119,10 +114,7 @@ export const updateLine = withDbErrorHandling(
 		// Pre-flight SELECTs outside transaction (use drizzle's typed query
 		// builder for these complex queries).
 		const lines = await dbConnection.drizzle
-			.select({
-				id: linesTable.id,
-				firstPointGeomStr: sql<string>` AsGeoJSON (PointN (${linesTable.geometry}, 1))`,
-			})
+			.select({ id: linesTable.id })
 			.from(linesTable)
 			.where(eq(linesTable.id, id))
 			.limit(1);
@@ -161,16 +153,7 @@ export const updateLine = withDbErrorHandling(
 		// Writes in transaction: UPDATE the line row, then add/remove tag
 		// relations atomically.
 		await withDbTransaction(async (exec) => {
-			let newGeometry: undefined | LineString = undefined;
-
-			if (options?.truncateGeometry) {
-				const firstPoint = parseSerialized<Point>(lines[0].firstPointGeomStr);
-				if (firstPoint) {
-					newGeometry = pointToFakeLineStringFeature(firstPoint).geometry;
-				}
-			} else if (undefined !== newLine?.lineStringFeature) {
-				newGeometry = newLine.lineStringFeature.geometry;
-			}
+			const newGeometry = newLine?.lineStringFeature?.geometry;
 
 			const newData = {
 				...(undefined !== newLine?.title && { title: newLine.title }),

@@ -19,6 +19,8 @@ import {
 	getCoordsFromRouting,
 	getPathCoords,
 	getSegmentRecordId,
+	isCalculationComplete,
+	isSegmentFailed,
 	resolveProfileForPoint,
 } from './utils';
 import { setLineSelected } from '../lines/slice';
@@ -291,8 +293,8 @@ const getPointsForRouteId = async (routeId: number | false, queryClient: QueryCl
  * only the segment state is recomputed — the line geometry is assumed correct.
  *
  * Always deletes stale segments that no longer map to existing point pairs.
- * New/changed segments are only fetched if no cached segment exists or if
- * the existing one is still in fetch state without positions.
+ * New/changed segments are only fetched if no cached segment exists, if the
+ * cached one failed, or if it is still in fetch state without positions.
  */
 export const processRouting = (
 	queryClient: QueryClient,
@@ -368,7 +370,11 @@ export const processRouting = (
 
 									const segment = get(segments, segmentRecordId);
 
-									if (segment && (!segment.isFetching || segment.positions)) {
+									if (
+										segment &&
+										(segment.positions ||
+											(!segment.isFetching && !isSegmentFailed(segment)))
+									) {
 										newSegments[segmentRecordId] = segment;
 										resolve(newSegments);
 										return;
@@ -380,6 +386,7 @@ export const processRouting = (
 										toId: nextPoint.id,
 										isFetching: true,
 									};
+									delete newSegment.errorMsg;
 
 									newSegments[segmentRecordId] = newSegment;
 
@@ -543,8 +550,6 @@ const writeLineFromSegments = async (
 	segments: RoutingSegment[],
 	queryClient: QueryClient
 ) => {
-	const segmentsEmpty = !segments.some((seg) => (seg?.positions?.length ?? 0) > 1);
-
 	queryClient &&
 		(await queryClient.refetchQueries({
 			queryKey: ['route', routeId],
@@ -557,59 +562,43 @@ const writeLineFromSegments = async (
 	}
 	const { line_id } = route;
 
+	// A failed segment or too few waypoints would leave a shorter line than
+	// the stored one, or none. The stored line stays then.
+	if (!isCalculationComplete(segments)) {
+		return { lineId: line_id ?? undefined };
+	}
+
 	// Ensure the system "routing" tag exists (find or create).
 	const routingTagId = await ensureTagByLabel('routing');
 
-	let finalLineId: number | undefined;
+	let finalLineId: number;
 	let isNew = false;
 
-	if (segmentsEmpty && line_id) {
-		// Truncate geometry: duplicate the first point with a slightly
-		// different offset. A line with two nearly-identical points is
-		// recognized by pointsCoordsAreOverlapping and auto-deleted when
-		// the user exits routing mode (see setIsRouting cleanup).
-		//
-		// Edge case: if the line has zero points (empty geometry),
-		// PointN(geometry, 1) returns NULL → parseSerialized returns
-		// undefined → no UPDATE is issued. The line survives with its
-		// old geometry. The cleanup in setIsRouting(false) catches this
-		// via the points.length < 2 check, so it's not a leak.
-		await updateLine(
-			line_id,
-			{},
-			{
-				truncateGeometry: true,
-			}
-		); // ... invalidation handled by outer function after return.
-		finalLineId = line_id;
-	} else if (!segmentsEmpty) {
-		const coords = aggregateSegmentsToCoords(segments);
-		const lineStringFeature = lineString(coords);
+	const lineStringFeature = lineString(aggregateSegmentsToCoords(segments));
 
-		if (line_id) {
-			// Update line with new positions.
-			await updateLine(line_id, {
+	if (line_id) {
+		// Update line with new positions.
+		await updateLine(line_id, {
+			lineStringFeature,
+		}); // ... invalidation handled by outer function after return.
+		finalLineId = line_id;
+	} else {
+		// Create line and update route with line_id.
+		const insertedLines = await createLines([
+			{
 				lineStringFeature,
-			}); // ... invalidation handled by outer function after return.
-			finalLineId = line_id;
-		} else {
-			// Create line and update route with line_id.
-			const insertedLines = await createLines([
-				{
-					lineStringFeature,
-				},
-			]); // ... invalidation handled by outer function after return.
-			if (!insertedLines?.length) {
-				return {};
-			}
-			await updateRoute(routeId, { line_id: insertedLines[0].id });
-			finalLineId = insertedLines[0].id;
-			isNew = true;
+			},
+		]); // ... invalidation handled by outer function after return.
+		if (!insertedLines?.length) {
+			return {};
 		}
+		await updateRoute(routeId, { line_id: insertedLines[0].id });
+		finalLineId = insertedLines[0].id;
+		isNew = true;
 	}
 
 	// Attach the routing tag (idempotent — lineAddTag checks for existing relation).
-	if (routingTagId && finalLineId) {
+	if (routingTagId) {
 		await lineAddTag(finalLineId, routingTagId, { skipSystemGuard: true });
 		invalidateTagsTable(queryClient);
 	}
