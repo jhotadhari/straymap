@@ -25,6 +25,7 @@
     "buildIcons": "node scripts/buildIcons/index.js",
     "organizeImports": "node scripts/organizeImports/index.js",
     "checkTestCommands": "node scripts/checkTestCommands/index.js",
+    "checkPackages": "node scripts/checkPackages/index.js",
     "test": "jest",
     "format": "prettier . --write",
     "publish": "release-kit",

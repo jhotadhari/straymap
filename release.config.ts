@@ -22,7 +22,8 @@ export default {
 		preReleaseOffsets: { alpha: 0, beta: 33, rc: 66 },
 	},
 	preflight: {
-		typecheck: 'yarn typecheck',
+		// With the typecheck, which release-kit has no flag to skip.
+		typecheck: 'yarn checkPackages && yarn typecheck',
 		lint: false,
 		test: false,
 	},
