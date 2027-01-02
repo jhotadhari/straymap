@@ -152,6 +152,21 @@ export const createUiCommands = ({
 		throw new Error(`the drawer ${side} did not ${isOpen ? 'open' : 'close'}`);
 	};
 
+	/**
+	 * Answers with `before` and `ui`. Also when it fails: part of it may be done
+	 * by then.
+	 */
+	const change = async (before: object, answer: Answer, task: () => Promise<void>) => {
+		try {
+			await task();
+		} catch (error) {
+			const message = error instanceof Error ? error.message : String(error);
+			answer({ ok: false, error: message, before, ui: readUi() });
+			return;
+		}
+		answer({ ok: true, before, ui: readUi() });
+	};
+
 	const open = async (params: Params, answer: Answer) => {
 		const names = Object.keys(params).filter((name) => 'n' !== name);
 		const [kind] = names;
@@ -179,7 +194,7 @@ export const createUiCommands = ({
 				throw new Error(`unknown page, page has to be ${oneOf(valid)}`);
 			}
 			checkPages([key]);
-			await setPages([key]);
+			await change(before, answer, () => setPages([key]));
 		} else if ('drawer' === kind) {
 			const { itemKeysLeft, itemKeysRight } = store.getState().drawers;
 			const panels = getPanelKeys().filter((name) => SETTINGS_HANDLE_KEY !== name);
@@ -202,10 +217,12 @@ export const createUiCommands = ({
 			}
 			requireDrawer(side);
 			checkPages([]);
-			// Drawers are hidden while a page is open.
-			await setPages([]);
-			store.dispatch(setSelectedKey({ side, selectedKey: key }));
-			await moveDrawer(side, true);
+			await change(before, answer, async () => {
+				// Drawers are hidden while a page is open.
+				await setPages([]);
+				store.dispatch(setSelectedKey({ side, selectedKey: key }));
+				await moveDrawer(side, true);
+			});
 		} else {
 			const tabs = getTabKeys(store.getState());
 			if (!tabs.includes(key)) {
@@ -213,11 +230,12 @@ export const createUiCommands = ({
 			}
 			requireDrawer('bottom');
 			checkPages([]);
-			await setPages([]);
-			store.dispatch(setActiveKey(key));
-			await moveDrawer('bottom', true);
+			await change(before, answer, async () => {
+				await setPages([]);
+				store.dispatch(setActiveKey(key));
+				await moveDrawer('bottom', true);
+			});
 		}
-		answer({ ok: true, before, ui: readUi() });
 	};
 
 	const close = async (params: Params, answer: Answer) => {
@@ -232,12 +250,12 @@ export const createUiCommands = ({
 			if (!side) {
 				throw new Error(`drawer has to be ${oneOf(SIDES)}`);
 			}
-			await moveDrawer(side, false);
+			requireDrawer(side);
+			await change(before, answer, () => moveDrawer(side, false));
 		} else {
 			checkPages([]);
-			await setPages([]);
+			await change(before, answer, () => setPages([]));
 		}
-		answer({ ok: true, before, ui: readUi() });
 	};
 
 	return { readUi, open, close };

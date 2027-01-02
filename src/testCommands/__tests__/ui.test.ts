@@ -446,13 +446,23 @@ describe('open and close', () => {
 		});
 	});
 
-	it('says when a drawer does not move', async () => {
-		const { run, drawers } = setup();
-		drawers.left.expand.mockImplementation(() => {});
-		expect(await run('open?drawer=lines')).toMatchObject({
+	it('says when a drawer does not move, and what has changed by then', async () => {
+		const { run, store, drawers } = setup();
+		store.dispatch(setUiItemKeys(['settings']));
+		drawers.right.expand.mockImplementation(() => {});
+		expect(await run('open?drawer=routing')).toMatchObject({
 			ok: false,
-			error: 'the drawer left did not open',
+			error: 'the drawer right did not open',
+			before: { pages: ['settings'], drawers: { right: { selected: 'maps' } } },
+			ui: { pages: [], drawers: { right: { selected: 'routing', isOpen: false } } },
 		});
+	});
+
+	it('answers without before and ui when nothing was tried', async () => {
+		const { run } = setup();
+		const answer = await run('open?drawer=nothing');
+		expect(answer).not.toHaveProperty('before');
+		expect(answer).not.toHaveProperty('ui');
 	});
 
 	it('says when the drawers are not there, and changes nothing', async () => {
