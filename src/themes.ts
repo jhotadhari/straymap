@@ -39,9 +39,10 @@ const themes: { [value: string]: ThemePropExtended } = {
 /**
  * Icon of a side drawer handle while something of its panel is going on. The same in every theme:
  * at least 3:1 against the light and the dark background and against the normal icon colors, and
- * not red, which is for recording.
+ * not red, which is for recording. It is `primary50` of the palette: `primary` itself is too pale
+ * in the dark themes, and too close to the normal icon color in all of them.
  */
-const colorActive = 'rgb(25, 118, 210)';
+const colorActive = 'rgb(127, 103, 190)';
 
 // Loop themes, apply custom colors
 Object.keys(themes).forEach((key: string) => {
