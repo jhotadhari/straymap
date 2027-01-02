@@ -37,18 +37,23 @@ export const readPath = (state: unknown, path: string): unknown => {
 	return value;
 };
 
-/** A URL up to where it surely ends. */
-const URL_IN_TEXT = /\b([a-z][a-z0-9+.-]*:\/\/)([^\s/?#"<>]*@)?([^\s?#"<>]*)(\?[^\s"<>]*)?/gi;
+/**
+ * A URL up to where it surely ends. The length of the scheme is limited, as a
+ * long text with many dots would take seconds otherwise.
+ */
+const URL_IN_TEXT =
+	/\b([a-z][a-z0-9+.-]{0,20}:\/\/)([^\s/?#"<>]*@)?([^\s?#"<>]*)([?#][^\s"<>]*)?/gi;
 
 /**
- * Hides user info and query of every URL in a text: own online maps often have
- * a key there. A key as a part of the path cannot be told from the path.
+ * Hides user info, query and fragment of every URL in a text: own online maps
+ * often have a key there. A key as a part of the path cannot be told from the
+ * path.
  */
 export const maskUrls = (text: string) =>
 	text.replace(
 		URL_IN_TEXT,
-		(_url, scheme, user, rest, query) =>
-			scheme + (user ? '***@' : '') + rest + (query ? '?***' : '')
+		(_url, scheme, user, rest, end) =>
+			scheme + (user ? '***@' : '') + rest + (end ? `${end[0]}***` : '')
 	);
 
 /**
