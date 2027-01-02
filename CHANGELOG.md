@@ -91,6 +91,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Import: a file that can't be read no longer makes the files after it in the
+  folder fail. Only that file is reported.
 - Tags: the button in the dialog of a tag that lists its routes was always
   disabled. The tag "recorded" has a note like the other system tags.
 - Statistics of several routes: the average speed was too high when only some of
