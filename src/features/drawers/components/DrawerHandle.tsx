@@ -16,6 +16,9 @@ import { featureRegistry } from '../../FeatureRegistry';
 import DrawerContext from '../DrawerContext';
 import { DrawerPanel } from '../types';
 import { DRAWER_HANDLE_SIZE, DRAWER_ICON_SIZE } from '../constants';
+import { useAppSelector } from '../../../store/hooks';
+
+const selectNever = () => false;
 
 const DrawerHandle = ({
 	itemKey,
@@ -31,7 +34,7 @@ const DrawerHandle = ({
 	const theme = useTheme();
 	const { t } = useTranslation();
 
-	const { side, activeItemKey } = useContext(DrawerContext);
+	const { side, selectedItemKey } = useContext(DrawerContext);
 
 	const drawerItem = useMemo(
 		() =>
@@ -50,14 +53,17 @@ const DrawerHandle = ({
 		};
 	}, [drawerItem]);
 
-	const isActive = itemKey && itemKey === activeItemKey;
+	const isSelected = itemKey && itemKey === selectedItemKey;
+
+	const isActive = useAppSelector(drawerItem?.selectIsActive ?? selectNever);
 
 	const panelLabel = drawerItem?.label;
 
 	// Dark lines with a light edge, visible in front of light maps and dark space.
 	const lineColor = theme.dark ? theme.colors.background : theme.colors.onBackground;
 	const edgeColor = theme.dark ? theme.colors.onBackground : theme.colors.background;
-	const color = isActive ? theme.colors.onBackground : lineColor;
+	const normalColor = isSelected ? theme.colors.onBackground : lineColor;
+	const color = isActive ? (get(theme.colors, 'active') as unknown as string) : normalColor;
 
 	const containerStyle: ViewProps['style'] = useMemo(
 		() => ({
@@ -73,12 +79,12 @@ const DrawerHandle = ({
 	const styleHandle = useMemo(
 		() => [
 			styles.handle,
-			{ backgroundColor: isActive ? theme.colors.background : 'transparent' },
+			{ backgroundColor: isSelected ? theme.colors.background : 'transparent' },
 			'left' === side && styles.handleLeft,
 			'right' === side && styles.handleRight,
 		],
 		[
-			isActive,
+			isSelected,
 			theme,
 			side,
 		]
@@ -91,7 +97,7 @@ const DrawerHandle = ({
 		];
 		return (
 			<>
-				{!isActive && (
+				{!isSelected && (
 					<View
 						pointerEvents="none"
 						style={[
@@ -112,7 +118,7 @@ const DrawerHandle = ({
 			</>
 		);
 	}, [
-		isActive,
+		isSelected,
 		side,
 		edgeColor,
 		lineColor,
@@ -154,7 +160,7 @@ const DrawerHandle = ({
 					<ContrastIcon
 						renderIcon={renderIcon}
 						color={color}
-						edgeColor={isActive ? undefined : edgeColor}
+						edgeColor={isSelected ? undefined : edgeColor}
 					/>
 				</Button>
 			</View>
@@ -162,7 +168,7 @@ const DrawerHandle = ({
 	}, [
 		renderIcon,
 		outlineNode,
-		isActive,
+		isSelected,
 		color,
 		edgeColor,
 		styleHandle,

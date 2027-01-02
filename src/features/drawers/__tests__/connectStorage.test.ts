@@ -1,11 +1,12 @@
 /**
- * Tests for drawers connectStorage — obsolete drawer key filtering.
+ * Tests for drawers connectStorage — obsolete drawer key filtering and
+ * reading the selected panels of older versions.
  */
 
 /**
  * Internal dependencies
  */
-import { filterObsoleteDrawerKeys } from '../connectStorage';
+import { filterObsoleteDrawerKeys, getSavedSelectedKeys } from '../connectStorage';
 
 describe('filterObsoleteDrawerKeys', () => {
 	it('filters out obsolete keys, keeps valid ones in order', () => {
@@ -39,5 +40,31 @@ describe('filterObsoleteDrawerKeys', () => {
 
 	it('keeps the settings handle key', () => {
 		expect(filterObsoleteDrawerKeys(['settingsHandle'])).toEqual(['settingsHandle']);
+	});
+});
+
+describe('getSavedSelectedKeys', () => {
+	it('reads the old keys when the new ones are missing', () => {
+		expect(getSavedSelectedKeys({ activeKeyLeft: 'lines', activeKeyRight: 'maps' })).toEqual({
+			selectedKeyLeft: 'lines',
+			selectedKeyRight: 'maps',
+		});
+	});
+
+	it('prefers the new keys, per side', () => {
+		expect(
+			getSavedSelectedKeys({
+				selectedKeyLeft: 'routing',
+				activeKeyLeft: 'lines',
+				activeKeyRight: 'maps',
+			})
+		).toEqual({ selectedKeyLeft: 'routing', selectedKeyRight: 'maps' });
+	});
+
+	it('returns nothing for settings without a selection', () => {
+		expect(getSavedSelectedKeys({})).toEqual({
+			selectedKeyLeft: undefined,
+			selectedKeyRight: undefined,
+		});
 	});
 });

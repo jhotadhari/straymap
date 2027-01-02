@@ -7,7 +7,7 @@
 /**
  * Internal dependencies
  */
-import drawersReducer, { moveItemKey, setActiveKey, toggleItemKeySide } from '../slice';
+import drawersReducer, { moveItemKey, setSelectedKey, toggleItemKeySide } from '../slice';
 
 describe('drawers slice', () => {
 	it('moves an unassigned key onto a side (newly registered panel)', () => {
@@ -22,14 +22,14 @@ describe('drawers slice', () => {
 		expect(state.itemKeysAvailable).not.toContain('lineFollow');
 	});
 
-	it('activates a panel right after it was moved onto a side', () => {
+	it('selects a panel right after it was moved onto a side', () => {
 		let state = drawersReducer(undefined, { type: 'init' });
 		state = drawersReducer(
 			state,
 			moveItemKey({ itemKey: 'lineFollow', side: 'right', index: Infinity })
 		);
-		state = drawersReducer(state, setActiveKey({ activeKey: 'lineFollow' }));
-		expect(state.activeKeyRight).toBe('lineFollow');
+		state = drawersReducer(state, setSelectedKey({ selectedKey: 'lineFollow' }));
+		expect(state.selectedKeyRight).toBe('lineFollow');
 	});
 
 	it('toggleItemKeySide adds an unassigned key onto the side', () => {
@@ -48,14 +48,14 @@ describe('drawers slice', () => {
 		expect(state.itemKeysLeft).toContain('routing');
 	});
 
-	it("clears the previous side's active key when its active item moves away", () => {
+	it("clears the previous side's selected key when its selected item moves away", () => {
 		let state = drawersReducer(undefined, { type: 'init' });
-		// 'maps' is the initial active right item.
+		// 'maps' is the initially selected right item.
 		state = drawersReducer(
 			state,
 			moveItemKey({ itemKey: 'maps', side: 'left', index: Infinity })
 		);
-		expect(state.activeKeyRight).toBeUndefined();
+		expect(state.selectedKeyRight).toBeUndefined();
 		expect(state.itemKeysRight).not.toContain('maps');
 		expect(state.itemKeysLeft).toContain('maps');
 	});

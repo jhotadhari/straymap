@@ -17,8 +17,8 @@ export interface DrawersSettings {
 	itemKeysRight: string[];
 	itemKeysAvailable: string[];
 	sortable: boolean;
-	activeKeyLeft?: string;
-	activeKeyRight?: string;
+	selectedKeyLeft?: string;
+	selectedKeyRight?: string;
 }
 
 export interface DrawersState extends SliceSettingsBase, DrawersSettings {
@@ -43,8 +43,8 @@ export const initialSettings: DrawersSettings = {
 		SETTINGS_HANDLE_KEY,
 	],
 	sortable: false,
-	activeKeyLeft: 'lines',
-	activeKeyRight: 'maps',
+	selectedKeyLeft: 'lines',
+	selectedKeyRight: 'maps',
 };
 
 const initialState: DrawersState = {
@@ -107,11 +107,11 @@ const moveItemKeyState = (
 	if (currentSide) {
 		const currentItemKeys = without(getItemKeysForSide(state, currentSide), itemKey);
 		setItemKeysForSide(state, currentSide, currentItemKeys);
-		if ('left' === currentSide && state.activeKeyLeft === itemKey) {
-			state.activeKeyLeft = undefined;
+		if ('left' === currentSide && state.selectedKeyLeft === itemKey) {
+			state.selectedKeyLeft = undefined;
 		}
-		if ('right' === currentSide && state.activeKeyRight === itemKey) {
-			state.activeKeyRight = undefined;
+		if ('right' === currentSide && state.selectedKeyRight === itemKey) {
+			state.selectedKeyRight = undefined;
 		}
 	}
 	const targetItemKeys = getItemKeysForSide(state, side);
@@ -166,32 +166,32 @@ export const drawersSlice = createSlice({
 				moveItemKeyState(state, itemKey, side, Infinity);
 			}
 		},
-		setActiveKey: (
+		setSelectedKey: (
 			state,
 			action: PayloadAction<{
 				side?: string;
-				activeKey?: string;
+				selectedKey?: string;
 			}>
 		) => {
 			if (action.payload.side) {
 				if (
 					'left' === action.payload.side &&
-					(!action.payload.activeKey ||
-						state.itemKeysLeft.includes(action.payload.activeKey))
+					(!action.payload.selectedKey ||
+						state.itemKeysLeft.includes(action.payload.selectedKey))
 				) {
-					state.activeKeyLeft = action.payload.activeKey;
+					state.selectedKeyLeft = action.payload.selectedKey;
 				} else if (
 					'right' === action.payload.side &&
-					(!action.payload.activeKey ||
-						state.itemKeysRight.includes(action.payload.activeKey))
+					(!action.payload.selectedKey ||
+						state.itemKeysRight.includes(action.payload.selectedKey))
 				) {
-					state.activeKeyRight = action.payload.activeKey;
+					state.selectedKeyRight = action.payload.selectedKey;
 				}
-			} else if (action.payload.activeKey) {
-				if (state.itemKeysLeft.includes(action.payload.activeKey)) {
-					state.activeKeyLeft = action.payload.activeKey;
-				} else if (state.itemKeysRight.includes(action.payload.activeKey)) {
-					state.activeKeyRight = action.payload.activeKey;
+			} else if (action.payload.selectedKey) {
+				if (state.itemKeysLeft.includes(action.payload.selectedKey)) {
+					state.selectedKeyLeft = action.payload.selectedKey;
+				} else if (state.itemKeysRight.includes(action.payload.selectedKey)) {
+					state.selectedKeyRight = action.payload.selectedKey;
 				}
 			}
 		},
@@ -208,7 +208,7 @@ export const {
 	setItemKeys,
 	moveItemKey,
 	toggleItemKeySide,
-	setActiveKey,
+	setSelectedKey,
 	setSideOfferKey,
 } = drawersSlice.actions;
 

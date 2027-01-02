@@ -12,12 +12,12 @@ export const selectSideOfferKey = (state: RootState) => state.drawers.sideOfferK
 
 export const selectSortable = (state: RootState) => state.drawers.sortable;
 
-export const selectActiveKey = (state: RootState, { side }: { side: string }) => {
+export const selectSelectedKey = (state: RootState, { side }: { side: string }) => {
 	if ('left' === side) {
-		return state.drawers.activeKeyLeft;
+		return state.drawers.selectedKeyLeft;
 	}
 	if ('right' === side) {
-		return state.drawers.activeKeyRight;
+		return state.drawers.selectedKeyRight;
 	}
 	return undefined;
 };

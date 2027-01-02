@@ -12,7 +12,7 @@ import { AppContext } from '../../../Context';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { featureRegistry } from '../../FeatureRegistry';
 import { selectSideOfferKey } from '../selectors';
-import { moveItemKey, setActiveKey, setSideOfferKey } from '../slice';
+import { moveItemKey, setSelectedKey, setSideOfferKey } from '../slice';
 import { DrawerControl } from '../types';
 import AssignDrawerPanelModal from '../components/AssignDrawerPanelModal';
 
@@ -21,7 +21,7 @@ import AssignDrawerPanelModal from '../components/AssignDrawerPanelModal';
  * Any `useActivateDrawerItem` call for a panel that isn't assigned to a
  * side sets the side-offer key in the drawers slice; this overlay picks
  * it up and renders the modal. Picking a side moves the panel there,
- * activates it and expands that drawer side.
+ * selects it and expands that drawer side.
  *
  * Registered as its own appOverlay (not gated by the Drawers overlay's
  * uiItems-hide) so the offer also works from fullscreen pages.
@@ -57,8 +57,8 @@ const AssignDrawerPanelSideHost = () => {
 				})
 			);
 			dispatch(
-				setActiveKey({
-					activeKey: offerKey,
+				setSelectedKey({
+					selectedKey: offerKey,
 				})
 			);
 			(get(drawerControlsRef?.current, side) as DrawerControl).expand(true);

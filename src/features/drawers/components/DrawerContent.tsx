@@ -18,11 +18,11 @@ import useBottomDrawerAwareHeights from '../hooks/useBottomDrawerAwareHeights';
 const handleSize = 50;
 
 const DrawerContent: FC<{}> = () => {
-	const { activeItemKey, width, height } = useContext(DrawerContext);
+	const { selectedItemKey, width, height } = useContext(DrawerContext);
 
 	const theme = useTheme();
 	const { isScrollContent, DisplayComponent } = useMemo(() => {
-		if (!activeItemKey) {
+		if (!selectedItemKey) {
 			return {};
 		}
 		let isScrollContent = false;
@@ -30,7 +30,7 @@ const DrawerContent: FC<{}> = () => {
 			DrawerPanel['DisplayComponent'] | DrawerPanel['DisplayComponentScroll'] = get(
 			featureRegistry.getDrawerPanels() as { [itemKey: string]: DrawerPanel },
 			[
-				activeItemKey,
+				selectedItemKey,
 				'DisplayComponentScroll',
 			]
 		);
@@ -41,7 +41,7 @@ const DrawerContent: FC<{}> = () => {
 			DisplayComponent = get(
 				featureRegistry.getDrawerPanels() as { [itemKey: string]: DrawerPanel },
 				[
-					activeItemKey,
+					selectedItemKey,
 					'DisplayComponent',
 				]
 			);
@@ -51,7 +51,7 @@ const DrawerContent: FC<{}> = () => {
 			isScrollContent,
 			DisplayComponent,
 		};
-	}, [activeItemKey]);
+	}, [selectedItemKey]);
 
 	const [scrollEnabled, setScrollEnabled] = useState(true);
 
