@@ -213,22 +213,47 @@ stops while the property is set in a `gradle.properties` or the environment. The
   import it**, so a normal bundle doesn't contain it: `yarn checkTestCommands` builds both bundles and checks.
 - Commands are links, which only test builds take (`android/app/src/testCommands/AndroidManifest.xml`):
   `adb shell "am start -a android.intent.action.VIEW -d 'straymaptest://state?n=1'"`
-- Each command is answered in the log with its number `n` (counted by the app if left out):
-  `adb logcat -s ReactNativeJS | grep STRAYMAP-TEST`
-- They never write lines, tags, points or settings, and never start or stop a recording. The app saves the map
-  position as always, so it starts where a command left the camera.
+- A link pauses the app for a moment. The same link sent as a broadcast doesn't: `TestCommandReceiver`
+  (`android/app/src/testCommands/java/`, compiled into test builds only) takes it from senders with the permission
+  `DUMP`, which adb has and normal apps don't. It emits the event of `Linking`, so both ways share one handler. While
+  React isn't ready it only logs that.
+  `adb shell "am broadcast -a com.jhotadhari.straymap.TEST_COMMAND -p com.jhotadhari.straymap --es url 'straymaptest://state?n=1'"`
+- Each command is answered in the log with its number `n` (counted by the app if left out), with `command`, `ok`, and
+  `error` when `ok` is false: `adb logcat -s ReactNativeJS | grep STRAYMAP-TEST`
+- They never write lines, tags, points or settings, and never start or stop a recording. Exceptions: the app saves the
+  map position as always, so it starts where a command left the camera, and it saves which panel or tab of a drawer is
+  selected. `before` of `open` and `close` is what to put back.
 - The app has to be running and its map shown; a command which starts the app is too early.
 - A flight pauses GNSS center mode (`gnss.isCenterPaused`, never saved): the setting stays, and what the user chooses
   meanwhile counts. After the flight, and after a `jump`, center mode goes back to the own position after its usual
   delay.
 
-| Command  | Values                                                                                                       |
-| -------- | ------------------------------------------------------------------------------------------------------------ |
-| `jump`   | `lng` with `lat`, `zoom`, `bearing`, `tilt`; any of them                                                     |
-| `flight` | `name` (`flights.ts`) or `keys` (URL-encoded JSON, see `FlightKey`), `speed`                                 |
-| `stop`   |                                                                                                              |
-| `state`  | answers position, zoom, tilt, bearing, `isFlying`, `isStill` and what of 3D is drawn                         |
-| `set`    | `terrain`, `globe`, `tilt`, `rotation`: `on`, `off` or `saved` (back to the setting), for this run of the app |
+| Command  | Values                                                                                                        | Answer                                                                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `jump`   | `lng` with `lat`, `zoom`, `bearing`, `tilt`; any of them                                                      |                                                                                                                                            |
+| `flight` | `name` (`flights.ts`) or `keys` (URL-encoded JSON, see `FlightKey`), `speed`                                  | at the start and at the end                                                                                                                |
+| `stop`   |                                                                                                               |                                                                                                                                            |
+| `state`  |                                                                                                               | position, zoom, tilt, bearing, `isFlying`, `isStill`, what of 3D is drawn (`view3d`) and `ui`. Without a map, no position and no `isStill` |
+| `set`    | `terrain`, `globe`, `tilt`, `rotation`: `on`, `off` or `saved` (back to the setting), for this run of the app | `view3d`                                                                                                                                   |
+| `get`    | `path` in the store, for example `ui.uiItemKeys`; arrays by index                                             | `path`, `value`. Too long for a line of the log: `isCut: true` and `value` as the beginning of the JSON text                               |
+| `wait`   | `timeout` in ms, 20000 if left out                                                                            | `waitedMs` when no task runs and the map stands still, for two checks in a row. Otherwise an error with `busy` and `isStill`               |
+| `open`   | one of `page=<key>`, `drawer=<panel key>`, `bottom=<tab key>`                                                 | `before` and `ui`                                                                                                                          |
+| `close`  | nothing: all pages. Or `drawer=left`, `right`, `bottom`                                                       | `before` and `ui`                                                                                                                          |
+
+`ui` and `before` are `{ pages, drawers: { left: { selected, isOpen }, right, bottom }, busy }`; `selected` is `null`
+when nothing is. `isOpen` says where the drawer is, also while a page hides it.
+
+- `open page` makes that page the only one. `open drawer` and `open bottom` close all pages first. An unknown key is
+  answered with the valid ones, and a panel which is on no side is not moved.
+- Pages which commands don't open (`src/testCommands/ui.ts`): `chartFullscreen` needs a line picked in the app.
+  `import` stops a running import when it is left, so commands don't leave it either.
+- The page `maps` saves when it is left. Without changes that writes the settings as they are. While it has unsaved
+  changes, commands neither leave nor enter it.
+- Otherwise leaving a page which the user opened does what the back button does: for example `linesBrowser` keeps which
+  lines the user has put on the map.
+- Whether a drawer is open is not in the store: `src/lib/drawerHandles.ts` reaches it from outside of React.
+- A new page has to be checked: does opening and leaving it write something or go online? Then refuse it in `ui.ts`.
+- What `get` reads can be private (positions, lines).
 
 A flight is answered twice, at its start and at its end. The end has `frames`, `longestGapMs` and `durationMs`: those
 are frames of the app's JavaScript, not of the map. Whether tiles are loaded is not known; play a flight once before

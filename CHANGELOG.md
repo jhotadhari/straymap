@@ -25,8 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   whole world" still appears for them. Picking a source sets the layer's max
   zoom to the highest level the provider has (USGS 16, EOX 14, IGN and PNOA 19).
 - For developers: a test build (Gradle property `straymapTestCommands`) takes
-  commands from the computer, to move the camera and play camera flights. A
-  normal build doesn't contain this.
+  commands from the computer, to move the camera and play camera flights, open
+  pages and drawers, and read the app's state. A normal build doesn't contain
+  this.
 - 3D terrain: the map shows mountains and valleys. The heights can be drawn up
   to three times as high. Needs elevation files. Buildings are not shown in 3D
   then.
